@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audioteca</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 16px; background: #111; color: #f5f5f5; }
+    .box { background: #1e1e1e; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
+    button { padding: 8px 12px; margin: 4px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>Audioteca</h2>
+  <div id="status" class="box">Se încarcă categoriile...</div>
+  <div id="categorii"></div>
+  <div id="subcategorii"></div>
+  <div id="continut"></div>
+
+  <script>
+    const SUPABASE_URL = "https://pwjbxowexjaxmnddraos.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_s6F5SVxvEJ-wkUATyd4t2w_6G2aP--Q";
+
+    async function cereTabel(tabel, filtru = "") {
+      const raspuns = await fetch(`${SUPABASE_URL}/rest/v1/${tabel}?select=*${filtru}`, {
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+        }
+      });
+      if (!raspuns.ok) throw new Error(`Eroare la ${tabel}: ${raspuns.status}`);
+      return await raspuns.json();
+    }
+
+    async function incarcaCategorii() {
+      const statusEl = document.getElementById("status");
+      const catEl = document.getElementById("categorii");
+      try {
+        const randuri = await cereTabel("CATEGORI");
+        statusEl.textContent = "Alege o categorie:";
+        catEl.innerHTML = "";
+        randuri.forEach(item => {
+          const nume = item.nume || item.name || item.titlu || JSON.stringify(item);
+          const id = item.id;
+          const btn = document.createElement("button");
+          btn.textContent = nume;
+          btn.onclick = () => incarcaSubcategorii(id, nume);
+          catEl.appendChild(btn);
+        });
+      } catch (err) {
+        statusEl.textContent = `Nu s-au putut încărca datele (${err.message}).`;
+      }
+    }
+
+    async function incarcaSubcategorii(catId, numeCat) {
+      const subEl = document.getElementById("subcategorii");
+      const contEl = document.getElementById("continut");
+      contEl.innerHTML = "";
+      subEl.innerHTML = `<div class="box">Se încarcă subcategoriile pentru <b>${numeCat}</b>...</div>`;
+      try {
+        const randuri = await cereTabel("SUBCATEGORI");
+        const filtrate = catId !== undefined
+          ? randuri.filter(r => r.categorie_id == catId || r.category_id == catId || r.id_categorie == catId)
+          : randuri;
+        const lista = filtrate.length ? filtrate : randuri;
+        subEl.innerHTML = `<h3>Subcategorii — ${numeCat}</h3>`;
+        lista.forEach(item => {
+          const nume = item.nume || item.name || item.titlu || JSON.stringify(item);
+          const btn = document.createElement("button");
+          btn.textContent = nume;
+          btn.onclick = () => incarcaContinut(item.id, nume);
+          subEl.appendChild(btn);
+        });
+      } catch (err) {
+        subEl.innerHTML = `<div class="box">Eroare subcategorii: ${err.message}</div>`;
+      }
+    }
+
+    async function incarcaContinut(subId, numeSub) {
+      const contEl = document.getElementById("continut");
+      contEl.innerHTML = `<div class="box">Se încarcă conținutul pentru <b>${numeSub}</b>...</div>`;
+      try {
+        const randuri = await cereTabel("CONTINUT");
+        const filtrate = subId !== undefined
+          ? randuri.filter(r => r.subcategorie_id == subId || r.subcategory_id == subId || r.id_subcategorie == subId)
+          : randuri;
+        const lista = filtrate.length ? filtrate : randuri;
+        contEl.innerHTML = `<h3>Conținut — ${numeSub}</h3>`;
+        lista.forEach(item => {
+          const titlu = item.titlu || item.title || item.nume || "Element audio";
+          const link = item.url || item.stream_url || item.link || item.audio_url || "";
+          const div = document.createElement("div");
+          div.className = "box";
+          div.innerHTML = `<div><b>${titlu}</b></div>` + (link
+            ? `<audio controls preload="none" src="${link}" style="width:100%;margin-top:8px;"></audio>`
+            : `<div>Fără link audio găsit</div>`);
+          contEl.appendChild(div);
+        });
+      } catch (err) {
+        contEl.innerHTML = `<div class="box">Eroare conținut: ${err.message}</div>`;
+      }
+    }
+
+    incarcaCategorii();
+  </script>
+</body>
+</html>
