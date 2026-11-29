@@ -8,13 +8,10 @@
   <style>
     body { font-family: Arial, sans-serif; margin: 16px; background: #111; color: #f5f5f5; }
     .box { background: #1e1e1e; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
-    .row-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .meta { font-size: 12px; color: #aaa; word-break: break-all; margin-top: 6px; }
-    button { padding: 8px 12px; margin: 4px; cursor: pointer; border-radius: 6px; border: 1px solid #444; background: #262626; color: #fff; font-weight: bold; }
+    button { padding: 10px 14px; margin: 5px; cursor: pointer; border-radius: 6px; border: 1px solid #444; background: #262626; color: #fff; font-weight: bold; }
     button:hover { background: #383838; }
-    .play-btn { background: #2b593f; border-color: #3d7a57; padding: 6px 12px; margin: 0; white-space: nowrap; }
-    .play-btn:hover { background: #36704f; }
-    iframe.yt-player { width: 100%; max-width: 560px; height: 180px; border: 0; border-radius: 6px; margin-top: 10px; display: block; }
+    iframe.yt-player { width: 100%; max-width: 560px; height: 24px; border: 0; border-radius: 4px; margin-top: 8px; display: block; }
   </style>
 </head>
 <body>
@@ -33,19 +30,6 @@
       document.querySelectorAll("audio").forEach(a => {
         if (a !== exceptAudio) {
           a.pause();
-        }
-      });
-    }
-
-    function inchideToateYouTube(exceptId = null) {
-      document.querySelectorAll("[data-yt-container]").forEach(cont => {
-        if (cont.dataset.ytContainer !== exceptId) {
-          cont.innerHTML = "";
-        }
-      });
-      document.querySelectorAll("[data-yt-toggle]").forEach(btn => {
-        if (btn.dataset.ytToggle !== exceptId) {
-          btn.textContent = "▶ Play";
         }
       });
     }
@@ -146,41 +130,17 @@
       }
     }
 
-    function creeazaPlayerAutomat(link, div, infoEl, headerEl, index) {
+    function creeazaPlayerAutomat(link, div, infoEl) {
       const ytId = extrageYouTubeId(link);
-      const idUnic = String(index);
 
       if (ytId) {
-        const ytContainer = document.createElement("div");
-        ytContainer.dataset.ytContainer = idUnic;
-
-        const btnPlay = document.createElement("button");
-        btnPlay.className = "play-btn";
-        btnPlay.textContent = "▶ Play";
-        btnPlay.dataset.ytToggle = idUnic;
-
-        btnPlay.onclick = () => {
-          const esteDeschis = ytContainer.innerHTML.trim() !== "";
-          curataPlayereAudio(null);
-
-          if (!esteDeschis) {
-            inchideToateYouTube(idUnic);
-            const iframe = document.createElement("iframe");
-            iframe.className = "yt-player";
-            iframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=1`;
-            iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
-            iframe.allowFullscreen = true;
-            ytContainer.appendChild(iframe);
-            btnPlay.textContent = "■ Stop";
-          } else {
-            inchideToateYouTube(null);
-            btnPlay.textContent = "▶ Play";
-          }
-        };
-
-        headerEl.appendChild(btnPlay);
-        div.appendChild(ytContainer);
-        infoEl.textContent = `Sursă YouTube (${link})`;
+        const iframe = document.createElement("iframe");
+        iframe.className = "yt-player";
+        iframe.src = `https://www.youtube.com/embed/${ytId}`;
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+        iframe.allowFullscreen = true;
+        div.appendChild(iframe);
+        infoEl.textContent = `Player automat: YouTube (${link})`;
         div.appendChild(infoEl);
         return;
       }
@@ -189,21 +149,18 @@
       audioEl.controls = true;
       audioEl.preload = "none";
       audioEl.style.width = "100%";
-      audioEl.style.marginTop = "10px";
-      audioEl.addEventListener("play", () => {
-        inchideToateYouTube(null);
-        curataPlayereAudio(audioEl);
-      });
+      audioEl.style.marginTop = "8px";
+      audioEl.addEventListener("play", () => curataPlayereAudio(audioEl));
 
       if (esteHlsStream(link) && window.Hls && window.Hls.isSupported()) {
         const hls = new window.Hls();
         hls.loadSource(link);
         hls.attachMedia(audioEl);
         hlsInstances.push(hls);
-        infoEl.textContent = `Stream HLS (${link})`;
+        infoEl.textContent = `Player automat: Stream HLS (${link})`;
       } else {
         audioEl.src = link;
-        infoEl.textContent = `Stream / Audio direct (${link})`;
+        infoEl.textContent = `Player automat: Stream / Audio direct (${link})`;
       }
 
       audioEl.onerror = () => {
@@ -228,16 +185,12 @@
           : randuri;
         const lista = filtrate.length ? filtrate : randuri;
         contEl.innerHTML = `<h3>Conținut — ${numeSub}</h3>`;
-        lista.forEach((item, index) => {
+        lista.forEach(item => {
           const titlu = item.Titlu || item.titlu || item.title || item.Name || item.nume || "Element audio";
           const link = extrageLink(item);
           const div = document.createElement("div");
           div.className = "box";
-
-          const headerEl = document.createElement("div");
-          headerEl.className = "row-header";
-          headerEl.innerHTML = `<div><b>${titlu}</b></div>`;
-          div.appendChild(headerEl);
+          div.innerHTML = `<div><b>${titlu}</b></div>`;
 
           const infoEl = document.createElement("div");
           infoEl.className = "meta";
@@ -246,7 +199,7 @@
             infoEl.textContent = `Fără link în rând. Coloane disponibile: ${Object.keys(item).join(", ")}`;
             div.appendChild(infoEl);
           } else {
-            creeazaPlayerAutomat(link, div, infoEl, headerEl, index);
+            creeazaPlayerAutomat(link, div, infoEl);
           }
 
           contEl.appendChild(div);
