@@ -7,7 +7,8 @@
   <style>
     body { font-family: Arial, sans-serif; margin: 16px; background: #111; color: #f5f5f5; }
     .box { background: #1e1e1e; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
-    button { padding: 8px 12px; margin: 4px; cursor: pointer; }
+    button { padding: 10px 14px; margin: 5px; cursor: pointer; border-radius: 6px; border: 1px solid #444; background: #262626; color: #fff; font-weight: bold; }
+    button:hover { background: #383838; }
   </style>
 </head>
 <body>
@@ -20,6 +21,18 @@
   <script>
     const SUPABASE_URL = "https://pwjbxowexjaxmnddraos.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_s6F5SVxvEJ-wkUATyd4t2w_6G2aP--Q";
+
+    function extrageNume(item) {
+      return item.Name || item.name || item.nume || item.titlu || item.title || "Fără nume";
+    }
+
+    function sorteazaDupaOrdine(lista) {
+      return [...lista].sort((a, b) => {
+        const oa = a.Ordine ?? a.ordine ?? 9999;
+        const ob = b.Ordine ?? b.ordine ?? 9999;
+        return oa - ob;
+      });
+    }
 
     async function cereTabel(tabel, filtru = "") {
       const raspuns = await fetch(`${SUPABASE_URL}/rest/v1/${tabel}?select=*${filtru}`, {
@@ -36,11 +49,11 @@
       const statusEl = document.getElementById("status");
       const catEl = document.getElementById("categorii");
       try {
-        const randuri = await cereTabel("CATEGORI");
+        const randuri = sorteazaDupaOrdine(await cereTabel("CATEGORI"));
         statusEl.textContent = "Alege o categorie:";
         catEl.innerHTML = "";
         randuri.forEach(item => {
-          const nume = item.nume || item.name || item.titlu || JSON.stringify(item);
+          const nume = extrageNume(item);
           const id = item.id;
           const btn = document.createElement("button");
           btn.textContent = nume;
@@ -58,14 +71,17 @@
       contEl.innerHTML = "";
       subEl.innerHTML = `<div class="box">Se încarcă subcategoriile pentru <b>${numeCat}</b>...</div>`;
       try {
-        const randuri = await cereTabel("SUBCATEGORI");
+        const randuri = sorteazaDupaOrdine(await cereTabel("SUBCATEGORI"));
         const filtrate = catId !== undefined
-          ? randuri.filter(r => r.categorie_id == catId || r.category_id == catId || r.id_categorie == catId)
+          ? randuri.filter(r =>
+              r.categorie_id == catId || r.category_id == catId ||
+              r.id_categorie == catId || r.Categorie_id == catId || r.ID_CATEGORIE == catId
+            )
           : randuri;
         const lista = filtrate.length ? filtrate : randuri;
         subEl.innerHTML = `<h3>Subcategorii — ${numeCat}</h3>`;
         lista.forEach(item => {
-          const nume = item.nume || item.name || item.titlu || JSON.stringify(item);
+          const nume = extrageNume(item);
           const btn = document.createElement("button");
           btn.textContent = nume;
           btn.onclick = () => incarcaContinut(item.id, nume);
@@ -80,15 +96,18 @@
       const contEl = document.getElementById("continut");
       contEl.innerHTML = `<div class="box">Se încarcă conținutul pentru <b>${numeSub}</b>...</div>`;
       try {
-        const randuri = await cereTabel("CONTINUT");
+        const randuri = sorteazaDupaOrdine(await cereTabel("CONTINUT"));
         const filtrate = subId !== undefined
-          ? randuri.filter(r => r.subcategorie_id == subId || r.subcategory_id == subId || r.id_subcategorie == subId)
+          ? randuri.filter(r =>
+              r.subcategorie_id == subId || r.subcategory_id == subId ||
+              r.id_subcategorie == subId || r.Subcategorie_id == subId || r.ID_SUBCATEGORIE == subId
+            )
           : randuri;
         const lista = filtrate.length ? filtrate : randuri;
         contEl.innerHTML = `<h3>Conținut — ${numeSub}</h3>`;
         lista.forEach(item => {
-          const titlu = item.titlu || item.title || item.nume || "Element audio";
-          const link = item.url || item.stream_url || item.link || item.audio_url || "";
+          const titlu = item.Titlu || item.titlu || item.title || item.Name || item.nume || "Element audio";
+          const link = item.url || item.URL || item.stream_url || item.link || item.audio_url || "";
           const div = document.createElement("div");
           div.className = "box";
           div.innerHTML = `<div><b>${titlu}</b></div>` + (link
