@@ -8,10 +8,14 @@
   <style>
     body { font-family: Arial, sans-serif; margin: 16px; background: #111; color: #f5f5f5; }
     .box { background: #1e1e1e; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
+    .row-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .meta { font-size: 12px; color: #aaa; word-break: break-all; margin-top: 6px; }
-    button { padding: 10px 14px; margin: 5px; cursor: pointer; border-radius: 6px; border: 1px solid #444; background: #262626; color: #fff; font-weight: bold; }
+    button { padding: 8px 12px; margin: 4px; cursor: pointer; border-radius: 6px; border: 1px solid #444; background: #262626; color: #fff; font-weight: bold; }
     button:hover { background: #383838; }
-    iframe.yt-player { width: 100%; max-width: 560px; height: 90px; border: 0; border-radius: 6px; margin-top: 8px; }
+    .play-btn { background: #2b593f; border-color: #3d7a57; padding: 6px 12px; margin: 0; white-space: nowrap; }
+    .play-btn:hover { background: #36704f; }
+    .stop-btn { background: #592b2b; border-color: #7a3d3d; padding: 6px 10px; margin: 0; white-space: nowrap; }
+    iframe.yt-player { width: 100%; max-width: 560px; height: 180px; border: 0; border-radius: 6px; margin-top: 10px; display: block; }
   </style>
 </head>
 <body>
@@ -30,6 +34,19 @@
       document.querySelectorAll("audio").forEach(a => {
         if (a !== exceptAudio) {
           a.pause();
+        }
+      });
+    }
+
+    function inchideToateYouTube(exceptContainer = null) {
+      document.querySelectorAll("[data-yt-container]").forEach(cont => {
+        if (cont !== exceptContainer) {
+          cont.innerHTML = "";
+        }
+      });
+      document.querySelectorAll("[data-yt-toggle]").forEach(btn => {
+        if (btn.dataset.ytToggle !== (exceptContainer ? exceptContainer.dataset.ytContainer : "")) {
+          btn.textContent = "▶ Play";
         }
       });
     }
@@ -72,13 +89,10 @@
     }
 
     async function cereTabel(tabel, filtru = "") {
-      const raspuns = await fetch(`${SUPABASE_URL}/rest/v1/${tabel}?select=*${filtru}`, {
-        headers: {
-          "apikey": SUPABASE_ANON_KEY,
-          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+      const raspuns = await fetch(`${SUPABASE_URL}/rest/v1/${tabel}?select=*${filtru}`, { headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
         }
       });
-      if (!raspuns.ok) throw new Error(`Eroare la ${tabel}: ${raspuns.status}`);
+      if (!raspuns.ok) throw new Error(`Eroare la ${tabel}:${raspuns.status}`);
       return await raspuns.json();
     }
 
@@ -107,17 +121,7 @@
       const contEl = document.getElementById("continut");
       distrugeHlsVechi();
       contEl.innerHTML = "";
-      subEl.innerHTML = `<div class="box">Se încarcă subcategoriile pentru <b>${numeCat}</b>...</div>`;
-      try {
-        const randuri = sorteazaDupaOrdine(await cereTabel("SUBCATEGORI"));
-        const filtrate = catId !== undefined
-          ? randuri.filter(r =>
-              r.categorie_id == catId || r.category_id == catId ||
-              r.id_categorie == catId || r.Categorie_id == catId || r.ID_CATEGORIE == catId
-            )
-          : randuri;
-        const lista = filtrate.length ? filtrate : randuri;
-        subEl.innerHTML = `<h3>Subcategorii — ${numeCat}</h3>`;
+      subEl.innerHTML = `<div class="box">Se încarcă subcategoriile pentru <b>${numeCat}</b>...</div>`; try { const randuri = sorteazaDupaOrdine(await cereTabel("SUBCATEGORI")); const filtrate = catId !== undefined ? randuri.filter(r => r.categorie_id == catId \vert{}\vert{} r.category_id == catId \vert{}\vert{} r.id_categorie == catId \vert{}\vert{} r.Categorie_id == catId \vert{}\vert{} r.ID_CATEGORIE == catId ) : randuri; const lista = filtrate.length ? filtrate : randuri; subEl.innerHTML = `<h3>Subcategorii — ${numeCat}</h3>`;
         lista.forEach(item => {
           const nume = extrageNume(item);
           const btn = document.createElement("button");
@@ -130,86 +134,24 @@
       }
     }
 
-    function creeazaPlayerAutomat(link, div, infoEl) {
+    function creeazaPlayerAutomat(link, div, infoEl, headerEl, index) {
       const ytId = extrageYouTubeId(link);
 
       if (ytId) {
-        const iframe = document.createElement("iframe");
-        iframe.className = "yt-player";
-        iframe.src = `https://www.youtube.com/embed/${ytId}`;
-        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
-        iframe.allowFullscreen = true;
-        div.appendChild(iframe);
-        infoEl.textContent = `Player automat: YouTube (${link})`;
-        div.appendChild(infoEl);
-        return;
-      }
+        const ytContainer = document.createElement("div");
+        ytContainer.dataset.ytContainer = String(index);
 
-      const audioEl = document.createElement("audio");
-      audioEl.controls = true;
-      audioEl.preload = "none";
-      audioEl.style.width = "100%";
-      audioEl.style.marginTop = "8px";
-      audioEl.addEventListener("play", () => curataPlayereAudio(audioEl));
+        const btnPlay = document.createElement("button");
+        btnPlay.className = "play-btn";
+        btnPlay.textContent = "▶ Play";
+        btnPlay.dataset.ytToggle = String(index);
 
-      if (esteHlsStream(link) && window.Hls && window.Hls.isSupported()) {
-        const hls = new window.Hls();
-        hls.loadSource(link);
-        hls.attachMedia(audioEl);
-        hlsInstances.push(hls);
-        infoEl.textContent = `Player automat: Stream HLS (${link})`;
-      } else {
-        audioEl.src = link;
-        infoEl.textContent = `Player automat: Stream / Audio direct (${link})`;
-      }
+        btnPlay.onclick = () => {
+          const esteDeschis = ytContainer.innerHTML.trim() !== "";
+          curataPlayereAudio(null);
+          inchideToateYouTube(esteDeschis ? null : ytContainer);
 
-      audioEl.onerror = () => {
-        infoEl.textContent = `Nu s-a putut reda stream-ul: ${link}`;
-      };
-
-      div.appendChild(audioEl);
-      div.appendChild(infoEl);
-    }
-
-    async function incarcaContinut(subId, numeSub) {
-      const contEl = document.getElementById("continut");
-      distrugeHlsVechi();
-      contEl.innerHTML = `<div class="box">Se încarcă conținutul pentru <b>${numeSub}</b>...</div>`;
-      try {
-        const randuri = sorteazaDupaOrdine(await cereTabel("CONTINUT"));
-        const filtrate = subId !== undefined
-          ? randuri.filter(r =>
-              r.subcategorie_id == subId || r.subcategory_id == subId ||
-              r.id_subcategorie == subId || r.Subcategorie_id == subId || r.ID_SUBCATEGORIE == subId
-            )
-          : randuri;
-        const lista = filtrate.length ? filtrate : randuri;
-        contEl.innerHTML = `<h3>Conținut — ${numeSub}</h3>`;
-        lista.forEach(item => {
-          const titlu = item.Titlu || item.titlu || item.title || item.Name || item.nume || "Element audio";
-          const link = extrageLink(item);
-          const div = document.createElement("div");
-          div.className = "box";
-          div.innerHTML = `<div><b>${titlu}</b></div>`;
-
-          const infoEl = document.createElement("div");
-          infoEl.className = "meta";
-
-          if (!link) {
-            infoEl.textContent = `Fără link în rând. Coloane disponibile: ${Object.keys(item).join(", ")}`;
-            div.appendChild(infoEl);
-          } else {
-            creeazaPlayerAutomat(link, div, infoEl);
-          }
-
-          contEl.appendChild(div);
-        });
-      } catch (err) {
-        contEl.innerHTML = `<div class="box">Eroare conținut: ${err.message}</div>`;
-      }
-    }
-
-    incarcaCategorii();
-  </script>
-</body>
-</html>
+          if (!esteDeschis) {
+            const iframe = document.createElement("iframe");
+            iframe.className = "yt-player";
+            iframe.src = `
