@@ -7,6 +7,7 @@
   <style>
     body { font-family: Arial, sans-serif; margin: 16px; background: #111; color: #f5f5f5; }
     .box { background: #1e1e1e; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
+    .meta { font-size: 12px; color: #aaa; word-break: break-all; margin-top: 6px; }
     button { padding: 10px 14px; margin: 5px; cursor: pointer; border-radius: 6px; border: 1px solid #444; background: #262626; color: #fff; font-weight: bold; }
     button:hover { background: #383838; }
   </style>
@@ -24,6 +25,14 @@
 
     function extrageNume(item) {
       return item.Name || item.name || item.nume || item.titlu || item.title || "Fără nume";
+    }
+
+    function extrageLink(item) {
+      return (
+        item.url || item.URL || item.Url ||
+        item.stream_url || item.audio_url || item.file_url ||
+        item.link || item.Link || item.link_audio || item.audio || item.src || ""
+      );
     }
 
     function sorteazaDupaOrdine(lista) {
@@ -107,12 +116,32 @@
         contEl.innerHTML = `<h3>Conținut — ${numeSub}</h3>`;
         lista.forEach(item => {
           const titlu = item.Titlu || item.titlu || item.title || item.Name || item.nume || "Element audio";
-          const link = item.url || item.URL || item.stream_url || item.link || item.audio_url || "";
+          const link = extrageLink(item);
           const div = document.createElement("div");
           div.className = "box";
-          div.innerHTML = `<div><b>${titlu}</b></div>` + (link
-            ? `<audio controls preload="none" src="${link}" style="width:100%;margin-top:8px;"></audio>`
-            : `<div>Fără link audio găsit</div>`);
+
+          const audioEl = document.createElement("audio");
+          audioEl.controls = true;
+          audioEl.preload = "metadata";
+          audioEl.style.width = "100%";
+          audioEl.style.marginTop = "8px";
+
+          const infoEl = document.createElement("div");
+          infoEl.className = "meta";
+
+          if (link) {
+            audioEl.src = link;
+            infoEl.textContent = `Link: ${link}`;
+            audioEl.onerror = () => {
+              infoEl.textContent = `Eroare la redarea linkului: ${link} (verifică dacă este un fișier/stream audio direct și accesibil public)`;
+            };
+          } else {
+            infoEl.textContent = `Nu s-a găsit link în coloanele cunoscute. Coloane rând: ${Object.keys(item).join(", ")}`;
+          }
+
+          div.innerHTML = `<div><b>${titlu}</b></div>`;
+          if (link) div.appendChild(audioEl);
+          div.appendChild(infoEl);
           contEl.appendChild(div);
         });
       } catch (err) {
