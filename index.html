@@ -4,12 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Audioteca</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     body { font-family: Arial, sans-serif; margin: 16px; background: #111; color: #f5f5f5; }
     .box { background: #1e1e1e; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
     .meta { font-size: 12px; color: #aaa; word-break: break-all; margin-top: 6px; }
+    .badge { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 4px; background: #2f2f2f; color: #ddd; margin-left: 8px; }
     button { padding: 10px 14px; margin: 5px; cursor: pointer; border-radius: 6px; border: 1px solid #444; background: #262626; color: #fff; font-weight: bold; }
     button:hover { background: #383838; }
+    iframe.yt-player { width: 100%; max-width: 560px; height: 220px; border: 0; border-radius: 6px; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -22,6 +25,22 @@
   <script>
     const SUPABASE_URL = "https://pwjbxowexjaxmnddraos.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_s6F5SVxvEJ-wkUATyd4t2w_6G2aP--Q";
+    const hlsInstances = [];
+
+    function curataPlayereAudio(exceptAudio = null) {
+      document.querySelectorAll("audio").forEach(a => {
+        if (a !== exceptAudio) {
+          a.pause();
+        }
+      });
+    }
+
+    function distrugeHlsVechi() {
+      while (hlsInstances.length > 0) {
+        const inst = hlsInstances.pop();
+        try { inst.destroy(); } catch (_) {}
+      }
+    }
 
     function extrageNume(item) {
       return item.Name || item.name || item.nume || item.titlu || item.title || "Fără nume";
@@ -32,7 +51,17 @@
         item.url || item.URL || item.Url ||
         item.stream_url || item.audio_url || item.file_url ||
         item.link || item.Link || item.link_audio || item.audio || item.src || ""
-      );
+      ).trim();
+    }
+
+    function extrageYouTubeId(url) {
+      if (!url) return null;
+      const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return match ? match[1] : null;
+    }
+
+    function esteHlsStream(url) {
+      return /\.m3u8(\?.*)?$/i.test(url);
     }
 
     function sorteazaDupaOrdine(lista) {
@@ -77,6 +106,7 @@
     async function incarcaSubcategorii(catId, numeCat) {
       const subEl = document.getElementById("subcategorii");
       const contEl = document.getElementById("continut");
+      distrugeHlsVechi();
       contEl.innerHTML = "";
       subEl.innerHTML = `<div class="box">Se încarcă subcategoriile pentru <b>${numeCat}</b>...</div>`;
       try {
@@ -101,8 +131,50 @@
       }
     }
 
+    function creeazaPlayerAutomat(link, div, infoEl) {
+      const ytId = extrageYouTubeId(link);
+
+      if (ytId) {
+        const iframe = document.createElement("iframe");
+        iframe.className = "yt-player";
+        iframe.src = `https://www.youtube.com/embed/${ytId}`;
+        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+        iframe.allowFullscreen = true;
+        div.appendChild(iframe);
+        infoEl.textContent = `Player automat: YouTube (${link})`;
+        div.appendChild(infoEl);
+        return;
+      }
+
+      const audioEl = document.createElement("audio");
+      audioEl.controls = true;
+      audioEl.preload = "none";
+      audioEl.style.width = "100%";
+      audioEl.style.marginTop = "8px";
+      audioEl.addEventListener("play", () => curataPlayereAudio(audioEl));
+
+      if (esteHlsStream(link) && window.Hls && window.Hls.isSupported()) {
+        const hls = new window.Hls();
+        hls.loadSource(link);
+        hls.attachMedia(audioEl);
+        hlsInstances.push(hls);
+        infoEl.textContent = `Player automat: Stream HLS (${link})`;
+      } else {
+        audioEl.src = link;
+        infoEl.textContent = `Player automat: Stream / Audio direct (${link})`;
+      }
+
+      audioEl.onerror = () => {
+        infoEl.textContent = `Nu s-a putut reda stream-ul: ${link}`;
+      };
+
+      div.appendChild(audioEl);
+      div.appendChild(infoEl);
+    }
+
     async function incarcaContinut(subId, numeSub) {
       const contEl = document.getElementById("continut");
+      distrugeHlsVechi();
       contEl.innerHTML = `<div class="box">Se încarcă conținutul pentru <b>${numeSub}</b>...</div>`;
       try {
         const randuri = sorteazaDupaOrdine(await cereTabel("CONTINUT"));
@@ -119,29 +191,18 @@
           const link = extrageLink(item);
           const div = document.createElement("div");
           div.className = "box";
-
-          const audioEl = document.createElement("audio");
-          audioEl.controls = true;
-          audioEl.preload = "metadata";
-          audioEl.style.width = "100%";
-          audioEl.style.marginTop = "8px";
+          div.innerHTML = `<div><b>${titlu}</b></div>`;
 
           const infoEl = document.createElement("div");
           infoEl.className = "meta";
 
-          if (link) {
-            audioEl.src = link;
-            infoEl.textContent = `Link: ${link}`;
-            audioEl.onerror = () => {
-              infoEl.textContent = `Eroare la redarea linkului: ${link} (verifică dacă este un fișier/stream audio direct și accesibil public)`;
-            };
+          if (!link) {
+            infoEl.textContent = `Fără link în rând. Coloane disponibile: ${Object.keys(item).join(", ")}`;
+            div.appendChild(infoEl);
           } else {
-            infoEl.textContent = `Nu s-a găsit link în coloanele cunoscute. Coloane rând: ${Object.keys(item).join(", ")}`;
+            creeazaPlayerAutomat(link, div, infoEl);
           }
 
-          div.innerHTML = `<div><b>${titlu}</b></div>`;
-          if (link) div.appendChild(audioEl);
-          div.appendChild(infoEl);
           contEl.appendChild(div);
         });
       } catch (err) {
