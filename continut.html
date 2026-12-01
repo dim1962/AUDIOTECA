@@ -195,33 +195,4 @@
 <body>
   <div class="app-wrap">
     <a id="backToSub" class="back-btn" href="subcategorii.html">← Înapoi la subcategorii</a>
-    <a class="back-btn" href="index.html">Categorii</a>
-    <h2 id="titluContinut">Conținut</h2>
-    <div id="status" class="box">Se încarcă conținutul...</div>
-    <div id="continut"></div>
-  </div>
-
-  <script>
-    window.addEventListener("error", function (e) {
-      const st = document.getElementById("status");
-      if (st) st.textContent = "Eroare script: " + (e.message || "eroare necunoscută");
-    });
-
-    window.addEventListener("unhandledrejection", function (e) {
-      const st = document.getElementById("status");
-      const msg = e && e.reason ? (e.reason.message || String(e.reason)) : "eroare rețea";
-      if (st) st.textContent = "Eroare încărcare: " + msg;
-    });
-
-    const SUPABASE_URL = "https://pwjbxowexjaxmnddraos.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_s6F5SVxvEJ-wkUATyd4t2w_6G2aP--Q";
-
-    const STEP_SECONDS = 15;
-    const HOLD_INITIAL_DELAY_MS = 350;
-    const HOLD_REPEAT_MS = 280;
-
-    const hlsInstances = [];
-    const ytPlayers = {};
-    const ytStates = {};
-    const ytProgressTimers = {};
-    let hold
+    <a class="back-btn" href="index.html">Categorii
