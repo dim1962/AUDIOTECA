@@ -158,10 +158,4 @@
       function setProgressVisible(idUnic, show) {
         var wrap = document.querySelector('[data-yt-progress="' + idUnic + '"]');
         if (!wrap) return;
-        wrap.className = show ? "progress-wrap visible" : "progress-wrap";
-      }
-
-      function hideAllProgressBars(exceptId) {
-        var wraps = document.querySelectorAll("[data-yt-progress]");
-        for (var i = 0; i < wraps.length; i++) {
-          var id = wraps[i].getAttribute("data
+        wrap.className = show ? "progress-wrap visible
