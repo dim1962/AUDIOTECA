@@ -78,7 +78,6 @@
       background: #383838;
     }
 
-    /* Afișare verticală peste tot: categorii și subcategorii */
     #categorii,
     #subcategorii {
       display: flex;
@@ -130,7 +129,6 @@
       margin-top: 10px;
     }
 
-    /* Ajustări suplimentare pe ecrane mai largi (tabletă / desktop) */
     @media (min-width: 600px) {
       body {
         padding: 20px;
@@ -216,13 +214,197 @@
 
     function sorteazaDupaOrdine(lista) {
       return [...lista].sort((a, b) => {
-        const oa = a.Ordine ?? a.ordine ?? 9999;
-        const ob = b.Ordine ?? b.ordine ?? 9999;
+        const oa = Number(a.Ordine ?? a.ordine ?? 9999);
+        const ob = Number(b.Ordine ?? b.ordine ?? 9999);
         return oa - ob;
       });
     }
 
     async function cereTabel(tabel, filtru = "") {
-      const raspuns = await fetch(`${SUPABASE_URL}/rest/v1/${tabel}?select=*${filtru}`, {
-        headers: {
-          "apikey": SUPABASE_ANON
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
+      try {
+        const raspuns = await fetch(`${SUPABASE_URL}/rest/v1/${tabel}?select=*${filtru}`, {
+          headers: {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          signal: controller.signal
+        });
+        if (!raspuns.ok) {
+          const textEroare = await raspuns.text().catch(() => "");
+          throw new Error(`Eroare la ${tabel} (${raspuns.status}): ${textEroare}`);
+        }
+        return await raspuns.json();
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    async function incarcaCategorii() {
+      const statusEl = document.getElementById("status");
+      const catEl = document.getElementById("categorii");
+      try {
+        const date = await cereTabel("CATEGORI");
+        const randuri = sorteazaDupaOrdine(Array.isArray(date) ? date : []);
+        if (!randuri.length) {
+          statusEl.textContent = "Tabelul CATEGORI nu a returnat niciun rând.";
+          return;
+        }
+        statusEl.textContent = "Alege o categorie:";
+        catEl.innerHTML = "";
+        randuri.forEach(item => {
+          const nume = extrageNume(item);
+          const id = item.id;
+          const btn = document.createElement("button");
+          btn.textContent = nume;
+          btn.onclick = () => incarcaSubcategorii(id, nume);
+          catEl.appendChild(btn);
+        });
+      } catch (err) {
+        statusEl.textContent = `Nu s-au putut încărca datele: ${err.message}`;
+      }
+    }
+
+    async function incarcaSubcategorii(catId, numeCat) {
+      const subEl = document.getElementById("subcategorii");
+      const contEl = document.getElementById("continut");
+      distrugeHlsVechi();
+      contEl.innerHTML = "";
+      subEl.innerHTML = `<div class="box">Se încarcă subcategoriile pentru <b>${numeCat}</b>...</div>`;
+      try {
+        const randuri = sorteazaDupaOrdine(await cereTabel("SUBCATEGORI"));
+        const filtrate = catId !== undefined
+          ? randuri.filter(r =>
+              r.categorie_id == catId || r.category_id == catId ||
+              r.id_categorie == catId || r.Categorie_id == catId || r.ID_CATEGORIE == catId
+            )
+          : randuri;
+        const lista = filtrate.length ? filtrate : randuri;
+        subEl.innerHTML = `<h3>Subcategorii — ${numeCat}</h3>`;
+        lista.forEach(item => {
+          const nume = extrageNume(item);
+          const btn = document.createElement("button");
+          btn.textContent = nume;
+          btn.onclick = () => incarcaContinut(item.id, nume);
+          subEl.appendChild(btn);
+        });
+      } catch (err) {
+        subEl.innerHTML = `<div class="box">Eroare subcategorii: ${err.message}</div>`;
+      }
+    }
+
+    function creeazaPlayerAutomat(link, div, infoEl, headerEl, index) {
+      const ytId = extrageYouTubeId(link);
+      const idUnic = String(index);
+
+      if (ytId) {
+        const ytContainer = document.createElement("div");
+        ytContainer.dataset.ytContainer = idUnic;
+
+        const btnPlay = document.createElement("button");
+        btnPlay.className = "play-btn";
+        btnPlay.textContent = "▶ Play";
+        btnPlay.dataset.ytToggle = idUnic;
+
+        btnPlay.onclick = () => {
+          const esteDeschis = ytContainer.innerHTML.trim() !== "";
+          curataPlayereAudio(null);
+
+          if (!esteDeschis) {
+            inchideToateYouTube(idUnic);
+            const iframe = document.createElement("iframe");
+            iframe.className = "yt-player";
+            iframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=1`;
+            iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+            iframe.allowFullscreen = true;
+            ytContainer.appendChild(iframe);
+            btnPlay.textContent = "■ Stop";
+          } else {
+            inchideToateYouTube(null);
+            btnPlay.textContent = "▶ Play";
+          }
+        };
+
+        headerEl.appendChild(btnPlay);
+        div.appendChild(ytContainer);
+        infoEl.textContent = `Sursă YouTube (${link})`;
+        div.appendChild(infoEl);
+        return;
+      }
+
+      const audioEl = document.createElement("audio");
+      audioEl.controls = true;
+      audioEl.preload = "none";
+      audioEl.style.width = "100%";
+      audioEl.style.marginTop = "10px";
+      audioEl.addEventListener("play", () => {
+        inchideToateYouTube(null);
+        curataPlayereAudio(audioEl);
+      });
+
+      if (esteHlsStream(link) && window.Hls && window.Hls.isSupported()) {
+        const hls = new window.Hls();
+        hls.loadSource(link);
+        hls.attachMedia(audioEl);
+        hlsInstances.push(hls);
+        infoEl.textContent = `Stream HLS (${link})`;
+      } else {
+        audioEl.src = link;
+        infoEl.textContent = `Stream / Audio direct (${link})`;
+      }
+
+      audioEl.onerror = () => {
+        infoEl.textContent = `Nu s-a putut reda stream-ul: ${link}`;
+      };
+
+      div.appendChild(audioEl);
+      div.appendChild(infoEl);
+    }
+
+    async function incarcaContinut(subId, numeSub) {
+      const contEl = document.getElementById("continut");
+      distrugeHlsVechi();
+      contEl.innerHTML = `<div class="box">Se încarcă conținutul pentru <b>${numeSub}</b>...</div>`;
+      try {
+        const randuri = sorteazaDupaOrdine(await cereTabel("CONTINUT"));
+        const filtrate = subId !== undefined
+          ? randuri.filter(r =>
+              r.subcategorie_id == subId || r.subcategory_id == subId ||
+              r.id_subcategorie == subId || r.Subcategorie_id == subId || r.ID_SUBCATEGORIE == subId
+            )
+          : randuri;
+        const lista = filtrate.length ? filtrate : randuri;
+        contEl.innerHTML = `<h3>Conținut — ${numeSub}</h3>`;
+        lista.forEach((item, index) => {
+          const titlu = item.Titlu || item.titlu || item.title || item.Name || item.nume || "Element audio";
+          const link = extrageLink(item);
+          const div = document.createElement("div");
+          div.className = "box";
+
+          const headerEl = document.createElement("div");
+          headerEl.className = "row-header";
+          headerEl.innerHTML = `<div><b>${titlu}</b></div>`;
+          div.appendChild(headerEl);
+
+          const infoEl = document.createElement("div");
+          infoEl.className = "meta";
+
+          if (!link) {
+            infoEl.textContent = `Fără link în rând. Coloane disponibile: ${Object.keys(item).join(", ")}`;
+            div.appendChild(infoEl);
+          } else {
+            creeazaPlayerAutomat(link, div, infoEl, headerEl, index);
+          }
+
+          contEl.appendChild(div);
+        });
+      } catch (err) {
+        contEl.innerHTML = `<div class="box">Eroare conținut: ${err.message}</div>`;
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", incarcaCategorii);
+  </script>
+</body>
+</html>
