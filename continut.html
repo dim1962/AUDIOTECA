@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Conținut — Audioteca</title>
+  <title>CONȚINUT — AUDIOTECA</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
   <style>
@@ -18,14 +18,15 @@
       overflow-x: hidden;
     }
     .app-wrap { width: 100%; max-width: 720px; margin: 0 auto; }
-    .top-bar {
+    .top-nav {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: flex-start;
       gap: 8px;
-      margin-bottom: 12px;
+      margin: 14px 0 18px;
     }
-    .back-btn {
+    .nav-btn {
       display: inline-flex;
       align-items: center;
       padding: 10px 14px;
@@ -36,14 +37,33 @@
       color: #fff;
       font-weight: bold;
       font-size: 14px;
+      letter-spacing: 0.05em;
       text-decoration: none;
       cursor: pointer;
+      touch-action: manipulation;
     }
-    .current-place {
-      font-size: 15px;
+    .nav-btn:hover,
+    .nav-btn:active {
+      background: #383838;
+    }
+    .breadcrumb-text {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 6px;
+      min-height: 44px;
+      font-size: 14px;
       font-weight: bold;
-      color: #e6e6e6;
-      padding: 4px 2px;
+      letter-spacing: 0.05em;
+      color: #cfcfcf;
+      line-height: 1.25;
+    }
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 20px;
+      font-weight: bold;
+      letter-spacing: 0.06em;
+      text-align: center;
+      color: #f5f5f5;
       line-height: 1.3;
     }
     .box {
@@ -52,6 +72,10 @@
       border-radius: 8px;
       margin-bottom: 10px;
       width: 100%;
+    }
+    #status {
+      text-align: center;
+      color: #ccc;
     }
     .row-header {
       display: flex;
@@ -138,11 +162,11 @@
 </head>
 <body>
   <div class="app-wrap">
-    <div class="top-bar">
-      <a id="backToSub" class="back-btn" href="subcategorii.html">← Înapoi la subcategorii</a>
-      <a class="back-btn" href="index.html">Categorii</a>
-      <span id="locatieCurenta" class="current-place"></span>
+    <div class="top-nav">
+      <a class="nav-btn" href="index.html">CATEGORII</a>
+      <span id="traseuSus" class="breadcrumb-text">SUBCATEGORII</span>
     </div>
+    <h1 id="titluSubcategorie" class="section-title">SUBCATEGORIE</h1>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
   </div>
@@ -246,329 +270,3 @@
 
     function destroyHls() {
       while (hlsInstances.length) {
-        try { hlsInstances.pop().destroy(); } catch (_) {}
-      }
-    }
-
-    function getTitle(item) {
-      return item.Titlu || item.titlu || item.title || item.Name || item.nume || "Element audio";
-    }
-
-    function getAuthor(item) {
-      return String(item.Autor || item.autor || item.Author || item.author || "").trim();
-    }
-
-    function getAddedBy(item) {
-      return String(
-        item.propus_de || item.Propus_de || item.PROPUS_DE ||
-        item.adaugat_de || item.Adaugat_de || item.ADAUGAT_DE ||
-        item.contribuitor || item.Contribuitor || item.contributor || ""
-      ).trim();
-    }
-
-    function getLink(item) {
-      return String(
-        item.url || item.URL || item.Url || item.stream_url || item.audio_url ||
-        item.file_url || item.link || item.Link || item.link_audio || item.audio || item.src || ""
-      ).trim();
-    }
-
-    function getYtId(url) {
-      const m = url && url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-      return m ? m[1] : null;
-    }
-
-    function isHls(url) {
-      return /\.m3u8(\?.*)?$/i.test(url);
-    }
-
-    function sortAlpha(list) {
-      return [...list].sort((a, b) => getTitle(a).localeCompare(getTitle(b), "ro", { sensitivity: "base" }));
-    }
-
-    async function fetchTable(table) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*`, {
-        headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
-    }
-
-    function ensureYtPlayer(idUnic, ytId, onReadyCb = null) {
-      pauseAllAudio(null);
-      setProgressVisible(idUnic, true);
-      if (ytPlayers[idUnic] && typeof ytPlayers[idUnic].getCurrentTime === "function") {
-        if (onReadyCb) onReadyCb(ytPlayers[idUnic]);
-        return;
-      }
-      closeAllYt(idUnic);
-      const slot = document.querySelector(`[data-yt-slot="${idUnic}"]`);
-      if (!slot) return;
-
-      const frameId = `yt_frame_${idUnic}`;
-      slot.innerHTML = `<div id="${frameId}"></div>`;
-      setToggleState(idUnic, true);
-      ytStates[idUnic] = "playing";
-
-      const mount = () => {
-        ytPlayers[idUnic] = new YT.Player(frameId, {
-          height: "60",
-          width: "120",
-          videoId: ytId,
-          playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
-          events: {
-            onReady: (ev) => {
-              try { ev.target.playVideo(); } catch (_) {}
-              try { setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0)); } catch (_) {}
-              startProgressTimer(idUnic);
-              if (onReadyCb) onReadyCb(ev.target);
-            },
-            onStateChange: (ev) => {
-              if (ev.data === YT.PlayerState.PLAYING) {
-                ytStates[idUnic] = "playing";
-                setToggleState(idUnic, true);
-                setProgressVisible(idUnic, true);
-                startProgressTimer(idUnic);
-              } else if (ev.data === YT.PlayerState.PAUSED || ev.data === YT.PlayerState.ENDED) {
-                ytStates[idUnic] = "paused";
-                setToggleState(idUnic, false);
-                stopProgressTimer(idUnic);
-                try { setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0)); } catch (_) {}
-              }
-            }
-          }
-        });
-      };
-
-      if (window.YT && window.YT.Player) mount();
-      else {
-        const iv = setInterval(() => {
-          if (window.YT && window.YT.Player) { clearInterval(iv); mount(); }
-        }, 100);
-      }
-    }
-
-    function getClientX(e) {
-      if (e.touches && e.touches.length) return e.touches[0].clientX;
-      if (e.changedTouches && e.changedTouches.length) return e.changedTouches[0].clientX;
-      return e.clientX;
-    }
-
-    function seekFromBarPosition(barEl, clientX, idUnic, ytId) {
-      const rect = barEl.getBoundingClientRect();
-      if (!rect.width) return;
-      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-
-      ensureYtPlayer(idUnic, ytId, (p) => {
-        try {
-          if (!p || typeof p.getDuration !== "function") return;
-          const dur = Number(p.getDuration() || 0);
-          if (dur <= 0) return;
-          const target = Math.max(0, Math.min(dur - 1, ratio * dur));
-          p.seekTo(target, true);
-          setProgress(idUnic, target, dur);
-        } catch (_) {}
-      });
-
-      const existing = ytPlayers[idUnic];
-      if (existing && typeof existing.getDuration === "function") {
-        const dur = Number(existing.getDuration() || 0);
-        if (dur > 0) setProgress(idUnic, ratio * dur, dur);
-      }
-    }
-
-    function createProgressBar(idUnic, ytId) {
-      const wrap = document.createElement("div");
-      wrap.className = "progress-wrap";
-      wrap.dataset.ytProgress = idUnic;
-
-      const bg = document.createElement("div");
-      bg.className = "progress-bar-bg";
-
-      const fill = document.createElement("div");
-      fill.className = "progress-bar-fill";
-
-      const timeLabel = document.createElement("div");
-      timeLabel.className = "progress-time";
-      timeLabel.textContent = "00:00 / --:--";
-
-      bg.appendChild(fill);
-      wrap.append(bg, timeLabel);
-
-      const onDown = (e) => {
-        e.preventDefault();
-        activeScrubId = idUnic;
-        seekFromBarPosition(bg, getClientX(e), idUnic, ytId);
-      };
-
-      const onMove = (e) => {
-        if (activeScrubId !== idUnic) return;
-        e.preventDefault();
-        seekFromBarPosition(bg, getClientX(e), idUnic, ytId);
-      };
-
-      const onUp = (e) => {
-        if (activeScrubId !== idUnic) return;
-        seekFromBarPosition(bg, getClientX(e), idUnic, ytId);
-        activeScrubId = null;
-      };
-
-      bg.addEventListener("mousedown", onDown);
-      bg.addEventListener("touchstart", onDown, { passive: false });
-      window.addEventListener("mousemove", onMove);
-      window.addEventListener("touchmove", onMove, { passive: false });
-      window.addEventListener("mouseup", onUp);
-      window.addEventListener("touchend", onUp);
-      window.addEventListener("touchcancel", () => { if (activeScrubId === idUnic) activeScrubId = null; });
-
-      return wrap;
-    }
-
-    function buildPlayer(link, div, headerEl, index) {
-      const ytId = getYtId(link);
-      const idUnic = `yt_${index}`;
-
-      if (ytId) {
-        const actions = document.createElement("div");
-        actions.className = "yt-actions";
-
-        const btnToggle = document.createElement("button");
-        btnToggle.type = "button";
-        btnToggle.className = "play-btn";
-        btnToggle.textContent = "▶ Play";
-        btnToggle.dataset.ytToggle = idUnic;
-
-        const btnStop = document.createElement("button");
-        btnStop.type = "button";
-        btnStop.className = "stop-btn";
-        btnStop.textContent = "■ Stop";
-
-        btnToggle.onclick = () => {
-          pauseAllAudio(null);
-          if (!ytPlayers[idUnic]) {
-            ensureYtPlayer(idUnic, ytId);
-          } else if (ytStates[idUnic] === "playing") {
-            try { ytPlayers[idUnic].pauseVideo(); } catch (_) {}
-            ytStates[idUnic] = "paused";
-            setToggleState(idUnic, false);
-          } else {
-            try { ytPlayers[idUnic].playVideo(); } catch (_) {}
-            ytStates[idUnic] = "playing";
-            setToggleState(idUnic, true);
-            setProgressVisible(idUnic, true);
-          }
-        };
-
-        btnStop.onclick = () => closeYtPlayer(idUnic);
-
-        const slot = document.createElement("div");
-        slot.className = "yt-slot";
-        slot.dataset.ytSlot = idUnic;
-
-        actions.append(btnToggle, btnStop);
-        headerEl.appendChild(actions);
-        div.append(slot, createProgressBar(idUnic, ytId));
-        return;
-      }
-
-      const audioEl = document.createElement("audio");
-      audioEl.controls = true;
-      audioEl.preload = "none";
-      audioEl.addEventListener("play", () => { closeAllYt(null); pauseAllAudio(audioEl); });
-
-      if (isHls(link) && window.Hls && window.Hls.isSupported()) {
-        const hls = new window.Hls();
-        hls.loadSource(link);
-        hls.attachMedia(audioEl);
-        hlsInstances.push(hls);
-      } else {
-        audioEl.src = link;
-      }
-      div.appendChild(audioEl);
-    }
-
-    async function loadContent() {
-      const params = new URLSearchParams(window.location.search);
-      const subId = params.get("subId");
-      const numeSub = params.get("nume") || "Subcategorie";
-      const catId = params.get("catId") || "";
-      const catNume = params.get("catNume") || "";
-
-      document.getElementById("backToSub").href = `subcategorii.html?${new URLSearchParams({ catId, nume: catNume }).toString()}`;
-      document.title = `${numeSub} — Audioteca`;
-      document.getElementById("locatieCurenta").textContent = numeSub;
-
-      const statusEl = document.getElementById("status");
-      const contEl = document.getElementById("continut");
-      statusEl.style.display = "block";
-      statusEl.textContent = "Se încarcă conținutul...";
-      destroyHls();
-      closeAllYt(null);
-
-      try {
-        const rows = await fetchTable("CONTINUT");
-        const filtered = subId
-          ? (Array.isArray(rows) ? rows : []).filter(r => {
-              const v = r.subcategorie_id ?? r.subcategory_id ?? r.id_subcategorie ?? r.Subcategorie_id ?? r.ID_SUBCATEGORIE ?? "";
-              return String(v) === String(subId);
-            })
-          : (Array.isArray(rows) ? rows : []);
-
-        const list = sortAlpha(filtered);
-        if (!list.length) {
-          statusEl.textContent = `Nu există conținut pentru ${numeSub}.`;
-          return;
-        }
-
-        statusEl.style.display = "none";
-        contEl.innerHTML = "";
-
-        list.forEach((item, idx) => {
-          const div = document.createElement("div");
-          div.className = "box";
-
-          const header = document.createElement("div");
-          header.className = "row-header";
-
-          const infoDiv = document.createElement("div");
-          infoDiv.className = "item-info";
-
-          const titleEl = document.createElement("div");
-          const boldTitle = document.createElement("b");
-          boldTitle.textContent = getTitle(item);
-          titleEl.appendChild(boldTitle);
-          infoDiv.appendChild(titleEl);
-
-          const autor = getAuthor(item);
-          if (autor) {
-            const autorEl = document.createElement("div");
-            autorEl.className = "item-meta";
-            autorEl.textContent = `Autor: ${autor}`;
-            infoDiv.appendChild(autorEl);
-          }
-
-          const adaugatDe = getAddedBy(item);
-          if (adaugatDe) {
-            const adaugatEl = document.createElement("div");
-            adaugatEl.className = "item-meta";
-            adaugatEl.textContent = `Adăugat de: ${adaugatDe}`;
-            infoDiv.appendChild(adaugatEl);
-          }
-
-          header.appendChild(infoDiv);
-          div.appendChild(header);
-
-          const link = getLink(item);
-          if (link) buildPlayer(link, div, header, idx);
-          contEl.appendChild(div);
-        });
-      } catch (err) {
-        statusEl.style.display = "block";
-        statusEl.textContent = `Eroare: ${err.message}`;
-      }
-    }
-
-    loadContent();
-  </script>
-</body>
-</html>
