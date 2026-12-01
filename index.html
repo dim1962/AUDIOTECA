@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YouTube Player cu Perdea</title>
+  <title>Audioteca — YouTube Player cu Perdea</title>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -14,8 +14,15 @@
     }
 
     .container {
-      max-width: 640px;
+      max-width: 680px;
       margin: 0 auto;
+    }
+
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
     }
 
     .stage-wrapper {
@@ -35,7 +42,7 @@
       border: 0;
     }
 
-    /* Perdeaua neagră: ascunsă la început, activată după ce pornește redarea */
+    /* Perdea neagră: apare instant la click pe Play */
     .curtain {
       position: absolute;
       inset: 0;
@@ -46,6 +53,8 @@
       justify-content: center;
       gap: 12px;
       z-index: 5;
+      text-align: center;
+      padding: 16px;
     }
 
     .curtain.active {
@@ -72,17 +81,26 @@
     button:hover {
       background: #333;
     }
+
+    button.active-cat {
+      background: #e53935;
+      border-color: #e53935;
+      color: #fff;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <h2>Secțiune Audio (YouTube cu Perdea)</h2>
+    <h2>Secțiune Audio (YouTube cu Perdea Instantă)</h2>
+
+    <!-- Butoanele de categorii se generează automat din obiectul `categories` -->
+    <div id="categoriesBar" class="categories"></div>
 
     <div class="stage-wrapper">
       <div id="player"></div>
 
       <div id="curtain" class="curtain">
-        <div>Mod audio activ (video acoperit)</div>
+        <div id="curtainLabel">Mod audio activ (video acoperit)</div>
         <button type="button" id="toggleCurtainBtn">Ridică perdeaua</button>
       </div>
     </div>
@@ -97,17 +115,29 @@
   </div>
 
   <script>
-    // Înlocuiește ID-urile de mai jos cu ID-urile clipurilor tale YouTube
-    const playlistIds = ["dQw4w9WgXcQ", "jNQXAC9IVRw"];
+    // Editează categoriile și ID-urile clipurilor YouTube după bunul plac
+    const categories = {
+      "Știri": ["dQw4w9WgXcQ", "jNQXAC9IVRw"],
+      "Muzică Electronică": ["jNQXAC9IVRw", "dQw4w9WgXcQ"],
+      "House & Techno": ["dQw4w9WgXcQ", "jNQXAC9IVRw"],
+      "Disco & Pop": ["jNQXAC9IVRw", "dQw4w9WgXcQ"],
+      "Country & Reggae": ["dQw4w9WgXcQ", "jNQXAC9IVRw"]
+    };
 
+    const categoryKeys = Object.keys(categories);
+    let currentCategory = categoryKeys[0];
     let player;
-    let curtainPinnedOpen = false; // dacă utilizatorul ridică manual perdeaua
+    let isPlayerReady = false;
+    let curtainPinnedOpen = false;
 
+    const categoriesBarEl = document.getElementById("categoriesBar");
     const curtainEl = document.getElementById("curtain");
+    const curtainLabelEl = document.getElementById("curtainLabel");
     const toggleCurtainBtn = document.getElementById("toggleCurtainBtn");
 
-    function showCurtain() {
-      if (!curtainPinnedOpen) {
+    function showCurtain(force = false) {
+      if (force || !curtainPinnedOpen) {
+        curtainLabelEl.textContent = `Categorie: ${currentCategory} — Mod audio activ`;
         curtainEl.classList.add("active");
       }
     }
@@ -116,16 +146,51 @@
       curtainEl.classList.remove("active");
     }
 
+    function renderCategoryButtons() {
+      categoriesBarEl.innerHTML = "";
+      categoryKeys.forEach((catName) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = catName;
+        if (catName === currentCategory) {
+          btn.classList.add("active-cat");
+        }
+        btn.addEventListener("click", () => {
+          selectCategory(catName, false);
+        });
+        categoriesBarEl.appendChild(btn);
+      });
+    }
+
+    function selectCategory(catName, autoPlay = false) {
+      if (!categories[catName] || categories[catName].length === 0) return;
+      currentCategory = catName;
+      curtainPinnedOpen = false;
+      renderCategoryButtons();
+
+      if (!isPlayerReady || !player) return;
+
+      const ids = categories[catName];
+      if (autoPlay) {
+        showCurtain(true);
+        player.loadPlaylist(ids, 0, 0);
+      } else {
+        hideCurtain();
+        player.cuePlaylist(ids, 0, 0);
+      }
+    }
+
     // Încarcă API-ul oficial YouTube IFrame
     const tag = document.createElement("script");
     tag.src = "https://www.youtube.com/iframe_api";
     document.body.appendChild(tag);
 
     function onYouTubeIframeAPIReady() {
+      const initialIds = categories[currentCategory] || [];
       player = new YT.Player("player", {
         height: "360",
         width: "640",
-        videoId: playlistIds[0],
+        videoId: initialIds[0] || "",
         playerVars: {
           rel: 0,
           modestbranding: 1
@@ -138,13 +203,13 @@
     }
 
     function onPlayerReady() {
-      player.cuePlaylist(playlistIds, 0, 0);
+      isPlayerReady = true;
+      player.cuePlaylist(categories[currentCategory], 0, 0);
     }
 
     function onPlayerStateChange(event) {
-      // YT.PlayerState.PLAYING === 1
       if (event.data === YT.PlayerState.PLAYING) {
-        showCurtain();
+        showCurtain(false);
       } else if (
         event.data === YT.PlayerState.PAUSED ||
         event.data === YT.PlayerState.ENDED
@@ -155,21 +220,32 @@
 
     document.getElementById("playBtn").addEventListener("click", () => {
       curtainPinnedOpen = false;
-      player.playVideo();
+      showCurtain(true); // Perdeaua apare instant la click, fără așteptare
+      if (isPlayerReady && player) {
+        player.playVideo();
+      }
     });
 
     document.getElementById("pauseBtn").addEventListener("click", () => {
-      player.pauseVideo();
+      if (isPlayerReady && player) {
+        player.pauseVideo();
+      }
     });
 
     document.getElementById("prevBtn").addEventListener("click", () => {
       curtainPinnedOpen = false;
-      player.previousVideo();
+      showCurtain(true);
+      if (isPlayerReady && player) {
+        player.previousVideo();
+      }
     });
 
     document.getElementById("nextBtn").addEventListener("click", () => {
       curtainPinnedOpen = false;
-      player.nextVideo();
+      showCurtain(true);
+      if (isPlayerReady && player) {
+        player.nextVideo();
+      }
     });
 
     function toggleCurtainManual() {
@@ -179,12 +255,15 @@
         hideCurtain();
       } else {
         curtainPinnedOpen = false;
-        showCurtain();
+        showCurtain(true);
       }
     }
 
     document.getElementById("curtainBtn").addEventListener("click", toggleCurtainManual);
     toggleCurtainBtn.addEventListener("click", toggleCurtainManual);
+
+    // Inițializare butoane categorii
+    renderCategoryButtons();
   </script>
 </body>
 </html>
