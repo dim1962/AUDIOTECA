@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CONȚINUT — AUDIOTECA</title>
+  <title>Conținut — Audioteca</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
   <style>
@@ -18,55 +18,36 @@
       overflow-x: hidden;
     }
     .app-wrap { width: 100%; max-width: 720px; margin: 0 auto; }
-    .top-nav {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 8px;
-      margin: 14px 0 18px;
-    }
-    .back-btn {
-      display: inline-flex;
-      align-items: center;
-      padding: 10px 14px;
-      min-height: 44px;
-      border-radius: 8px;
-      border: 1px solid #555;
-      background: #2b2b2b;
-      color: #fff;
-      font-weight: bold;
-      font-size: 14px;
-      letter-spacing: 0.05em;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .traseu-text {
-      display: inline-flex;
-      align-items: center;
-      padding: 10px 6px;
-      min-height: 44px;
-      font-size: 14px;
-      font-weight: bold;
-      letter-spacing: 0.05em;
-      color: #cfcfcf;
-      line-height: 1.25;
-    }
-    .section-title {
-      margin: 0 0 14px;
-      font-size: 20px;
-      font-weight: bold;
-      letter-spacing: 0.06em;
-      text-align: center;
-      color: #f5f5f5;
-      line-height: 1.3;
-    }
+    h2 { margin: 14px 0 10px; line-height: 1.3; }
+    .titlu-centrat { text-align: center; text-transform: uppercase; }
     .box {
       background: #1e1e1e;
       padding: 12px;
       border-radius: 8px;
       margin-bottom: 10px;
       width: 100%;
+    }
+    .back-btn {
+      display: inline-block;
+      padding: 10px 14px;
+      margin: 0 6px 10px 0;
+      border-radius: 8px;
+      border: 1px solid #555;
+      background: #2b2b2b;
+      color: #fff;
+      font-weight: bold;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .traseu-sus {
+      display: inline-block;
+      padding: 10px 6px;
+      margin: 0 6px 10px 0;
+      font-weight: bold;
+      font-size: 14px;
+      text-transform: uppercase;
+      color: #ccc;
     }
     .row-header {
       display: flex;
@@ -143,11 +124,9 @@
 </head>
 <body>
   <div class="app-wrap">
-    <div class="top-nav">
-      <a class="back-btn" href="index.html">CATEGORII</a>
-      <span id="traseuSus" class="traseu-text">SUBCATEGORII</span>
-    </div>
-    <h1 id="titluContinut" class="section-title">SUBCATEGORIE</h1>
+    <a class="back-btn" href="index.html">CATEGORII</a>
+    <span id="traseuSus" class="traseu-sus">SUBCATEGORII</span>
+    <h2 id="titluContinut" class="titlu-centrat">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
   </div>
@@ -310,3 +289,51 @@
           videoId: ytId,
           playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
           events: {
+            onReady: (ev) => {
+              try { ev.target.playVideo(); } catch (_) {}
+              try { setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0)); } catch (_) {}
+              startProgressTimer(idUnic);
+              if (onReadyCb) onReadyCb(ev.target);
+            },
+            onStateChange: (ev) => {
+              if (ev.data === YT.PlayerState.PLAYING) {
+                ytStates[idUnic] = "playing";
+                setToggleState(idUnic, true);
+                setProgressVisible(idUnic, true);
+                startProgressTimer(idUnic);
+              } else if (ev.data === YT.PlayerState.PAUSED || ev.data === YT.PlayerState.ENDED) {
+                ytStates[idUnic] = "paused";
+                setToggleState(idUnic, false);
+                stopProgressTimer(idUnic);
+                try { setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0)); } catch (_) {}
+              }
+            }
+          }
+        });
+      };
+
+      if (window.YT && window.YT.Player) mount();
+      else {
+        const iv = setInterval(() => {
+          if (window.YT && window.YT.Player) { clearInterval(iv); mount(); }
+        }, 100);
+      }
+    }
+
+    function getClientX(e) {
+      if (e.touches && e.touches.length) return e.touches[0].clientX;
+      if (e.changedTouches && e.changedTouches.length) return e.changedTouches[0].clientX;
+      return e.clientX;
+    }
+
+    function seekFromBarPosition(barEl, clientX, idUnic, ytId) {
+      const rect = barEl.getBoundingClientRect();
+      if (!rect.width) return;
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+
+      ensureYtPlayer(idUnic, ytId, (p) => {
+        try {
+          if (!p || typeof p.getDuration !== "function") return;
+          const dur = Number(p.getDuration() || 0);
+          if (dur <= 0) return;
+          const target = Math.max(0, Math.min(dur - 1,
