@@ -120,39 +120,4 @@
       }
     }
 
-    async function incarcaCategorii() {
-      const statusEl = document.getElementById("status");
-      const catEl = document.getElementById("categorii");
-      try {
-        const date = await cereTabel("CATEGORI");
-        const randuri = sorteazaAlfabetic(Array.isArray(date) ? date : []);
-        if (!randuri.length) {
-          statusEl.textContent = "Tabelul CATEGORI nu a returnat niciun rând.";
-          return;
-        }
-        statusEl.style.display = "none";
-        catEl.innerHTML = "";
-        randuri.forEach(item => {
-          const nume = extrageNume(item);
-          const id = item.id;
-          const btn = document.createElement("button");
-          btn.textContent = nume;
-          btn.onclick = () => {
-            const params = new URLSearchParams({
-              catId: id ?? "",
-              nume: nume
-            });
-            window.location.href = `subcategorii.html?${params.toString()}`;
-          };
-          catEl.appendChild(btn);
-        });
-      } catch (err) {
-        statusEl.style.display = "block";
-        statusEl.textContent = `Nu s-au putut încărca datele: ${err.message}`;
-      }
-    }
-
-    window.addEventListener("DOMContentLoaded", incarcaCategorii);
-  </script>
-</body>
-</html>
+    async function incarcaCategor
