@@ -259,11 +259,21 @@
     }
 
     async function fetchTable(table) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*`, {
-        headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*`, {
+          headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` },
+          signal: controller.signal
+        });
+        if (!res.ok) {
+          const errText = await res.text().catch(() => "");
+          throw new Error(`HTTP ${res.status}${errText ? `: ${errText}` : ""}`);
+        }
+        return await res.json();
+      } finally {
+        clearTimeout(timeoutId);
+      }
     }
 
     function ensureYtPlayer(idUnic, ytId, onReadyCb = null) {
@@ -503,3 +513,15 @@
           div.appendChild(header);
 
           const link = getLink(item);
+          if (link) buildPlayer(link, div, header, idx);
+          contEl.appendChild(div);
+        });
+      } catch (err) {
+        statusEl.textContent = `Eroare: ${err.message}`;
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", loadContent);
+  </script>
+</body>
+</html>
