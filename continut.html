@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CONȚINUT — AUDIOTECA</title>
+  <title>Conținut — Audioteca</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
   <style>
@@ -18,55 +18,26 @@
       overflow-x: hidden;
     }
     .app-wrap { width: 100%; max-width: 720px; margin: 0 auto; }
-    .top-nav {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 8px;
-      margin: 14px 0 18px;
-    }
-    .back-btn {
-      display: inline-flex;
-      align-items: center;
-      padding: 10px 14px;
-      min-height: 44px;
-      border-radius: 8px;
-      border: 1px solid #555;
-      background: #2b2b2b;
-      color: #fff;
-      font-weight: bold;
-      font-size: 14px;
-      letter-spacing: 0.05em;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .traseu-text {
-      display: inline-flex;
-      align-items: center;
-      padding: 10px 6px;
-      min-height: 44px;
-      font-size: 14px;
-      font-weight: bold;
-      letter-spacing: 0.05em;
-      color: #cfcfcf;
-      line-height: 1.25;
-    }
-    .section-title {
-      margin: 0 0 14px;
-      font-size: 20px;
-      font-weight: bold;
-      letter-spacing: 0.06em;
-      text-align: center;
-      color: #f5f5f5;
-      line-height: 1.3;
-    }
+    h2 { margin: 14px 0 10px; line-height: 1.3; }
     .box {
       background: #1e1e1e;
       padding: 12px;
       border-radius: 8px;
       margin-bottom: 10px;
       width: 100%;
+    }
+    .back-btn {
+      display: inline-block;
+      padding: 10px 14px;
+      margin: 0 6px 10px 0;
+      border-radius: 8px;
+      border: 1px solid #555;
+      background: #2b2b2b;
+      color: #fff;
+      font-weight: bold;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
     }
     .row-header {
       display: flex;
@@ -101,7 +72,13 @@
       overflow: hidden;
       opacity: 0;
     }
-    .progress-wrap { margin-top: 10px; }
+    .progress-wrap {
+      display: none;
+      margin-top: 10px;
+    }
+    .progress-wrap.visible {
+      display: block;
+    }
     .progress-bar-bg {
       width: 100%;
       height: 14px;
@@ -137,11 +114,9 @@
 </head>
 <body>
   <div class="app-wrap">
-    <div class="top-nav">
-      <a class="back-btn" href="index.html">CATEGORII</a>
-      <span id="traseuSus" class="traseu-text">SUBCATEGORII</span>
-    </div>
-    <h1 id="titluContinut" class="section-title">SUBCATEGORIE</h1>
+    <a id="backToSub" class="back-btn" href="subcategorii.html">← Înapoi la subcategorii</a>
+    <a class="back-btn" href="index.html">Categorii</a>
+    <h2 id="titluContinut">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
   </div>
@@ -165,6 +140,19 @@
       const mm = String(m).padStart(2, "0");
       const ss = String(s).padStart(2, "0");
       return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+    }
+
+    function setProgressVisible(idUnic, visible) {
+      const wrap = document.querySelector(`[data-yt-progress="${idUnic}"]`);
+      if (!wrap) return;
+      wrap.classList.toggle("visible", Boolean(visible));
+    }
+
+    function hideAllProgressBars(exceptId = null) {
+      document.querySelectorAll("[data-yt-progress]").forEach(wrap => {
+        const id = wrap.getAttribute("data-yt-progress");
+        wrap.classList.toggle("visible", id === exceptId);
+      });
     }
 
     function setProgress(idUnic, cur, dur) {
@@ -221,11 +209,13 @@
       const slot = document.querySelector(`[data-yt-slot="${idUnic}"]`);
       if (slot) slot.innerHTML = "";
       setProgress(idUnic, 0, 0);
+      setProgressVisible(idUnic, false);
       setToggleState(idUnic, false);
     }
 
     function closeAllYt(exceptId = null) {
       Object.keys(ytPlayers).forEach(id => { if (id !== exceptId) closeYtPlayer(id); });
+      hideAllProgressBars(exceptId);
     }
 
     function destroyHls() {
@@ -259,25 +249,16 @@
     }
 
     async function fetchTable(table) {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 12000);
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*`, {
-          headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` },
-          signal: controller.signal
-        });
-        if (!res.ok) {
-          const errText = await res.text().catch(() => "");
-          throw new Error(`HTTP ${res.status}${errText ? `: ${errText}` : ""}`);
-        }
-        return await res.json();
-      } finally {
-        clearTimeout(timeoutId);
-      }
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*`, {
+        headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
     }
 
     function ensureYtPlayer(idUnic, ytId, onReadyCb = null) {
       pauseAllAudio(null);
+      setProgressVisible(idUnic, true);
       if (ytPlayers[idUnic] && typeof ytPlayers[idUnic].getCurrentTime === "function") {
         if (onReadyCb) onReadyCb(ytPlayers[idUnic]);
         return;
@@ -308,6 +289,7 @@
               if (ev.data === YT.PlayerState.PLAYING) {
                 ytStates[idUnic] = "playing";
                 setToggleState(idUnic, true);
+                setProgressVisible(idUnic, true);
                 startProgressTimer(idUnic);
               } else if (ev.data === YT.PlayerState.PAUSED || ev.data === YT.PlayerState.ENDED) {
                 ytStates[idUnic] = "paused";
@@ -435,6 +417,7 @@
             try { ytPlayers[idUnic].playVideo(); } catch (_) {}
             ytStates[idUnic] = "playing";
             setToggleState(idUnic, true);
+            setProgressVisible(idUnic, true);
           }
         };
 
@@ -469,17 +452,13 @@
     async function loadContent() {
       const params = new URLSearchParams(window.location.search);
       const subId = params.get("subId");
-      const numeSub = (params.get("nume") || "SUBCATEGORIE").trim();
-      const catNume = (params.get("catNume") || "").trim();
+      const numeSub = params.get("nume") || "Subcategorie";
+      const catId = params.get("catId") || "";
+      const catNume = params.get("catNume") || "";
 
-      const numeSubUpper = numeSub.toLocaleUpperCase("ro-RO");
-      const catNumeUpper = catNume.toLocaleUpperCase("ro-RO");
-
-      document.title = `${numeSubUpper} — AUDIOTECA`;
-      document.getElementById("traseuSus").textContent = catNumeUpper
-        ? `SUBCATEGORII / ${catNumeUpper}`
-        : "SUBCATEGORII";
-      document.getElementById("titluContinut").textContent = numeSubUpper;
+      document.getElementById("backToSub").href = `subcategorii.html?${new URLSearchParams({ catId, nume: catNume }).toString()}`;
+      document.title = `${numeSub} — Audioteca`;
+      document.getElementById("titluContinut").textContent = `Conținut — ${numeSub}`;
 
       const statusEl = document.getElementById("status");
       const contEl = document.getElementById("continut");
@@ -497,11 +476,11 @@
 
         const list = sortAlpha(filtered);
         if (!list.length) {
-          statusEl.textContent = `Nu există conținut pentru ${numeSubUpper}.`;
+          statusEl.textContent = `Nu există conținut pentru ${numeSub}.`;
           return;
         }
 
-        statusEl.textContent = `${list.length} elemente în ${numeSubUpper}:`;
+        statusEl.textContent = `${list.length} elemente în ${numeSub}:`;
         contEl.innerHTML = "";
 
         list.forEach((item, idx) => {
@@ -521,7 +500,7 @@
       }
     }
 
-    window.addEventListener("DOMContentLoaded", loadContent);
+    loadContent();
   </script>
 </body>
 </html>
