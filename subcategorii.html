@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Subcategorii — Audioteca</title>
+  <title>SUBCATEGORII — AUDIOTECA</title>
   <style>
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
@@ -20,7 +20,54 @@
       max-width: 720px;
       margin: 0 auto;
     }
-    h2 { margin: 14px 0 10px; line-height: 1.3; }
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 14px;
+      min-height: 44px;
+      border-radius: 8px;
+      border: 1px solid #555;
+      background: #2b2b2b;
+      color: #fff;
+      font-weight: bold;
+      font-size: 14px;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .nav-btn:hover,
+    .nav-btn:active {
+      background: #383838;
+    }
+    .current-group {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 14px;
+      min-height: 44px;
+      font-size: 14px;
+      font-weight: bold;
+      letter-spacing: 0.05em;
+      color: #cfcfcf;
+      line-height: 1.25;
+    }
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 20px;
+      font-weight: bold;
+      letter-spacing: 0.06em;
+      text-align: center;
+      color: #f5f5f5;
+      line-height: 1.3;
+    }
     .box {
       background: #1e1e1e;
       padding: 12px;
@@ -28,22 +75,9 @@
       margin-bottom: 10px;
       width: 100%;
     }
-    .back-btn {
-      display: inline-block;
-      padding: 10px 14px;
-      margin-bottom: 10px;
-      border-radius: 8px;
-      border: 1px solid #555;
-      background: #2b2b2b;
-      color: #fff;
-      font-weight: bold;
-      font-size: 14px;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .back-btn:hover,
-    .back-btn:active {
-      background: #3d3d3d;
+    #status {
+      text-align: center;
+      color: #ccc;
     }
     #subcategorii {
       display: flex;
@@ -79,8 +113,11 @@
 </head>
 <body>
   <div class="app-wrap">
-    <a class="back-btn" href="index.html">← Înapoi la categorii</a>
-    <h2 id="titluPagina">Subcategorii</h2>
+    <div class="top-nav">
+      <a class="nav-btn" href="index.html">CATEGORII</a>
+      <span class="current-group">SUBCATEGORII</span>
+    </div>
+    <h1 id="titluCategorie" class="section-title">SUBCATEGORII</h1>
     <div id="status" class="box">Se încarcă subcategoriile...</div>
     <div id="subcategorii"></div>
   </div>
@@ -90,15 +127,23 @@
     const SUPABASE_ANON_KEY = "sb_publishable_s6F5SVxvEJ-wkUATyd4t2w_6G2aP--Q";
 
     function extrageNume(item) {
-      return item.Name || item.name || item.nume || item.titlu || item.title || "Fără nume";
+      return String(
+        item.Nume || item.nume || item.Name || item.name || item.Titlu || item.titlu || item.title || "Fără nume"
+      ).trim();
     }
 
-    function sorteazaDupaOrdine(lista) {
-      return [...lista].sort((a, b) => {
-        const oa = Number(a.Ordine ?? a.ordine ?? 9999);
-        const ob = Number(b.Ordine ?? b.ordine ?? 9999);
-        return oa - ob;
-      });
+    function extrageId(item) {
+      return item.id ?? item.ID ?? item.subcategorie_id ?? item.id_subcategorie ?? "";
+    }
+
+    function extrageCatId(item) {
+      return item.categorie_id ?? item.category_id ?? item.id_categorie ?? item.Categorie_id ?? item.ID_CATEGORIE ?? "";
+    }
+
+    function sorteazaAlfabetic(lista) {
+      return [...lista].sort((a, b) =>
+        extrageNume(a).localeCompare(extrageNume(b), "ro", { sensitivity: "base" })
+      );
     }
 
     async function cereTabel(tabel) {
@@ -124,49 +169,51 @@
 
     async function incarcaSubcategorii() {
       const params = new URLSearchParams(window.location.search);
-      const catId = params.get("catId");
-      const numeCat = params.get("nume") || "Categorie";
+      const catId = params.get("catId") || "";
+      const numeCat = (params.get("nume") || "SUBCATEGORII").trim();
+      const numeCatUpper = numeCat.toLocaleUpperCase("ro-RO");
 
-      document.title = `${numeCat} — Audioteca`;
-      document.getElementById("titluPagina").textContent = `Subcategorii — ${numeCat}`;
+      document.title = `${numeCatUpper} — AUDIOTECA`;
+      document.getElementById("titluCategorie").textContent = numeCatUpper;
 
       const statusEl = document.getElementById("status");
       const subEl = document.getElementById("subcategorii");
 
       try {
-        const date = await cereTabel("SUBCATEGORI");
-        const randuri = sorteazaDupaOrdine(Array.isArray(date) ? date : []);
+        const date = await cereTabel("SUBCATEGORII");
+        const toate = Array.isArray(date) ? date : [];
         const filtrate = catId
-          ? randuri.filter(r =>
-              String(r.categorie_id ?? r.category_id ?? r.id_categorie ?? r.Categorie_id ?? r.ID_CATEGORIE ?? "") === String(catId)
-            )
-          : randuri;
+          ? toate.filter(r => String(extrageCatId(r)) === String(catId))
+          : toate;
 
-        if (!filtrate.length) {
-          statusEl.textContent = `Nu există subcategorii pentru ${numeCat}.`;
+        const randuri = sorteazaAlfabetic(filtrate);
+        if (!randuri.length) {
+          statusEl.textContent = `Nu există subcategorii pentru ${numeCatUpper}.`;
           return;
         }
 
-        statusEl.textContent = "Alege o subcategorie:";
+        statusEl.style.display = "none";
         subEl.innerHTML = "";
 
-        filtrate.forEach(item => {
+        randuri.forEach(item => {
           const nume = extrageNume(item);
+          const id = extrageId(item);
           const btn = document.createElement("button");
           btn.textContent = nume;
           btn.onclick = () => {
-            const subParams = new URLSearchParams({
-              subId: item.id ?? "",
+            const nextParams = new URLSearchParams({
+              subId: id,
               nume: nume,
-              catId: catId ?? "",
+              catId: catId,
               catNume: numeCat
             });
-            window.location.href = `continut.html?${subParams.toString()}`;
+            window.location.href = `continut.html?${nextParams.toString()}`;
           };
           subEl.appendChild(btn);
         });
       } catch (err) {
-        statusEl.textContent = `Eroare subcategorii: ${err.message}`;
+        statusEl.style.display = "block";
+        statusEl.textContent = `Nu s-au putut încărca datele: ${err.message}`;
       }
     }
 
