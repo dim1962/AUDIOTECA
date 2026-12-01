@@ -153,20 +153,14 @@
     function setProgressVisible(idUnic, show) {
       var wrap = document.querySelector('[data-yt-progress="' + idUnic + '"]');
       if (!wrap) return;
-      if (show) {
-        wrap.className = "progress-wrap visible";
-      } else {
-        wrap.className = "progress-wrap";
-      }
+      wrap.className = show ? "progress-wrap visible" : "progress-wrap";
     }
 
     function hideAllProgressBars(exceptId) {
       var wraps = document.querySelectorAll("[data-yt-progress]");
       for (var i = 0; i < wraps.length; i++) {
         var id = wraps[i].getAttribute("data-yt-progress");
-        if (id !== exceptId) {
-          wraps[i].className = "progress-wrap";
-        }
+        wraps[i].className = (id === exceptId) ? "progress-wrap visible" : "progress-wrap";
       }
     }
 
@@ -500,6 +494,7 @@
     }
 
     function getSubIdFromRow(r) {
+      if (!r || typeof r !== "object") return "";
       if (r.subcategorie_id !== undefined && r.subcategorie_id !== null) return r.subcategorie_id;
       if (r.subcategory_id !== undefined && r.subcategory_id !== null) return r.subcategory_id;
       if (r.id_subcategorie !== undefined && r.id_subcategorie !== null) return r.id_subcategorie;
@@ -526,6 +521,4 @@
       var statusEl = document.getElementById("status");
       var contEl = document.getElementById("continut");
       destroyHls();
-      closeAllYt(null);
-
-      fetchTable("CONTINUT
+      closeAllYt(
