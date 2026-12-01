@@ -21,12 +21,13 @@
       margin: 0 auto;
     }
     .site-brand {
-      margin: 0 0 18px;
+      margin: 14px 0 18px;
       font-size: 24px;
       font-weight: bold;
       letter-spacing: 0.06em;
       text-align: left;
       color: #fff;
+      line-height: 1.25;
     }
     .section-title {
       margin: 0 0 14px;
@@ -35,6 +36,7 @@
       letter-spacing: 0.06em;
       text-align: center;
       color: #f5f5f5;
+      line-height: 1.3;
     }
     .box {
       background: #1e1e1e;
@@ -43,33 +45,32 @@
       margin-bottom: 10px;
       width: 100%;
     }
-    #status {
-      text-align: center;
-      color: #ccc;
-    }
     #categorii {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       width: 100%;
     }
-    .cat-btn {
+    #categorii button {
       display: block;
       width: 100%;
-      padding: 14px 16px;
+      text-align: left;
+      padding: 11px 14px;
+      margin: 0;
+      cursor: pointer;
       border-radius: 8px;
       border: 1px solid #444;
-      background: #222;
+      background: #262626;
       color: #fff;
-      font-size: 16px;
       font-weight: bold;
-      text-decoration: none;
-      text-align: center;
-      cursor: pointer;
+      font-size: 15px;
+      line-height: 1.25;
+      min-height: 44px;
+      touch-action: manipulation;
     }
-    .cat-btn:hover {
-      background: #2c2c2c;
-      border-color: #666;
+    #categorii button:hover,
+    #categorii button:active {
+      background: #383838;
     }
     @media (min-width: 600px) {
       body { padding: 20px; }
@@ -78,8 +79,8 @@
 </head>
 <body>
   <div class="app-wrap">
-    <header class="site-brand">AUDIOTECA</header>
-    <h1 class="section-title">CATEGORII</h1>
+    <div class="site-brand">AUDIOTECA</div>
+    <div class="section-title">CATEGORII</div>
     <div id="status" class="box">Se încarcă categoriile...</div>
     <div id="categorii"></div>
   </div>
@@ -87,73 +88,71 @@
   <script>
     const SUPABASE_URL = "https://pwjbxowexjaxmnddraos.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_s6F5SVxvEJ-wkUATyd4t2w_6G2aP--Q";
-    const TABLE_CANDIDATES = ["categorii", "CATEGORII", "Categorie", "categorie", "categories", "CATEGORIES"];
 
-    function getCatId(item) {
-      return item.id ?? item.ID ?? item.categorie_id ?? item.id_categorie ?? "";
+    function extrageNume(item) {
+      return item.Name || item.name || item.nume || item.titlu || item.title || "Fără nume";
     }
 
-    function getCatName(item) {
-      return String(
-        item.Nume || item.nume || item.Titlu || item.titlu || item.Name || item.name || "Categorie"
-      ).trim();
+    function sorteazaAlfabetic(lista) {
+      return [...lista].sort((a, b) =>
+        extrageNume(a).localeCompare(extrageNume(b), "ro", { sensitivity: "base" })
+      );
     }
 
-    async function fetchCategoriesTable() {
-      let lastStatus = null;
-
-      for (const table of TABLE_CANDIDATES) {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*`, {
+    async function cereTabel(tabel) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
+      try {
+        const raspuns = await fetch(`${SUPABASE_URL}/rest/v1/${tabel}?select=*`, {
           headers: {
             "apikey": SUPABASE_ANON_KEY,
             "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-          }
+          },
+          signal: controller.signal
         });
-
-        if (res.ok) {
-          return await res.json();
+        if (!raspuns.ok) {
+          const textEroare = await raspuns.text().catch(() => "");
+          throw new Error(`Eroare la ${tabel} (${raspuns.status}): ${textEroare}`);
         }
-
-        lastStatus = res.status;
-        if (res.status !== 404) {
-          throw new Error(`HTTP ${res.status} (${table})`);
-        }
+        return await raspuns.json();
+      } finally {
+        clearTimeout(timeoutId);
       }
-
-      throw new Error(`HTTP ${lastStatus || 404}`);
     }
 
-    async function loadCategories() {
+    async function incarcaCategorii() {
       const statusEl = document.getElementById("status");
-      const listEl = document.getElementById("categorii");
-
+      const catEl = document.getElementById("categorii");
       try {
-        const rows = await fetchCategoriesTable();
-        const items = Array.isArray(rows) ? rows : [];
-
-        if (!items.length) {
-          statusEl.textContent = "Nu există categorii disponibile.";
+        const date = await cereTabel("CATEGORI");
+        const randuri = sorteazaAlfabetic(Array.isArray(date) ? date : []);
+        if (!randuri.length) {
+          statusEl.textContent = "Tabelul CATEGORI nu a returnat niciun rând.";
           return;
         }
-
         statusEl.style.display = "none";
-        listEl.innerHTML = "";
-
-        items.forEach(item => {
-          const id = getCatId(item);
-          const nume = getCatName(item);
-          const a = document.createElement("a");
-          a.className = "cat-btn";
-          a.textContent = nume;
-          a.href = `subcategorii.html?${new URLSearchParams({ catId: id, nume }).toString()}`;
-          listEl.appendChild(a);
+        catEl.innerHTML = "";
+        randuri.forEach(item => {
+          const nume = extrageNume(item);
+          const id = item.id;
+          const btn = document.createElement("button");
+          btn.textContent = nume;
+          btn.onclick = () => {
+            const params = new URLSearchParams({
+              catId: id ?? "",
+              nume: nume
+            });
+            window.location.href = `subcategorii.html?${params.toString()}`;
+          };
+          catEl.appendChild(btn);
         });
       } catch (err) {
-        statusEl.textContent = `Eroare: ${err.message}`;
+        statusEl.style.display = "block";
+        statusEl.textContent = `Nu s-au putut încărca datele: ${err.message}`;
       }
     }
 
-    loadCategories();
+    window.addEventListener("DOMContentLoaded", incarcaCategorii);
   </script>
 </body>
 </html>
