@@ -87,6 +87,7 @@
   <script>
     const SUPABASE_URL = "https://pwjbxowexjaxmnddraos.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_s6F5SVxvEJ-wkUATyd4t2w_6G2aP--Q";
+    const TABLE_CANDIDATES = ["categorii", "CATEGORII", "Categorie", "categorie", "categories", "CATEGORIES"];
 
     function getCatId(item) {
       return item.id ?? item.ID ?? item.categorie_id ?? item.id_categorie ?? "";
@@ -98,15 +99,28 @@
       ).trim();
     }
 
-    async function fetchTable(table) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*`, {
-        headers: {
-          "apikey": SUPABASE_ANON_KEY,
-          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+    async function fetchCategoriesTable() {
+      let lastStatus = null;
+
+      for (const table of TABLE_CANDIDATES) {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*`, {
+          headers: {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+          }
+        });
+
+        if (res.ok) {
+          return await res.json();
         }
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
+
+        lastStatus = res.status;
+        if (res.status !== 404) {
+          throw new Error(`HTTP ${res.status} (${table})`);
+        }
+      }
+
+      throw new Error(`HTTP ${lastStatus || 404}`);
     }
 
     async function loadCategories() {
@@ -114,7 +128,7 @@
       const listEl = document.getElementById("categorii");
 
       try {
-        const rows = await fetchTable("CATEGORII");
+        const rows = await fetchCategoriesTable();
         const items = Array.isArray(rows) ? rows : [];
 
         if (!items.length) {
