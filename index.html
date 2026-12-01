@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Audioteca</title>
+  <title>AUDIOTECA</title>
   <style>
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
@@ -20,7 +20,22 @@
       max-width: 720px;
       margin: 0 auto;
     }
-    h2 { margin: 14px 0 10px; line-height: 1.3; }
+    .site-brand {
+      margin: 0 0 18px;
+      font-size: 24px;
+      font-weight: bold;
+      letter-spacing: 0.06em;
+      text-align: left;
+      color: #fff;
+    }
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 20px;
+      font-weight: bold;
+      letter-spacing: 0.06em;
+      text-align: center;
+      color: #f5f5f5;
+    }
     .box {
       background: #1e1e1e;
       padding: 12px;
@@ -28,32 +43,33 @@
       margin-bottom: 10px;
       width: 100%;
     }
+    #status {
+      text-align: center;
+      color: #ccc;
+    }
     #categorii {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
       width: 100%;
     }
-    #categorii button {
+    .cat-btn {
       display: block;
       width: 100%;
-      text-align: left;
-      padding: 11px 14px;
-      margin: 0;
-      cursor: pointer;
+      padding: 14px 16px;
       border-radius: 8px;
       border: 1px solid #444;
-      background: #262626;
+      background: #222;
       color: #fff;
+      font-size: 16px;
       font-weight: bold;
-      font-size: 15px;
-      line-height: 1.25;
-      min-height: 44px;
-      touch-action: manipulation;
+      text-decoration: none;
+      text-align: center;
+      cursor: pointer;
     }
-    #categorii button:hover,
-    #categorii button:active {
-      background: #383838;
+    .cat-btn:hover {
+      background: #2c2c2c;
+      border-color: #666;
     }
     @media (min-width: 600px) {
       body { padding: 20px; }
@@ -62,7 +78,8 @@
 </head>
 <body>
   <div class="app-wrap">
-    <h2>Audioteca</h2>
+    <header class="site-brand">AUDIOTECA</header>
+    <h1 class="section-title">CATEGORII</h1>
     <div id="status" class="box">Se încarcă categoriile...</div>
     <div id="categorii"></div>
   </div>
@@ -71,71 +88,58 @@
     const SUPABASE_URL = "https://pwjbxowexjaxmnddraos.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_s6F5SVxvEJ-wkUATyd4t2w_6G2aP--Q";
 
-    function extrageNume(item) {
-      return item.Name || item.name || item.nume || item.titlu || item.title || "Fără nume";
+    function getCatId(item) {
+      return item.id ?? item.ID ?? item.categorie_id ?? item.id_categorie ?? "";
     }
 
-    function sorteazaDupaOrdine(lista) {
-      return [...lista].sort((a, b) => {
-        const oa = Number(a.Ordine ?? a.ordine ?? 9999);
-        const ob = Number(b.Ordine ?? b.ordine ?? 9999);
-        return oa - ob;
-      });
+    function getCatName(item) {
+      return String(
+        item.Nume || item.nume || item.Titlu || item.titlu || item.Name || item.name || "Categorie"
+      ).trim();
     }
 
-    async function cereTabel(tabel) {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 12000);
-      try {
-        const raspuns = await fetch(`${SUPABASE_URL}/rest/v1/${tabel}?select=*`, {
-          headers: {
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-          },
-          signal: controller.signal
-        });
-        if (!raspuns.ok) {
-          const textEroare = await raspuns.text().catch(() => "");
-          throw new Error(`Eroare la ${tabel} (${raspuns.status}): ${textEroare}`);
+    async function fetchTable(table) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*`, {
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
         }
-        return await raspuns.json();
-      } finally {
-        clearTimeout(timeoutId);
-      }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
     }
 
-    async function incarcaCategorii() {
+    async function loadCategories() {
       const statusEl = document.getElementById("status");
-      const catEl = document.getElementById("categorii");
+      const listEl = document.getElementById("categorii");
+
       try {
-        const date = await cereTabel("CATEGORI");
-        const randuri = sorteazaDupaOrdine(Array.isArray(date) ? date : []);
-        if (!randuri.length) {
-          statusEl.textContent = "Tabelul CATEGORI nu a returnat niciun rând.";
+        const rows = await fetchTable("CATEGORII");
+        const items = Array.isArray(rows) ? rows : [];
+
+        if (!items.length) {
+          statusEl.textContent = "Nu există categorii disponibile.";
           return;
         }
-        statusEl.textContent = "Alege o categorie:";
-        catEl.innerHTML = "";
-        randuri.forEach(item => {
-          const nume = extrageNume(item);
-          const id = item.id;
-          const btn = document.createElement("button");
-          btn.textContent = nume;
-          btn.onclick = () => {
-            const params = new URLSearchParams({
-              catId: id ?? "",
-              nume: nume
-            });
-            window.location.href = `subcategorii.html?${params.toString()}`;
-          };
-          catEl.appendChild(btn);
+
+        statusEl.style.display = "none";
+        listEl.innerHTML = "";
+
+        items.forEach(item => {
+          const id = getCatId(item);
+          const nume = getCatName(item);
+          const a = document.createElement("a");
+          a.className = "cat-btn";
+          a.textContent = nume;
+          a.href = `subcategorii.html?${new URLSearchParams({ catId: id, nume }).toString()}`;
+          listEl.appendChild(a);
         });
       } catch (err) {
-        statusEl.textContent = `Nu s-au putut încărca datele: ${err.message}`;
+        statusEl.textContent = `Eroare: ${err.message}`;
       }
     }
 
-    window.addEventListener("DOMContentLoaded", incarcaCategorii);
+    loadCategories();
   </script>
 </body>
 </html>
