@@ -1,215 +1,190 @@
 <!DOCTYPE html>
 <html lang="ro">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Audioteca</title>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Player cu Perdea</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 16px; background: #111; color: #f5f5f5; }
-    .box { background: #1e1e1e; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
-    .meta { font-size: 12px; color: #aaa; word-break: break-all; margin-top: 6px; }
-    button { padding: 10px 14px; margin: 5px; cursor: pointer; border-radius: 6px; border: 1px solid #444; background: #262626; color: #fff; font-weight: bold; }
-    button:hover { background: #383838; }
-    iframe.yt-player { width: 100%; max-width: 560px; height: 60px; border: 0; border-radius: 4px; margin-top: 8px; display: block; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #141414;
+      color: #f5f5f5;
+      margin: 0;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .stage-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    #player,
+    #player iframe {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border: 0;
+    }
+
+    /* Perdeaua neagră: ascunsă la început, activată după ce pornește redarea */
+    .curtain {
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 5;
+    }
+
+    .curtain.active {
+      display: flex;
+    }
+
+    .controls {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      padding: 9px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      border-radius: 6px;
+      border: 1px solid #444;
+      background: #242424;
+      color: #fff;
+    }
+
+    button:hover {
+      background: #333;
+    }
   </style>
 </head>
 <body>
-  <h2>Audioteca</h2>
-  <div id="status" class="box">Se încarcă categoriile...</div>
-  <div id="categorii"></div>
-  <div id="subcategorii"></div>
-  <div id="continut"></div>
+  <div class="container">
+    <h2>Secțiune Audio (YouTube cu Perdea)</h2>
+
+    <div class="stage-wrapper">
+      <div id="player"></div>
+
+      <div id="curtain" class="curtain">
+        <div>Mod audio activ (video acoperit)</div>
+        <button type="button" id="toggleCurtainBtn">Ridică perdeaua</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button type="button" id="playBtn">Play</button>
+      <button type="button" id="pauseBtn">Pause</button>
+      <button type="button" id="prevBtn">Anterior</button>
+      <button type="button" id="nextBtn">Următorul</button>
+      <button type="button" id="curtainBtn">Lasă / Ridică perdeaua</button>
+    </div>
+  </div>
 
   <script>
-    const SUPABASE_URL = "https://pwjbxowexjaxmnddraos.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_s6F5SVxvEJ-wkUATyd4t2w_6G2aP--Q";
-    const hlsInstances = [];
+    // Înlocuiește ID-urile de mai jos cu ID-urile clipurilor tale YouTube
+    const playlistIds = ["dQw4w9WgXcQ", "jNQXAC9IVRw"];
 
-    function curataPlayereAudio(exceptAudio = null) {
-      document.querySelectorAll("audio").forEach(a => {
-        if (a !== exceptAudio) {
-          a.pause();
+    let player;
+    let curtainPinnedOpen = false; // dacă utilizatorul ridică manual perdeaua
+
+    const curtainEl = document.getElementById("curtain");
+    const toggleCurtainBtn = document.getElementById("toggleCurtainBtn");
+
+    function showCurtain() {
+      if (!curtainPinnedOpen) {
+        curtainEl.classList.add("active");
+      }
+    }
+
+    function hideCurtain() {
+      curtainEl.classList.remove("active");
+    }
+
+    // Încarcă API-ul oficial YouTube IFrame
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.body.appendChild(tag);
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player("player", {
+        height: "360",
+        width: "640",
+        videoId: playlistIds[0],
+        playerVars: {
+          rel: 0,
+          modestbranding: 1
+        },
+        events: {
+          onReady: onPlayerReady,
+          onStateChange: onPlayerStateChange
         }
       });
     }
 
-    function distrugeHlsVechi() {
-      while (hlsInstances.length > 0) {
-        const inst = hlsInstances.pop();
-        try { inst.destroy(); } catch (_) {}
+    function onPlayerReady() {
+      player.cuePlaylist(playlistIds, 0, 0);
+    }
+
+    function onPlayerStateChange(event) {
+      // YT.PlayerState.PLAYING === 1
+      if (event.data === YT.PlayerState.PLAYING) {
+        showCurtain();
+      } else if (
+        event.data === YT.PlayerState.PAUSED ||
+        event.data === YT.PlayerState.ENDED
+      ) {
+        hideCurtain();
       }
     }
 
-    function extrageNume(item) {
-      return item.Name || item.name || item.nume || item.titlu || item.title || "Fără nume";
-    }
+    document.getElementById("playBtn").addEventListener("click", () => {
+      curtainPinnedOpen = false;
+      player.playVideo();
+    });
 
-    function extrageLink(item) {
-      return (
-        item.url || item.URL || item.Url ||
-        item.stream_url || item.audio_url || item.file_url ||
-        item.link || item.Link || item.link_audio || item.audio || item.src || ""
-      ).trim();
-    }
+    document.getElementById("pauseBtn").addEventListener("click", () => {
+      player.pauseVideo();
+    });
 
-    function extrageYouTubeId(url) {
-      if (!url) return null;
-      const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-      return match ? match[1] : null;
-    }
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      curtainPinnedOpen = false;
+      player.previousVideo();
+    });
 
-    function esteHlsStream(url) {
-      return /\.m3u8(\?.*)?$/i.test(url);
-    }
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      curtainPinnedOpen = false;
+      player.nextVideo();
+    });
 
-    function sorteazaDupaOrdine(lista) {
-      return [...lista].sort((a, b) => {
-        const oa = a.Ordine ?? a.ordine ?? 9999;
-        const ob = b.Ordine ?? b.ordine ?? 9999;
-        return oa - ob;
-      });
-    }
-
-    async function cereTabel(tabel, filtru = "") {
-      const raspuns = await fetch(`${SUPABASE_URL}/rest/v1/${tabel}?select=*${filtru}`, {
-        headers: {
-          "apikey": SUPABASE_ANON_KEY,
-          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-        }
-      });
-      if (!raspuns.ok) throw new Error(`Eroare la ${tabel}: ${raspuns.status}`);
-      return await raspuns.json();
-    }
-
-    async function incarcaCategorii() {
-      const statusEl = document.getElementById("status");
-      const catEl = document.getElementById("categorii");
-      try {
-        const randuri = sorteazaDupaOrdine(await cereTabel("CATEGORI"));
-        statusEl.textContent = "Alege o categorie:";
-        catEl.innerHTML = "";
-        randuri.forEach(item => {
-          const nume = extrageNume(item);
-          const id = item.id;
-          const btn = document.createElement("button");
-          btn.textContent = nume;
-          btn.onclick = () => incarcaSubcategorii(id, nume);
-          catEl.appendChild(btn);
-        });
-      } catch (err) {
-        statusEl.textContent = `Nu s-au putut încărca datele (${err.message}).`;
-      }
-    }
-
-    async function incarcaSubcategorii(catId, numeCat) {
-      const subEl = document.getElementById("subcategorii");
-      const contEl = document.getElementById("continut");
-      distrugeHlsVechi();
-      contEl.innerHTML = "";
-      subEl.innerHTML = `<div class="box">Se încarcă subcategoriile pentru <b>${numeCat}</b>...</div>`;
-      try {
-        const randuri = sorteazaDupaOrdine(await cereTabel("SUBCATEGORI"));
-        const filtrate = catId !== undefined
-          ? randuri.filter(r =>
-              r.categorie_id == catId || r.category_id == catId ||
-              r.id_categorie == catId || r.Categorie_id == catId || r.ID_CATEGORIE == catId
-            )
-          : randuri;
-        const lista = filtrate.length ? filtrate : randuri;
-        subEl.innerHTML = `<h3>Subcategorii — ${numeCat}</h3>`;
-        lista.forEach(item => {
-          const nume = extrageNume(item);
-          const btn = document.createElement("button");
-          btn.textContent = nume;
-          btn.onclick = () => incarcaContinut(item.id, nume);
-          subEl.appendChild(btn);
-        });
-      } catch (err) {
-        subEl.innerHTML = `<div class="box">Eroare subcategorii: ${err.message}</div>`;
-      }
-    }
-
-    function creeazaPlayerAutomat(link, div, infoEl) {
-      const ytId = extrageYouTubeId(link);
-
-      if (ytId) {
-        const iframe = document.createElement("iframe");
-        iframe.className = "yt-player";
-        iframe.src = `https://www.youtube.com/embed/${ytId}`;
-        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
-        iframe.allowFullscreen = true;
-        div.appendChild(iframe);
-        infoEl.textContent = `Player automat: YouTube (${link})`;
-        div.appendChild(infoEl);
-        return;
-      }
-
-      const audioEl = document.createElement("audio");
-      audioEl.controls = true;
-      audioEl.preload = "none";
-      audioEl.style.width = "100%";
-      audioEl.style.marginTop = "8px";
-      audioEl.addEventListener("play", () => curataPlayereAudio(audioEl));
-
-      if (esteHlsStream(link) && window.Hls && window.Hls.isSupported()) {
-        const hls = new window.Hls();
-        hls.loadSource(link);
-        hls.attachMedia(audioEl);
-        hlsInstances.push(hls);
-        infoEl.textContent = `Player automat: Stream HLS (${link})`;
+    function toggleCurtainManual() {
+      const isActive = curtainEl.classList.contains("active");
+      if (isActive) {
+        curtainPinnedOpen = true;
+        hideCurtain();
       } else {
-        audioEl.src = link;
-        infoEl.textContent = `Player automat: Stream / Audio direct (${link})`;
-      }
-
-      audioEl.onerror = () => {
-        infoEl.textContent = `Nu s-a putut reda stream-ul: ${link}`;
-      };
-
-      div.appendChild(audioEl);
-      div.appendChild(infoEl);
-    }
-
-    async function incarcaContinut(subId, numeSub) {
-      const contEl = document.getElementById("continut");
-      distrugeHlsVechi();
-      contEl.innerHTML = `<div class="box">Se încarcă conținutul pentru <b>${numeSub}</b>...</div>`;
-      try {
-        const randuri = sorteazaDupaOrdine(await cereTabel("CONTINUT"));
-        const filtrate = subId !== undefined
-          ? randuri.filter(r =>
-              r.subcategorie_id == subId || r.subcategory_id == subId ||
-              r.id_subcategorie == subId || r.Subcategorie_id == subId || r.ID_SUBCATEGORIE == subId
-            )
-          : randuri;
-        const lista = filtrate.length ? filtrate : randuri;
-        contEl.innerHTML = `<h3>Conținut — ${numeSub}</h3>`;
-        lista.forEach(item => {
-          const titlu = item.Titlu || item.titlu || item.title || item.Name || item.nume || "Element audio";
-          const link = extrageLink(item);
-          const div = document.createElement("div");
-          div.className = "box";
-          div.innerHTML = `<div><b>${titlu}</b></div>`;
-
-          const infoEl = document.createElement("div");
-          infoEl.className = "meta";
-
-          if (!link) {
-            infoEl.textContent = `Fără link în rând. Coloane disponibile: ${Object.keys(item).join(", ")}`;
-            div.appendChild(infoEl);
-          } else {
-            creeazaPlayerAutomat(link, div, infoEl);
-          }
-
-          contEl.appendChild(div);
-        });
-      } catch (err) {
-        contEl.innerHTML = `<div class="box">Eroare conținut: ${err.message}</div>`;
+        curtainPinnedOpen = false;
+        showCurtain();
       }
     }
 
-    incarcaCategorii();
+    document.getElementById("curtainBtn").addEventListener("click", toggleCurtainManual);
+    toggleCurtainBtn.addEventListener("click", toggleCurtainManual);
   </script>
 </body>
 </html>
