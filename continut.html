@@ -18,18 +18,18 @@
       overflow-x: hidden;
     }
     .app-wrap { width: 100%; max-width: 720px; margin: 0 auto; }
-    h2 { margin: 14px 0 10px; line-height: 1.3; }
-    .box {
-      background: #1e1e1e;
-      padding: 12px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-      width: 100%;
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
     }
     .back-btn {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
       padding: 10px 14px;
-      margin: 0 6px 10px 0;
+      min-height: 44px;
       border-radius: 8px;
       border: 1px solid #555;
       background: #2b2b2b;
@@ -39,11 +39,35 @@
       text-decoration: none;
       cursor: pointer;
     }
+    .current-place {
+      font-size: 15px;
+      font-weight: bold;
+      color: #e6e6e6;
+      padding: 4px 2px;
+      line-height: 1.3;
+    }
+    .box {
+      background: #1e1e1e;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      width: 100%;
+    }
     .row-header {
       display: flex;
       flex-direction: column;
       align-items: stretch;
       gap: 8px;
+    }
+    .item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .item-meta {
+      font-size: 13px;
+      color: #b5b5b5;
+      line-height: 1.35;
     }
     .yt-actions {
       display: flex;
@@ -114,9 +138,11 @@
 </head>
 <body>
   <div class="app-wrap">
-    <a id="backToSub" class="back-btn" href="subcategorii.html">← Înapoi la subcategorii</a>
-    <a class="back-btn" href="index.html">Categorii</a>
-    <h2 id="titluContinut">Conținut</h2>
+    <div class="top-bar">
+      <a id="backToSub" class="back-btn" href="subcategorii.html">← Înapoi la subcategorii</a>
+      <a class="back-btn" href="index.html">Categorii</a>
+      <span id="locatieCurenta" class="current-place"></span>
+    </div>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
   </div>
@@ -226,6 +252,18 @@
 
     function getTitle(item) {
       return item.Titlu || item.titlu || item.title || item.Name || item.nume || "Element audio";
+    }
+
+    function getAuthor(item) {
+      return String(item.Autor || item.autor || item.Author || item.author || "").trim();
+    }
+
+    function getAddedBy(item) {
+      return String(
+        item.propus_de || item.Propus_de || item.PROPUS_DE ||
+        item.adaugat_de || item.Adaugat_de || item.ADAUGAT_DE ||
+        item.contribuitor || item.Contribuitor || item.contributor || ""
+      ).trim();
     }
 
     function getLink(item) {
@@ -458,10 +496,12 @@
 
       document.getElementById("backToSub").href = `subcategorii.html?${new URLSearchParams({ catId, nume: catNume }).toString()}`;
       document.title = `${numeSub} — Audioteca`;
-      document.getElementById("titluContinut").textContent = `Conținut — ${numeSub}`;
+      document.getElementById("locatieCurenta").textContent = numeSub;
 
       const statusEl = document.getElementById("status");
       const contEl = document.getElementById("continut");
+      statusEl.style.display = "block";
+      statusEl.textContent = "Se încarcă conținutul...";
       destroyHls();
       closeAllYt(null);
 
@@ -480,15 +520,42 @@
           return;
         }
 
-        statusEl.textContent = `${list.length} elemente în ${numeSub}:`;
+        statusEl.style.display = "none";
         contEl.innerHTML = "";
 
         list.forEach((item, idx) => {
           const div = document.createElement("div");
           div.className = "box";
+
           const header = document.createElement("div");
           header.className = "row-header";
-          header.innerHTML = `<div><b>${getTitle(item)}</b></div>`;
+
+          const infoDiv = document.createElement("div");
+          infoDiv.className = "item-info";
+
+          const titleEl = document.createElement("div");
+          const boldTitle = document.createElement("b");
+          boldTitle.textContent = getTitle(item);
+          titleEl.appendChild(boldTitle);
+          infoDiv.appendChild(titleEl);
+
+          const autor = getAuthor(item);
+          if (autor) {
+            const autorEl = document.createElement("div");
+            autorEl.className = "item-meta";
+            autorEl.textContent = `Autor: ${autor}`;
+            infoDiv.appendChild(autorEl);
+          }
+
+          const adaugatDe = getAddedBy(item);
+          if (adaugatDe) {
+            const adaugatEl = document.createElement("div");
+            adaugatEl.className = "item-meta";
+            adaugatEl.textContent = `Adăugat de: ${adaugatDe}`;
+            infoDiv.appendChild(adaugatEl);
+          }
+
+          header.appendChild(infoDiv);
           div.appendChild(header);
 
           const link = getLink(item);
@@ -496,6 +563,7 @@
           contEl.appendChild(div);
         });
       } catch (err) {
+        statusEl.style.display = "block";
         statusEl.textContent = `Eroare: ${err.message}`;
       }
     }
