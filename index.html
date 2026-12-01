@@ -6,23 +6,158 @@
   <title>Audioteca</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
-    body { font-family: Arial, sans-serif; margin: 16px; background: #111; color: #f5f5f5; }
-    .box { background: #1e1e1e; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
-    .row-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .meta { font-size: 12px; color: #aaa; word-break: break-all; margin-top: 6px; }
-    button { padding: 8px 12px; margin: 4px; cursor: pointer; border-radius: 6px; border: 1px solid #444; background: #262626; color: #fff; font-weight: bold; }
-    button:hover { background: #383838; }
-    .play-btn { background: #2b593f; border-color: #3d7a57; padding: 6px 12px; margin: 0; white-space: nowrap; }
-    .play-btn:hover { background: #36704f; }
-    iframe.yt-player { width: 100%; max-width: 560px; height: 60px; border: 0; border-radius: 6px; margin-top: 10px; display: block; }
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 14px;
+      background: #111;
+      color: #f5f5f5;
+      overflow-x: hidden;
+    }
+
+    .app-wrap {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    h2, h3 {
+      margin: 14px 0 10px;
+      line-height: 1.3;
+    }
+
+    .box {
+      background: #1e1e1e;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      width: 100%;
+    }
+
+    .row-header {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .meta {
+      font-size: 12px;
+      color: #aaa;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    button {
+      padding: 11px 14px;
+      margin: 0;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background: #262626;
+      color: #fff;
+      font-weight: bold;
+      font-size: 15px;
+      line-height: 1.25;
+      min-height: 44px;
+      touch-action: manipulation;
+    }
+
+    button:hover,
+    button:active {
+      background: #383838;
+    }
+
+    /* Afișare verticală peste tot: categorii și subcategorii */
+    #categorii,
+    #subcategorii {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    #categorii button,
+    #subcategorii button {
+      display: block;
+      width: 100%;
+      text-align: left;
+    }
+
+    #continut {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .play-btn {
+      background: #2b593f;
+      border-color: #3d7a57;
+      width: 100%;
+      text-align: center;
+    }
+
+    .play-btn:hover,
+    .play-btn:active {
+      background: #36704f;
+    }
+
+    iframe.yt-player {
+      width: 100%;
+      max-width: 100%;
+      height: 60px;
+      border: 0;
+      border-radius: 6px;
+      margin-top: 10px;
+      display: block;
+    }
+
+    audio {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      margin-top: 10px;
+    }
+
+    /* Ajustări suplimentare pe ecrane mai largi (tabletă / desktop) */
+    @media (min-width: 600px) {
+      body {
+        padding: 20px;
+      }
+
+      .row-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .play-btn {
+        width: auto;
+        min-width: 96px;
+      }
+    }
   </style>
 </head>
 <body>
-  <h2>Audioteca</h2>
-  <div id="status" class="box">Se încarcă categoriile...</div>
-  <div id="categorii"></div>
-  <div id="subcategorii"></div>
-  <div id="continut"></div>
+  <div class="app-wrap">
+    <h2>Audioteca</h2>
+    <div id="status" class="box">Se încarcă categoriile...</div>
+    <div id="categorii"></div>
+    <div id="subcategorii"></div>
+    <div id="continut"></div>
+  </div>
 
   <script>
     const SUPABASE_URL = "https://pwjbxowexjaxmnddraos.supabase.co";
@@ -90,173 +225,4 @@
     async function cereTabel(tabel, filtru = "") {
       const raspuns = await fetch(`${SUPABASE_URL}/rest/v1/${tabel}?select=*${filtru}`, {
         headers: {
-          "apikey": SUPABASE_ANON_KEY,
-          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-        }
-      });
-      if (!raspuns.ok) throw new Error(`Eroare la ${tabel}: ${raspuns.status}`);
-      return await raspuns.json();
-    }
-
-    async function incarcaCategorii() {
-      const statusEl = document.getElementById("status");
-      const catEl = document.getElementById("categorii");
-      try {
-        const randuri = sorteazaDupaOrdine(await cereTabel("CATEGORI"));
-        statusEl.textContent = "Alege o categorie:";
-        catEl.innerHTML = "";
-        randuri.forEach(item => {
-          const nume = extrageNume(item);
-          const id = item.id;
-          const btn = document.createElement("button");
-          btn.textContent = nume;
-          btn.onclick = () => incarcaSubcategorii(id, nume);
-          catEl.appendChild(btn);
-        });
-      } catch (err) {
-        statusEl.textContent = `Nu s-au putut încărca datele (${err.message}).`;
-      }
-    }
-
-    async function incarcaSubcategorii(catId, numeCat) {
-      const subEl = document.getElementById("subcategorii");
-      const contEl = document.getElementById("continut");
-      distrugeHlsVechi();
-      contEl.innerHTML = "";
-      subEl.innerHTML = `<div class="box">Se încarcă subcategoriile pentru <b>${numeCat}</b>...</div>`;
-      try {
-        const randuri = sorteazaDupaOrdine(await cereTabel("SUBCATEGORI"));
-        const filtrate = catId !== undefined
-          ? randuri.filter(r =>
-              r.categorie_id == catId || r.category_id == catId ||
-              r.id_categorie == catId || r.Categorie_id == catId || r.ID_CATEGORIE == catId
-            )
-          : randuri;
-        const lista = filtrate.length ? filtrate : randuri;
-        subEl.innerHTML = `<h3>Subcategorii — ${numeCat}</h3>`;
-        lista.forEach(item => {
-          const nume = extrageNume(item);
-          const btn = document.createElement("button");
-          btn.textContent = nume;
-          btn.onclick = () => incarcaContinut(item.id, nume);
-          subEl.appendChild(btn);
-        });
-      } catch (err) {
-        subEl.innerHTML = `<div class="box">Eroare subcategorii: ${err.message}</div>`;
-      }
-    }
-
-    function creeazaPlayerAutomat(link, div, infoEl, headerEl, index) {
-      const ytId = extrageYouTubeId(link);
-      const idUnic = String(index);
-
-      if (ytId) {
-        const ytContainer = document.createElement("div");
-        ytContainer.dataset.ytContainer = idUnic;
-
-        const btnPlay = document.createElement("button");
-        btnPlay.className = "play-btn";
-        btnPlay.textContent = "▶ Play";
-        btnPlay.dataset.ytToggle = idUnic;
-
-        btnPlay.onclick = () => {
-          const esteDeschis = ytContainer.innerHTML.trim() !== "";
-          curataPlayereAudio(null);
-
-          if (!esteDeschis) {
-            inchideToateYouTube(idUnic);
-            const iframe = document.createElement("iframe");
-            iframe.className = "yt-player";
-            iframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=1`;
-            iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
-            iframe.allowFullscreen = true;
-            ytContainer.appendChild(iframe);
-            btnPlay.textContent = "■ Stop";
-          } else {
-            inchideToateYouTube(null);
-            btnPlay.textContent = "▶ Play";
-          }
-        };
-
-        headerEl.appendChild(btnPlay);
-        div.appendChild(ytContainer);
-        infoEl.textContent = `Sursă YouTube (${link})`;
-        div.appendChild(infoEl);
-        return;
-      }
-
-      const audioEl = document.createElement("audio");
-      audioEl.controls = true;
-      audioEl.preload = "none";
-      audioEl.style.width = "100%";
-      audioEl.style.marginTop = "10px";
-      audioEl.addEventListener("play", () => {
-        inchideToateYouTube(null);
-        curataPlayereAudio(audioEl);
-      });
-
-      if (esteHlsStream(link) && window.Hls && window.Hls.isSupported()) {
-        const hls = new window.Hls();
-        hls.loadSource(link);
-        hls.attachMedia(audioEl);
-        hlsInstances.push(hls);
-        infoEl.textContent = `Stream HLS (${link})`;
-      } else {
-        audioEl.src = link;
-        infoEl.textContent = `Stream / Audio direct (${link})`;
-      }
-
-      audioEl.onerror = () => {
-        infoEl.textContent = `Nu s-a putut reda stream-ul: ${link}`;
-      };
-
-      div.appendChild(audioEl);
-      div.appendChild(infoEl);
-    }
-
-    async function incarcaContinut(subId, numeSub) {
-      const contEl = document.getElementById("continut");
-      distrugeHlsVechi();
-      contEl.innerHTML = `<div class="box">Se încarcă conținutul pentru <b>${numeSub}</b>...</div>`;
-      try {
-        const randuri = sorteazaDupaOrdine(await cereTabel("CONTINUT"));
-        const filtrate = subId !== undefined
-          ? randuri.filter(r =>
-              r.subcategorie_id == subId || r.subcategory_id == subId ||
-              r.id_subcategorie == subId || r.Subcategorie_id == subId || r.ID_SUBCATEGORIE == subId
-            )
-          : randuri;
-        const lista = filtrate.length ? filtrate : randuri;
-        contEl.innerHTML = `<h3>Conținut — ${numeSub}</h3>`;
-        lista.forEach((item, index) => {
-          const titlu = item.Titlu || item.titlu || item.title || item.Name || item.nume || "Element audio";
-          const link = extrageLink(item);
-          const div = document.createElement("div");
-          div.className = "box";
-
-          const headerEl = document.createElement("div");
-          headerEl.className = "row-header";
-          headerEl.innerHTML = `<div><b>${titlu}</b></div>`;
-          div.appendChild(headerEl);
-
-          const infoEl = document.createElement("div");
-          infoEl.className = "meta";
-
-          if (!link) {
-            infoEl.textContent = `Fără link în rând. Coloane disponibile: ${Object.keys(item).join(", ")}`;
-            div.appendChild(infoEl);
-          } else {
-            creeazaPlayerAutomat(link, div, infoEl, headerEl, index);
-          }
-
-          contEl.appendChild(div);
-        });
-      } catch (err) {
-        contEl.innerHTML = `<div class="box">Eroare conținut: ${err.message}</div>`;
-      }
-    }
-
-    incarcaCategorii();
-  </script>
-</body>
-</html>
+          "apikey": SUPABASE_ANON
