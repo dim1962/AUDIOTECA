@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Conținut — Audioteca</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-  <script src="https://www.youtube.com/iframe_api"></script>
   <style>
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
@@ -117,7 +116,7 @@
     <a id="backToSub" class="back-btn" href="subcategorii.html">← Înapoi la subcategorii</a>
     <a class="back-btn" href="index.html">Categorii</a>
     <h2 id="titluContinut">Conținut</h2>
-    <div id="status" class="box">Se încarcă conținutul...</div>
+    <div id="status" class="box">Se inițializează pagina...</div>
     <div id="continut"></div>
   </div>
 
@@ -130,6 +129,7 @@
       var ytPlayers = {};
       var ytStates = {};
       var ytTimers = {};
+      var ytApiRequested = false;
       var activeScrubId = null;
 
       function setStatus(msg) {
@@ -137,25 +137,4 @@
         if (st) st.textContent = msg;
       }
 
-      window.onerror = function (msg, src, line) {
-        setStatus("Eroare script: " + msg + (line ? " (linia " + line + ")" : ""));
-      };
-
-      function pad2(n) {
-        return n < 10 ? "0" + n : String(n);
-      }
-
-      function fmtTime(sec) {
-        if (!isFinite(sec) || sec < 0) return "00:00";
-        var t = Math.floor(sec);
-        var h = Math.floor(t / 3600);
-        var m = Math.floor((t % 3600) / 60);
-        var s = t % 60;
-        if (h > 0) return h + ":" + pad2(m) + ":" + pad2(s);
-        return pad2(m) + ":" + pad2(s);
-      }
-
-      function setProgressVisible(idUnic, show) {
-        var wrap = document.querySelector('[data-yt-progress="' + idUnic + '"]');
-        if (!wrap) return;
-        wrap.className = show ? "progress-wrap visible
+      window.
