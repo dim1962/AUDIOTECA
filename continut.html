@@ -122,403 +122,46 @@
   </div>
 
   <script>
-    window.onerror = function (msg, src, line) {
-      var st = document.getElementById("status");
-      if (st) st.textContent = "Eroare pe pagină: " + msg + (line ? " (linia " + line + ")" : "");
-    };
+    (function () {
+      var SUPABASE_URL = "https://pwjbxowexjaxmnddraos.supabase.co";
+      var SUPABASE_ANON_KEY = "sb_publishable_s6F5SVxvEJ-wkUATyd4t2w_6G2aP--Q";
 
-    var SUPABASE_URL = "https://pwjbxowexjaxmnddraos.supabase.co";
-    var SUPABASE_ANON_KEY = "sb_publishable_s6F5SVxvEJ-wkUATyd4t2w_6G2aP--Q";
+      var hlsInstances = [];
+      var ytPlayers = {};
+      var ytStates = {};
+      var ytTimers = {};
+      var activeScrubId = null;
 
-    var hlsInstances = [];
-    var ytPlayers = {};
-    var ytStates = {};
-    var ytTimers = {};
-    var activeScrubId = null;
-
-    function pad2(n) {
-      return n < 10 ? "0" + n : String(n);
-    }
-
-    function fmtTime(sec) {
-      if (!isFinite(sec) || sec < 0) return "00:00";
-      var t = Math.floor(sec);
-      var h = Math.floor(t / 3600);
-      var m = Math.floor((t % 3600) / 60);
-      var s = t % 60;
-      if (h > 0) return h + ":" + pad2(m) + ":" + pad2(s);
-      return pad2(m) + ":" + pad2(s);
-    }
-
-    function setProgressVisible(idUnic, show) {
-      var wrap = document.querySelector('[data-yt-progress="' + idUnic + '"]');
-      if (!wrap) return;
-      wrap.className = show ? "progress-wrap visible" : "progress-wrap";
-    }
-
-    function hideAllProgressBars(exceptId) {
-      var wraps = document.querySelectorAll("[data-yt-progress]");
-      for (var i = 0; i < wraps.length; i++) {
-        var id = wraps[i].getAttribute("data-yt-progress");
-        wraps[i].className = (id === exceptId) ? "progress-wrap visible" : "progress-wrap";
-      }
-    }
-
-    function setProgress(idUnic, cur, dur) {
-      var wrap = document.querySelector('[data-yt-progress="' + idUnic + '"]');
-      if (!wrap) return;
-      var d = (isFinite(dur) && dur > 0) ? dur : 0;
-      var c = (isFinite(cur) && cur > 0) ? Math.min(cur, d || cur) : 0;
-      var pct = d > 0 ? Math.max(0, Math.min(100, (c / d) * 100)) : 0;
-      var fill = wrap.querySelector(".progress-bar-fill");
-      var txt = wrap.querySelector(".progress-time");
-      if (fill) fill.style.width = pct.toFixed(1) + "%";
-      if (txt) txt.textContent = d > 0 ? (fmtTime(c) + " / " + fmtTime(d)) : (fmtTime(c) + " / --:--");
-    }
-
-    function stopProgressTimer(idUnic) {
-      if (ytTimers[idUnic]) {
-        clearInterval(ytTimers[idUnic]);
-        delete ytTimers[idUnic];
-      }
-    }
-
-    function startProgressTimer(idUnic) {
-      stopProgressTimer(idUnic);
-      ytTimers[idUnic] = setInterval(function () {
-        if (activeScrubId === idUnic) return;
-        var p = ytPlayers[idUnic];
-        if (!p || typeof p.getCurrentTime !== "function") return;
-        try {
-          setProgress(idUnic, Number(p.getCurrentTime() || 0), Number(p.getDuration() || 0));
-        } catch (e) {}
-      }, 300);
-    }
-
-    function pauseAllAudio(exceptAudio) {
-      var audios = document.querySelectorAll("audio");
-      for (var i = 0; i < audios.length; i++) {
-        if (audios[i] !== exceptAudio) audios[i].pause();
-      }
-    }
-
-    function setToggleState(idUnic, playing) {
-      var btn = document.querySelector('[data-yt-toggle="' + idUnic + '"]');
-      if (!btn) return;
-      if (playing) {
-        btn.textContent = "❚❚ Pauză";
-        btn.className = "pause-btn";
-      } else {
-        btn.textContent = "▶ Play";
-        btn.className = "play-btn";
-      }
-    }
-
-    function closeYtPlayer(idUnic) {
-      if (activeScrubId === idUnic) activeScrubId = null;
-      stopProgressTimer(idUnic);
-      if (ytPlayers[idUnic]) {
-        try { ytPlayers[idUnic].destroy(); } catch (e) {}
-        delete ytPlayers[idUnic];
-      }
-      delete ytStates[idUnic];
-      var slot = document.querySelector('[data-yt-slot="' + idUnic + '"]');
-      if (slot) slot.innerHTML = "";
-      setProgress(idUnic, 0, 0);
-      setProgressVisible(idUnic, false);
-      setToggleState(idUnic, false);
-    }
-
-    function closeAllYt(exceptId) {
-      for (var id in ytPlayers) {
-        if (Object.prototype.hasOwnProperty.call(ytPlayers, id) && id !== exceptId) {
-          closeYtPlayer(id);
-        }
-      }
-      hideAllProgressBars(exceptId);
-    }
-
-    function destroyHls() {
-      while (hlsInstances.length > 0) {
-        try { hlsInstances.pop().destroy(); } catch (e) {}
-      }
-    }
-
-    function getTitle(item) {
-      return item.Titlu || item.titlu || item.title || item.Name || item.nume || "Element audio";
-    }
-
-    function getLink(item) {
-      var raw =
-        item.url || item.URL || item.Url || item.stream_url || item.audio_url ||
-        item.file_url || item.link || item.Link || item.link_audio || item.audio || item.src || "";
-      return String(raw).trim();
-    }
-
-    function getYtId(url) {
-      if (!url) return null;
-      var m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-      return m ? m[1] : null;
-    }
-
-    function isHls(url) {
-      return /\.m3u8(\?.*)?$/i.test(url);
-    }
-
-    function sortAlpha(list) {
-      return list.slice().sort(function (a, b) {
-        return getTitle(a).localeCompare(getTitle(b), "ro", { sensitivity: "base" });
-      });
-    }
-
-    function fetchTable(table, callback) {
-      fetch(SUPABASE_URL + "/rest/v1/" + table + "?select=*", {
-        headers: {
-          "apikey": SUPABASE_ANON_KEY,
-          "Authorization": "Bearer " + SUPABASE_ANON_KEY
-        }
-      })
-        .then(function (res) {
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          return res.json();
-        })
-        .then(function (data) { callback(null, data); })
-        .catch(function (err) { callback(err); });
-    }
-
-    function ensureYtPlayer(idUnic, ytId, onReadyCb) {
-      pauseAllAudio(null);
-      setProgressVisible(idUnic, true);
-      if (ytPlayers[idUnic] && typeof ytPlayers[idUnic].getCurrentTime === "function") {
-        if (onReadyCb) onReadyCb(ytPlayers[idUnic]);
-        return;
-      }
-      closeAllYt(idUnic);
-      var slot = document.querySelector('[data-yt-slot="' + idUnic + '"]');
-      if (!slot) return;
-
-      var frameId = "yt_frame_" + idUnic;
-      slot.innerHTML = '<div id="' + frameId + '"></div>';
-      setToggleState(idUnic, true);
-      ytStates[idUnic] = "playing";
-
-      function mount() {
-        ytPlayers[idUnic] = new YT.Player(frameId, {
-          height: "60",
-          width: "120",
-          videoId: ytId,
-          playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
-          events: {
-            onReady: function (ev) {
-              try { ev.target.playVideo(); } catch (e) {}
-              try { setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0)); } catch (e) {}
-              startProgressTimer(idUnic);
-              if (onReadyCb) onReadyCb(ev.target);
-            },
-            onStateChange: function (ev) {
-              if (ev.data === YT.PlayerState.PLAYING) {
-                ytStates[idUnic] = "playing";
-                setToggleState(idUnic, true);
-                setProgressVisible(idUnic, true);
-                startProgressTimer(idUnic);
-              } else if (ev.data === YT.PlayerState.PAUSED || ev.data === YT.PlayerState.ENDED) {
-                ytStates[idUnic] = "paused";
-                setToggleState(idUnic, false);
-                stopProgressTimer(idUnic);
-                try { setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0)); } catch (e) {}
-              }
-            }
-          }
-        });
+      function setStatus(msg) {
+        var st = document.getElementById("status");
+        if (st) st.textContent = msg;
       }
 
-      if (window.YT && window.YT.Player) {
-        mount();
-      } else {
-        var iv = setInterval(function () {
-          if (window.YT && window.YT.Player) {
-            clearInterval(iv);
-            mount();
-          }
-        }, 100);
-      }
-    }
+      window.onerror = function (msg, src, line) {
+        setStatus("Eroare script: " + msg + (line ? " (linia " + line + ")" : ""));
+      };
 
-    function getClientX(e) {
-      if (e.touches && e.touches.length) return e.touches[0].clientX;
-      if (e.changedTouches && e.changedTouches.length) return e.changedTouches[0].clientX;
-      return e.clientX;
-    }
-
-    function seekFromBarPosition(barEl, clientX, idUnic, ytId) {
-      var rect = barEl.getBoundingClientRect();
-      if (!rect.width) return;
-      var ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-
-      ensureYtPlayer(idUnic, ytId, function (p) {
-        try {
-          if (!p || typeof p.getDuration !== "function") return;
-          var dur = Number(p.getDuration() || 0);
-          if (dur <= 0) return;
-          var target = Math.max(0, Math.min(dur - 1, ratio * dur));
-          p.seekTo(target, true);
-          setProgress(idUnic, target, dur);
-        } catch (e) {}
-      });
-
-      var existing = ytPlayers[idUnic];
-      if (existing && typeof existing.getDuration === "function") {
-        var dur2 = Number(existing.getDuration() || 0);
-        if (dur2 > 0) setProgress(idUnic, ratio * dur2, dur2);
-      }
-    }
-
-    function createProgressBar(idUnic, ytId) {
-      var wrap = document.createElement("div");
-      wrap.className = "progress-wrap";
-      wrap.setAttribute("data-yt-progress", idUnic);
-
-      var bg = document.createElement("div");
-      bg.className = "progress-bar-bg";
-
-      var fill = document.createElement("div");
-      fill.className = "progress-bar-fill";
-
-      var timeLabel = document.createElement("div");
-      timeLabel.className = "progress-time";
-      timeLabel.textContent = "00:00 / --:--";
-
-      bg.appendChild(fill);
-      wrap.appendChild(bg);
-      wrap.appendChild(timeLabel);
-
-      function onDown(e) {
-        if (e.cancelable) e.preventDefault();
-        activeScrubId = idUnic;
-        seekFromBarPosition(bg, getClientX(e), idUnic, ytId);
+      function pad2(n) {
+        return n < 10 ? "0" + n : String(n);
       }
 
-      function onMove(e) {
-        if (activeScrubId !== idUnic) return;
-        if (e.cancelable) e.preventDefault();
-        seekFromBarPosition(bg, getClientX(e), idUnic, ytId);
+      function fmtTime(sec) {
+        if (!isFinite(sec) || sec < 0) return "00:00";
+        var t = Math.floor(sec);
+        var h = Math.floor(t / 3600);
+        var m = Math.floor((t % 3600) / 60);
+        var s = t % 60;
+        if (h > 0) return h + ":" + pad2(m) + ":" + pad2(s);
+        return pad2(m) + ":" + pad2(s);
       }
 
-      function onUp(e) {
-        if (activeScrubId !== idUnic) return;
-        seekFromBarPosition(bg, getClientX(e), idUnic, ytId);
-        activeScrubId = null;
+      function setProgressVisible(idUnic, show) {
+        var wrap = document.querySelector('[data-yt-progress="' + idUnic + '"]');
+        if (!wrap) return;
+        wrap.className = show ? "progress-wrap visible" : "progress-wrap";
       }
 
-      bg.addEventListener("mousedown", onDown);
-      bg.addEventListener("touchstart", onDown, { passive: false });
-      window.addEventListener("mousemove", onMove);
-      window.addEventListener("touchmove", onMove, { passive: false });
-      window.addEventListener("mouseup", onUp);
-      window.addEventListener("touchend", onUp);
-      window.addEventListener("touchcancel", function () {
-        if (activeScrubId === idUnic) activeScrubId = null;
-      });
-
-      return wrap;
-    }
-
-    function buildPlayer(link, div, headerEl, index) {
-      var ytId = getYtId(link);
-      var idUnic = "yt_" + index;
-
-      if (ytId) {
-        var actions = document.createElement("div");
-        actions.className = "yt-actions";
-
-        var btnToggle = document.createElement("button");
-        btnToggle.type = "button";
-        btnToggle.className = "play-btn";
-        btnToggle.textContent = "▶ Play";
-        btnToggle.setAttribute("data-yt-toggle", idUnic);
-
-        var btnStop = document.createElement("button");
-        btnStop.type = "button";
-        btnStop.className = "stop-btn";
-        btnStop.textContent = "■ Stop";
-
-        btnToggle.onclick = function () {
-          pauseAllAudio(null);
-          if (!ytPlayers[idUnic]) {
-            ensureYtPlayer(idUnic, ytId);
-          } else if (ytStates[idUnic] === "playing") {
-            try { ytPlayers[idUnic].pauseVideo(); } catch (e) {}
-            ytStates[idUnic] = "paused";
-            setToggleState(idUnic, false);
-          } else {
-            try { ytPlayers[idUnic].playVideo(); } catch (e) {}
-            ytStates[idUnic] = "playing";
-            setToggleState(idUnic, true);
-            setProgressVisible(idUnic, true);
-          }
-        };
-
-        btnStop.onclick = function () {
-          closeYtPlayer(idUnic);
-        };
-
-        var slot = document.createElement("div");
-        slot.className = "yt-slot";
-        slot.setAttribute("data-yt-slot", idUnic);
-
-        actions.appendChild(btnToggle);
-        actions.appendChild(btnStop);
-        headerEl.appendChild(actions);
-        div.appendChild(slot);
-        div.appendChild(createProgressBar(idUnic, ytId));
-        return;
-      }
-
-      var audioEl = document.createElement("audio");
-      audioEl.controls = true;
-      audioEl.preload = "none";
-      audioEl.addEventListener("play", function () {
-        closeAllYt(null);
-        pauseAllAudio(audioEl);
-      });
-
-      if (isHls(link) && window.Hls && window.Hls.isSupported()) {
-        var hls = new window.Hls();
-        hls.loadSource(link);
-        hls.attachMedia(audioEl);
-        hlsInstances.push(hls);
-      } else {
-        audioEl.src = link;
-      }
-      div.appendChild(audioEl);
-    }
-
-    function getSubIdFromRow(r) {
-      if (!r || typeof r !== "object") return "";
-      if (r.subcategorie_id !== undefined && r.subcategorie_id !== null) return r.subcategorie_id;
-      if (r.subcategory_id !== undefined && r.subcategory_id !== null) return r.subcategory_id;
-      if (r.id_subcategorie !== undefined && r.id_subcategorie !== null) return r.id_subcategorie;
-      if (r.Subcategorie_id !== undefined && r.Subcategorie_id !== null) return r.Subcategorie_id;
-      if (r.ID_SUBCATEGORIE !== undefined && r.ID_SUBCATEGORIE !== null) return r.ID_SUBCATEGORIE;
-      return "";
-    }
-
-    function loadContent() {
-      var params = new URLSearchParams(window.location.search);
-      var subId = params.get("subId");
-      var numeSub = params.get("nume") || "Subcategorie";
-      var catId = params.get("catId") || "";
-      var catNume = params.get("catNume") || "";
-
-      var backLink = document.getElementById("backToSub");
-      if (backLink) {
-        backLink.href = "subcategorii.html?" + new URLSearchParams({ catId: catId, nume: catNume }).toString();
-      }
-      document.title = numeSub + " — Audioteca";
-      var titluEl = document.getElementById("titluContinut");
-      if (titluEl) titluEl.textContent = "Conținut — " + numeSub;
-
-      var statusEl = document.getElementById("status");
-      var contEl = document.getElementById("continut");
-      destroyHls();
-      closeAllYt(
+      function hideAllProgressBars(exceptId) {
+        var wraps = document.querySelectorAll("[data-yt-progress]");
+        for (var i = 0; i < wraps.length; i++) {
+          var id = wraps[i].getAttribute("data
