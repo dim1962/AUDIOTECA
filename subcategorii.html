@@ -1,1 +1,176 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subcategorii — Audioteca</title>
+  <style>
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 14px;
+      background: #111;
+      color: #f5f5f5;
+      overflow-x: hidden;
+    }
+    .app-wrap {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    h2 { margin: 14px 0 10px; line-height: 1.3; }
+    .box {
+      background: #1e1e1e;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      width: 100%;
+    }
+    .back-btn {
+      display: inline-block;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border: 1px solid #555;
+      background: #2b2b2b;
+      color: #fff;
+      font-weight: bold;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .back-btn:hover,
+    .back-btn:active {
+      background: #3d3d3d;
+    }
+    #subcategorii {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+    #subcategorii button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      margin: 0;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background: #262626;
+      color: #fff;
+      font-weight: bold;
+      font-size: 15px;
+      line-height: 1.25;
+      min-height: 44px;
+      touch-action: manipulation;
+    }
+    #subcategorii button:hover,
+    #subcategorii button:active {
+      background: #383838;
+    }
+    @media (min-width: 600px) {
+      body { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <a class="back-btn" href="index.html">← Înapoi la categorii</a>
+    <h2 id="titluPagina">Subcategorii</h2>
+    <div id="status" class="box">Se încarcă subcategoriile...</div>
+    <div id="subcategorii"></div>
+  </div>
 
+  <script>
+    const SUPABASE_URL = "https://pwjbxowexjaxmnddraos.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_s6F5SVxvEJ-wkUATyd4t2w_6G2aP--Q";
+
+    function extrageNume(item) {
+      return item.Name || item.name || item.nume || item.titlu || item.title || "Fără nume";
+    }
+
+    function sorteazaDupaOrdine(lista) {
+      return [...lista].sort((a, b) => {
+        const oa = Number(a.Ordine ?? a.ordine ?? 9999);
+        const ob = Number(b.Ordine ?? b.ordine ?? 9999);
+        return oa - ob;
+      });
+    }
+
+    async function cereTabel(tabel) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
+      try {
+        const raspuns = await fetch(`${SUPABASE_URL}/rest/v1/${tabel}?select=*`, {
+          headers: {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          signal: controller.signal
+        });
+        if (!raspuns.ok) {
+          const textEroare = await raspuns.text().catch(() => "");
+          throw new Error(`Eroare la ${tabel} (${raspuns.status}): ${textEroare}`);
+        }
+        return await raspuns.json();
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    async function incarcaSubcategorii() {
+      const params = new URLSearchParams(window.location.search);
+      const catId = params.get("catId");
+      const numeCat = params.get("nume") || "Categorie";
+
+      document.title = `${numeCat} — Audioteca`;
+      document.getElementById("titluPagina").textContent = `Subcategorii — ${numeCat}`;
+
+      const statusEl = document.getElementById("status");
+      const subEl = document.getElementById("subcategorii");
+
+      try {
+        const date = await cereTabel("SUBCATEGORI");
+        const randuri = sorteazaDupaOrdine(Array.isArray(date) ? date : []);
+        const filtrate = catId
+          ? randuri.filter(r =>
+              String(r.categorie_id ?? r.category_id ?? r.id_categorie ?? r.Categorie_id ?? r.ID_CATEGORIE ?? "") === String(catId)
+            )
+          : randuri;
+
+        if (!filtrate.length) {
+          statusEl.textContent = `Nu există subcategorii pentru ${numeCat}.`;
+          return;
+        }
+
+        statusEl.textContent = "Alege o subcategorie:";
+        subEl.innerHTML = "";
+
+        filtrate.forEach(item => {
+          const nume = extrageNume(item);
+          const btn = document.createElement("button");
+          btn.textContent = nume;
+          btn.onclick = () => {
+            const subParams = new URLSearchParams({
+              subId: item.id ?? "",
+              nume: nume,
+              catId: catId ?? "",
+              catNume: numeCat
+            });
+            window.location.href = `continut.html?${subParams.toString()}`;
+          };
+          subEl.appendChild(btn);
+        });
+      } catch (err) {
+        statusEl.textContent = `Eroare subcategorii: ${err.message}`;
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", incarcaSubcategorii);
+  </script>
+</body>
+</html>
