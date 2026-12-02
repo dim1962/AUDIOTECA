@@ -234,7 +234,9 @@
         item.file_url || item.link || item.Link || item.link_audio || item.audio || item.src || ""
       ).trim();
     }
-
+    function getAuthor(item) {
+      return String(item.autor || item.Autor || item.AUTOR || "").trim();
+    }
     function getYtId(url) {
       const m = url && url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
       return m ? m[1] : null;
