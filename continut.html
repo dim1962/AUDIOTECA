@@ -458,7 +458,7 @@
 
       document.getElementById("backToSub").href = `subcategorii.html?${new URLSearchParams({ catId, nume: catNume }).toString()}`;
       document.title = `${numeSub} — Audioteca`;
-      document.getElementById("titluContinut").textContent = `Conținut — ${numeSub}`;
+      document.getElementById("titluContinut").textContent = numeSub;
 
       const statusEl = document.getElementById("status");
       const contEl = document.getElementById("continut");
