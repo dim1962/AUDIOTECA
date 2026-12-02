@@ -490,7 +490,7 @@
           div.className = "box";
           const header = document.createElement("div");
           header.className = "row-header";
-          header.innerHTML = `<div><b>${getTitle(item)}</b></div>`;
+          header.innerHTML = `<div><b>${getTitle(item)}</b>${getAuthor(item) ? `<div style="font-size:13px;color:#b8b8b8;margin-top:4px;">Autor: ${getAuthor(item)}</div>` : ""}</div>`;
           div.appendChild(header);
 
           const link = getLink(item);
