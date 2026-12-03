@@ -7,7 +7,7 @@
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
   <style>
-- { box-sizing: border-box; }
+    * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body {
       font-family: Arial, sans-serif;
@@ -147,7 +147,7 @@
     }
 
     @media (min-width: 600px) {
-       { padding: 20px; }
+      body { padding: 20px; }
       .row-header { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
       .yt-actions { width: auto; }
       .play-btn, .pause-btn { flex: 0 0 auto; min-width: 104px; }
@@ -157,7 +157,7 @@
 <body>
   <div class="app-wrap">
     <a class="back-btn" href="index.html">CATEGORII</a>
-    <a id="backToSub" class="back-btn" href="subcategorii.html">SUBCATEGORII</a>  
+    <a id="backToSub" class="back-btn" href="subcategorii.html">SUBCATEGORII</a>
     <h2 id="titluContinut">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
@@ -245,4 +245,216 @@
       const fill = wrap.querySelector(".progress-bar-fill");
       const txt = wrap.querySelector(".progress-time");
       if (fill) fill.style.width = `${pct.toFixed(1)}%`;
-      if (txt) txt.textContent = d
+      if (txt) txt.textContent = d > 0 ? `${fmtTime(c)} / ${fmtTime(d)}` : `${fmtTime(c)} / --:--`;
+    }
+
+    function stopProgressTimer(idUnic) {
+      if (ytTimers[idUnic]) {
+        clearInterval(ytTimers[idUnic]);
+        delete ytTimers[idUnic];
+      }
+    }
+
+    function startProgressTimer(idUnic) {
+      stopProgressTimer(idUnic);
+      ytTimers[idUnic] = setInterval(() => {
+        if (activeScrubId === idUnic) return;
+        const p = ytPlayers[idUnic];
+        if (!p || typeof p.getCurrentTime !== "function") return;
+        try {
+          setProgress(idUnic, Number(p.getCurrentTime() || 0), Number(p.getDuration() || 0));
+        } catch (_) {}
+      }, 300);
+    }
+
+    function pauseAllAudio(exceptAudio = null) {
+      document.querySelectorAll("audio").forEach(a => { if (a !== exceptAudio) a.pause(); });
+    }
+
+    function setToggleState(idUnic, playing) {
+      const btn = document.querySelector(`[data-yt-toggle="${idUnic}"]`);
+      if (!btn) return;
+      btn.textContent = playing ? "❚❚ Pauză" : "▶ Play";
+      btn.classList.toggle("pause-btn", playing);
+      btn.classList.toggle("play-btn", !playing);
+    }
+
+    function closeYtPlayer(idUnic) {
+      if (activeScrubId === idUnic) activeScrubId = null;
+      clearYtLoadTimer(idUnic);
+      stopProgressTimer(idUnic);
+      if (ytPlayers[idUnic]) {
+        try { ytPlayers[idUnic].destroy(); } catch (_) {}
+        delete ytPlayers[idUnic];
+      }
+      delete ytStates[idUnic];
+      const slot = document.querySelector(`[data-yt-slot="${idUnic}"]`);
+      if (slot) slot.innerHTML = "";
+      setProgress(idUnic, 0, 0);
+      setProgressVisible(idUnic, false);
+      setToggleState(idUnic, false);
+    }
+
+    function closeAllYt(exceptId = null) {
+      Object.keys(ytPlayers).forEach(id => { if (id !== exceptId) closeYtPlayer(id); });
+      hideAllProgressBars(exceptId);
+    }
+
+    function destroyHls() {
+      while (hlsInstances.length) {
+        try { hlsInstances.pop().destroy(); } catch (_) {}
+      }
+    }
+
+    function getTitle(item) {
+      return item.Titlu || item.titlu || item.title || item.Name || item.nume || "Element audio";
+    }
+
+    function getLink(item) {
+      return String(
+        item.url || item.URL || item.Url || item.stream_url || item.audio_url ||
+        item.file_url || item.link || item.Link || item.link_audio || item.audio || item.src || ""
+      ).trim();
+    }
+
+    function getAuthor(item) {
+      return String(item.autor || item.Autor || item.AUTOR || "").trim();
+    }
+
+    function getYtId(url) {
+      const m = url && url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function isHls(url) {
+      return /\.m3u8(\?.*)?$/i.test(url);
+    }
+
+    function sortAlpha(list) {
+      return [...list].sort((a, b) => getTitle(a).localeCompare(getTitle(b), "ro", { sensitivity: "base" }));
+    }
+
+    async function fetchTable(table) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*`, {
+        headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    }
+
+    function ensureYtPlayer(idUnic, ytId, onReadyCb = null) {
+      pauseAllAudio(null);
+      setProgressVisible(idUnic, true);
+      if (ytPlayers[idUnic] && typeof ytPlayers[idUnic].getCurrentTime === "function") {
+        if (onReadyCb) onReadyCb(ytPlayers[idUnic]);
+        return;
+      }
+      closeAllYt(idUnic);
+      const slot = document.querySelector(`[data-yt-slot="${idUnic}"]`);
+      if (!slot) return;
+
+      const frameId = `yt_frame_${idUnic}`;
+      slot.innerHTML = `<div id="${frameId}"></div>`;
+      setToggleState(idUnic, true);
+      ytStates[idUnic] = "playing";
+
+      clearYtLoadTimer(idUnic);
+      ytLoadTimers[idUnic] = setTimeout(() => {
+        if (ytStates[idUnic] !== "playing") {
+          closeYtPlayer(idUnic);
+          showErrorPopup();
+        }
+      }, 8000);
+
+      const mount = () => {
+        ytPlayers[idUnic] = new YT.Player(frameId, {
+          height: "60",
+          width: "120",
+          videoId: ytId,
+          playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+          events: {
+            onReady: (ev) => {
+              try { ev.target.playVideo(); } catch (_) {}
+              try { setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0)); } catch (_) {}
+              startProgressTimer(idUnic);
+              if (onReadyCb) onReadyCb(ev.target);
+            },
+            onStateChange: (ev) => {
+              if (ev.data === YT.PlayerState.PLAYING) {
+                clearYtLoadTimer(idUnic);
+                ytStates[idUnic] = "playing";
+                setToggleState(idUnic, true);
+                setProgressVisible(idUnic, true);
+                startProgressTimer(idUnic);
+              } else if (ev.data === YT.PlayerState.PAUSED || ev.data === YT.PlayerState.ENDED) {
+                clearYtLoadTimer(idUnic);
+                ytStates[idUnic] = "paused";
+                setToggleState(idUnic, false);
+                stopProgressTimer(idUnic);
+                try { setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0)); } catch (_) {}
+              }
+            },
+            onError: () => {
+              closeYtPlayer(idUnic);
+              showErrorPopup();
+            }
+          }
+        });
+      };
+
+      if (window.YT && window.YT.Player) mount();
+      else {
+        const iv = setInterval(() => {
+          if (window.YT && window.YT.Player) { clearInterval(iv); mount(); }
+        }, 100);
+      }
+    }
+
+    function getClientX(e) {
+      if (e.touches && e.touches.length) return e.touches[0].clientX;
+      if (e.changedTouches && e.changedTouches.length) return e.changedTouches[0].clientX;
+      return e.clientX;
+    }
+
+    function seekFromBarPosition(barEl, clientX, idUnic, ytId) {
+      const rect = barEl.getBoundingClientRect();
+      if (!rect.width) return;
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+
+      ensureYtPlayer(idUnic, ytId, (p) => {
+        try {
+          if (!p || typeof p.getDuration !== "function") return;
+          const dur = Number(p.getDuration() || 0);
+          if (dur <= 0) return;
+          const target = Math.max(0, Math.min(dur - 1, ratio * dur));
+          p.seekTo(target, true);
+          setProgress(idUnic, target, dur);
+        } catch (_) {}
+      });
+
+      const existing = ytPlayers[idUnic];
+      if (existing && typeof existing.getDuration === "function") {
+        const dur = Number(existing.getDuration() || 0);
+        if (dur > 0) setProgress(idUnic, ratio * dur, dur);
+      }
+    }
+
+    function createProgressBar(idUnic, ytId) {
+      const wrap = document.createElement("div");
+      wrap.className = "progress-wrap";
+      wrap.dataset.ytProgress = idUnic;
+
+      const bg = document.createElement("div");
+      bg.className = "progress-bar-bg";
+
+      const fill = document.createElement("div");
+      fill.className = "progress-bar-fill";
+
+      const timeLabel = document.createElement("div");
+      timeLabel.className = "progress-time";
+      timeLabel.textContent = "00:00 / --:--";
+
+      bg.appendChild(fill);
+      wrap.append(bg, timeLabel);
+
+      const onDown = (e) =>
