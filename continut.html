@@ -7,7 +7,7 @@
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
   <style>
-    * { box-sizing: border-box; }
+- { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body {
       font-family: Arial, sans-serif;
@@ -104,6 +104,48 @@
     }
     audio { display: block; width: 100%; margin-top: 10px; }
     #continut { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+
+    .popup-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .popup-backdrop.open {
+      display: flex;
+    }
+    .popup-card {
+      width: 100%;
+      max-width: 380px;
+      background: #1e1e1e;
+      border: 1px solid #555;
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+    .popup-title {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: bold;
+      color: #fff;
+    }
+    .popup-text {
+      margin: 0 0 16px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #e0e0e0;
+    }
+    .popup-ok-btn {
+      min-width: 110px;
+      background: #2b593f;
+      border-color: #3d7a57;
+    }
+
     @media (min-width: 600px) {
        { padding: 20px; }
       .row-header { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
@@ -112,13 +154,21 @@
     }
   </style>
 </head>
-<>
+<body>
   <div class="app-wrap">
     <a class="back-btn" href="index.html">CATEGORII</a>
     <a id="backToSub" class="back-btn" href="subcategorii.html">SUBCATEGORII</a>  
     <h2 id="titluContinut">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
+  </div>
+
+  <div id="errorPopup" class="popup-backdrop" role="dialog" aria-modal="true" aria-labelledby="errorPopupTitle">
+    <div class="popup-card">
+      <div id="errorPopupTitle" class="popup-title">Link indisponibil</div>
+      <p id="errorPopupMessage" class="popup-text">Acest link nu este disponibil momentan. Încercați mai târziu.</p>
+      <button id="errorPopupOk" type="button" class="popup-ok-btn">OK</button>
+    </div>
   </div>
 
   <script>
@@ -129,7 +179,38 @@
     const ytPlayers = {};
     const ytStates = {};
     const ytTimers = {};
+    const ytLoadTimers = {};
     let activeScrubId = null;
+
+    function showErrorPopup(message = "Acest link nu este disponibil momentan. Încercați mai târziu.") {
+      const backdrop = document.getElementById("errorPopup");
+      const msgEl = document.getElementById("errorPopupMessage");
+      if (msgEl) msgEl.textContent = message;
+      if (backdrop) backdrop.classList.add("open");
+    }
+
+    function hideErrorPopup() {
+      const backdrop = document.getElementById("errorPopup");
+      if (backdrop) backdrop.classList.remove("open");
+    }
+
+    (function initErrorPopup() {
+      const backdrop = document.getElementById("errorPopup");
+      const okBtn = document.getElementById("errorPopupOk");
+      if (okBtn) okBtn.addEventListener("click", hideErrorPopup);
+      if (backdrop) {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) hideErrorPopup();
+        });
+      }
+    })();
+
+    function clearYtLoadTimer(idUnic) {
+      if (ytLoadTimers[idUnic]) {
+        clearTimeout(ytLoadTimers[idUnic]);
+        delete ytLoadTimers[idUnic];
+      }
+    }
 
     function fmtTime(sec) {
       if (!isFinite(sec) || sec < 0) return "00:00";
@@ -164,345 +245,4 @@
       const fill = wrap.querySelector(".progress-bar-fill");
       const txt = wrap.querySelector(".progress-time");
       if (fill) fill.style.width = `${pct.toFixed(1)}%`;
-      if (txt) txt.textContent = d > 0 ? `${fmtTime(c)} / ${fmtTime(d)}` : `${fmtTime(c)} / --:--`;
-    }
-
-    function stopProgressTimer(idUnic) {
-      if (ytTimers[idUnic]) {
-        clearInterval(ytTimers[idUnic]);
-        delete ytTimers[idUnic];
-      }
-    }
-
-    function startProgressTimer(idUnic) {
-      stopProgressTimer(idUnic);
-      ytTimers[idUnic] = setInterval(() => {
-        if (activeScrubId === idUnic) return;
-        const p = ytPlayers[idUnic];
-        if (!p || typeof p.getCurrentTime !== "function") return;
-        try {
-          setProgress(idUnic, Number(p.getCurrentTime() || 0), Number(p.getDuration() || 0));
-        } catch (_) {}
-      }, 300);
-    }
-
-    function pauseAllAudio(exceptAudio = null) {
-      document.querySelectorAll("audio").forEach(a => { if (a !== exceptAudio) a.pause(); });
-    }
-
-    function setToggleState(idUnic, playing) {
-      const btn = document.querySelector(`[data-yt-toggle="${idUnic}"]`);
-      if (!btn) return;
-      btn.textContent = playing ? "❚❚ Pauză" : "▶ Play";
-      btn.classList.toggle("pause-btn", playing);
-      btn.classList.toggle("play-btn", !playing);
-    }
-
-    function closeYtPlayer(idUnic) {
-      if (activeScrubId === idUnic) activeScrubId = null;
-      stopProgressTimer(idUnic);
-      if (ytPlayers[idUnic]) {
-        try { ytPlayers[idUnic].destroy(); } catch (_) {}
-        delete ytPlayers[idUnic];
-      }
-      delete ytStates[idUnic];
-      const slot = document.querySelector(`[data-yt-slot="${idUnic}"]`);
-      if (slot) slot.innerHTML = "";
-      setProgress(idUnic, 0, 0);
-      setProgressVisible(idUnic, false);
-      setToggleState(idUnic, false);
-    }
-
-    function closeAllYt(exceptId = null) {
-      Object.keys(ytPlayers).forEach(id => { if (id !== exceptId) closeYtPlayer(id); });
-      hideAllProgressBars(exceptId);
-    }
-
-    function destroyHls() {
-      while (hlsInstances.length) {
-        try { hlsInstances.pop().destroy(); } catch (_) {}
-      }
-    }
-
-    function getTitle(item) {
-      return item.Titlu || item.titlu || item.title || item.Name || item.nume || "Element audio";
-    }
-
-    function getLink(item) {
-      return String(
-        item.url || item.URL || item.Url || item.stream_url || item.audio_url ||
-        item.file_url || item.link || item.Link || item.link_audio || item.audio || item.src || ""
-      ).trim();
-    }
-    function getAuthor(item) {
-      return String(item.autor || item.Autor || item.AUTOR || "").trim();
-    }
-    function getYtId(url) {
-      const m = url && url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-      return m ? m[1] : null;
-    }
-
-    function isHls(url) {
-      return /\.m3u8(\?.*)?$/i.test(url);
-    }
-
-    function sortAlpha(list) {
-      return [...list].sort((a, b) => getTitle(a).localeCompare(getTitle(b), "ro", { sensitivity: "base" }));
-    }
-
-    async function fetchTable(table) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*`, {
-        headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
-    }
-
-    function ensureYtPlayer(idUnic, ytId, onReadyCb = null) {
-      pauseAllAudio(null);
-      setProgressVisible(idUnic, true);
-      if (ytPlayers[idUnic] && typeof ytPlayers[idUnic].getCurrentTime === "function") {
-        if (onReadyCb) onReadyCb(ytPlayers[idUnic]);
-        return;
-      }
-      closeAllYt(idUnic);
-      const slot = document.querySelector(`[data-yt-slot="${idUnic}"]`);
-      if (!slot) return;
-
-      const frameId = `yt_frame_${idUnic}`;
-      slot.innerHTML = `<div id="${frameId}"></div>`;
-      setToggleState(idUnic, true);
-      ytStates[idUnic] = "playing";
-
-      const mount = () => {
-        ytPlayers[idUnic] = new YT.Player(frameId, {
-          height: "60",
-          width: "120",
-          videoId: ytId,
-          playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
-          events: {
-            onReady: (ev) => {
-              try { ev.target.playVideo(); } catch (_) {}
-              try { setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0)); } catch (_) {}
-              startProgressTimer(idUnic);
-              if (onReadyCb) onReadyCb(ev.target);
-            },
-            onStateChange: (ev) => {
-              if (ev.data === YT.PlayerState.PLAYING) {
-                ytStates[idUnic] = "playing";
-                setToggleState(idUnic, true);
-                setProgressVisible(idUnic, true);
-                startProgressTimer(idUnic);
-              } else if (ev.data === YT.PlayerState.PAUSED || ev.data === YT.PlayerState.ENDED) {
-                ytStates[idUnic] = "paused";
-                setToggleState(idUnic, false);
-                stopProgressTimer(idUnic);
-                try { setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0)); } catch (_) {}
-              }
-            }
-          }
-        });
-      };
-
-      if (window.YT && window.YT.Player) mount();
-      else {
-        const iv = setInterval(() => {
-          if (window.YT && window.YT.Player) { clearInterval(iv); mount(); }
-        }, 100);
-      }
-    }
-
-    function getClientX(e) {
-      if (e.touches && e.touches.length) return e.touches[0].clientX;
-      if (e.changedTouches && e.changedTouches.length) return e.changedTouches[0].clientX;
-      return e.clientX;
-    }
-
-    function seekFromBarPosition(barEl, clientX, idUnic, ytId) {
-      const rect = barEl.getBoundingClientRect();
-      if (!rect.width) return;
-      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-
-      ensureYtPlayer(idUnic, ytId, (p) => {
-        try {
-          if (!p || typeof p.getDuration !== "function") return;
-          const dur = Number(p.getDuration() || 0);
-          if (dur <= 0) return;
-          const target = Math.max(0, Math.min(dur - 1, ratio * dur));
-          p.seekTo(target, true);
-          setProgress(idUnic, target, dur);
-        } catch (_) {}
-      });
-
-      const existing = ytPlayers[idUnic];
-      if (existing && typeof existing.getDuration === "function") {
-        const dur = Number(existing.getDuration() || 0);
-        if (dur > 0) setProgress(idUnic, ratio * dur, dur);
-      }
-    }
-
-    function createProgressBar(idUnic, ytId) {
-      const wrap = document.createElement("div");
-      wrap.className = "progress-wrap";
-      wrap.dataset.ytProgress = idUnic;
-
-      const bg = document.createElement("div");
-      bg.className = "progress-bar-bg";
-
-      const fill = document.createElement("div");
-      fill.className = "progress-bar-fill";
-
-      const timeLabel = document.createElement("div");
-      timeLabel.className = "progress-time";
-      timeLabel.textContent = "00:00 / --:--";
-
-      bg.appendChild(fill);
-      wrap.append(bg, timeLabel);
-
-      const onDown = (e) => {
-        e.preventDefault();
-        activeScrubId = idUnic;
-        seekFromBarPosition(bg, getClientX(e), idUnic, ytId);
-      };
-
-      const onMove = (e) => {
-        if (activeScrubId !== idUnic) return;
-        e.preventDefault();
-        seekFromBarPosition(bg, getClientX(e), idUnic, ytId);
-      };
-
-      const onUp = (e) => {
-        if (activeScrubId !== idUnic) return;
-        seekFromBarPosition(bg, getClientX(e), idUnic, ytId);
-        activeScrubId = null;
-      };
-
-      bg.addEventListener("mousedown", onDown);
-      bg.addEventListener("touchstart", onDown, { passive: false });
-      window.addEventListener("mousemove", onMove);
-      window.addEventListener("touchmove", onMove, { passive: false });
-      window.addEventListener("mouseup", onUp);
-      window.addEventListener("touchend", onUp);
-      window.addEventListener("touchcancel", () => { if (activeScrubId === idUnic) activeScrubId = null; });
-
-      return wrap;
-    }
-
-    function buildPlayer(link, div, headerEl, index) {
-      const ytId = getYtId(link);
-      const idUnic = `yt_${index}`;
-
-      if (ytId) {
-        const actions = document.createElement("div");
-        actions.className = "yt-actions";
-
-        const btnToggle = document.createElement("button");
-        btnToggle.type = "button";
-        btnToggle.className = "play-btn";
-        btnToggle.textContent = "▶ Play";
-        btnToggle.dataset.ytToggle = idUnic;
-
-        const btnStop = document.createElement("button");
-        btnStop.type = "button";
-        btnStop.className = "stop-btn";
-        btnStop.textContent = "■ Stop";
-
-        btnToggle.onclick = () => {
-          pauseAllAudio(null);
-          if (!ytPlayers[idUnic]) {
-            ensureYtPlayer(idUnic, ytId);
-          } else if (ytStates[idUnic] === "playing") {
-            try { ytPlayers[idUnic].pauseVideo(); } catch (_) {}
-            ytStates[idUnic] = "paused";
-            setToggleState(idUnic, false);
-          } else {
-            try { ytPlayers[idUnic].playVideo(); } catch (_) {}
-            ytStates[idUnic] = "playing";
-            setToggleState(idUnic, true);
-            setProgressVisible(idUnic, true);
-          }
-        };
-
-        btnStop.onclick = () => closeYtPlayer(idUnic);
-
-        const slot = document.createElement("div");
-        slot.className = "yt-slot";
-        slot.dataset.ytSlot = idUnic;
-
-        actions.append(btnToggle, btnStop);
-        headerEl.appendChild(actions);
-        div.append(slot, createProgressBar(idUnic, ytId));
-        return;
-      }
-
-      const audioEl = document.createElement("audio");
-      audioEl.controls = true;
-      audioEl.preload = "none";
-      audioEl.addEventListener("play", () => { closeAllYt(null); pauseAllAudio(audioEl); });
-
-      if (isHls(link) && window.Hls && window.Hls.isSupported()) {
-        const hls = new window.Hls();
-        hls.loadSource(link);
-        hls.attachMedia(audioEl);
-        hlsInstances.push(hls);
-      } else {
-        audioEl.src = link;
-      }
-      div.appendChild(audioEl);
-    }
-
-    async function loadContent() {
-      const params = new URLSearchParams(window.location.search);
-      const subId = params.get("subId");
-      const numeSub = params.get("nume") || "Subcategorie";
-      const catId = params.get("catId") || "";
-      const catNume = params.get("catNume") || "";
-
-      document.getElementById("backToSub").href = `subcategorii.html?${new URLSearchParams({ catId, nume: catNume }).toString()}`;
-      document.title = `${numeSub} — Audioteca`;
-      document.getElementById("titluContinut").textContent = catNume   ? `${catNume} / ${numeSub}`   : numeSub;
-
-      const statusEl = document.getElementById("status");
-      const contEl = document.getElementById("continut");
-      destroyHls();
-      closeAllYt(null);
-
-      try {
-        const rows = await fetchTable("CONTINUT");
-        const filtered = subId
-          ? (Array.isArray(rows) ? rows : []).filter(r => {
-              const v = r.subcategorie_id ?? r.subcategory_id ?? r.id_subcategorie ?? r.Subcategorie_id ?? r.ID_SUBCATEGORIE ?? "";
-              return String(v) === String(subId);
-            })
-          : (Array.isArray(rows) ? rows : []);
-
-        const list = sortAlpha(filtered);
-        if (!list.length) {
-          statusEl.textContent = `Nu există conținut pentru ${numeSub}.`;
-          return;
-        }
-
-        statusEl.style.display = "none";
-        contEl.innerHTML = "";
-
-        list.forEach((item, idx) => {
-          const div = document.createElement("div");
-          div.className = "box";
-          const header = document.createElement("div");
-          header.className = "row-header";
-          header.innerHTML = `<div><b>${getTitle(item)}</b>${getAuthor(item) ? `<div style="font-size:13px;color:#b8b8b8;margin-top:4px;">Autor: ${getAuthor(item)}</div>` : ""}</div>`;
-          div.appendChild(header);
-
-          const link = getLink(item);
-          if (link) buildPlayer(link, div, header, idx);
-          contEl.appendChild(div);
-        });
-      } catch (err) {
-        statusEl.textContent = `Eroare: ${err.message}`;
-      }
-    }
-
-    loadContent();
-  </script>
-</body>
-</html>
+      if (txt) txt.textContent = d
