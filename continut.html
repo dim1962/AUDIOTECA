@@ -7,7 +7,7 @@
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
   <style>
-    * { box-sizing: border-box; }
+- { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body {
       font-family: Arial, sans-serif;
@@ -104,21 +104,71 @@
     }
     audio { display: block; width: 100%; margin-top: 10px; }
     #continut { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+
+    .popup-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .popup-backdrop.open {
+      display: flex;
+    }
+    .popup-card {
+      width: 100%;
+      max-width: 380px;
+      background: #1e1e1e;
+      border: 1px solid #555;
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+    .popup-title {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: bold;
+      color: #fff;
+    }
+    .popup-text {
+      margin: 0 0 16px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #e0e0e0;
+    }
+    .popup-ok-btn {
+      min-width: 110px;
+      background: #2b593f;
+      border-color: #3d7a57;
+    }
+
     @media (min-width: 600px) {
-       { padding: 20px; }
+      body { padding: 20px; }
       .row-header { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
       .yt-actions { width: auto; }
       .play-btn, .pause-btn { flex: 0 0 auto; min-width: 104px; }
     }
   </style>
 </head>
-<>
+<body>
   <div class="app-wrap">
     <a class="back-btn" href="index.html">CATEGORII</a>
-    <a id="backToSub" class="back-btn" href="subcategorii.html">SUBCATEGORII</a>  
+    <a id="backToSub" class="back-btn" href="subcategorii.html">SUBCATEGORII</a>
     <h2 id="titluContinut">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
+  </div>
+
+  <div id="errorPopup" class="popup-backdrop">
+    <div class="popup-card">
+      <div id="errorPopupTitle" class="popup-title">Link indisponibil</div>
+      <p id="errorPopupMessage" class="popup-text">Acest link nu este disponibil momentan. Încercați mai târziu.</p>
+      <button id="errorPopupOk" type="button" class="popup-ok-btn">OK</button>
+    </div>
   </div>
 
   <script>
@@ -130,6 +180,23 @@
     const ytStates = {};
     const ytTimers = {};
     let activeScrubId = null;
+
+    function showYtErrorPopup() {
+      const backdrop = document.getElementById("errorPopup");
+      const msgEl = document.getElementById("errorPopupMessage");
+      if (msgEl) msgEl.textContent = "Acest link nu este disponibil momentan. Încercați mai târziu.";
+      if (backdrop) backdrop.classList.add("open");
+    }
+
+    function hideYtErrorPopup() {
+      const backdrop = document.getElementById("errorPopup");
+      if (backdrop) backdrop.classList.remove("open");
+    }
+
+    document.getElementById("errorPopupOk").addEventListener("click", hideYtErrorPopup);
+    document.getElementById("errorPopup").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) hideYtErrorPopup();
+    });
 
     function fmtTime(sec) {
       if (!isFinite(sec) || sec < 0) return "00:00";
@@ -234,9 +301,11 @@
         item.file_url || item.link || item.Link || item.link_audio || item.audio || item.src || ""
       ).trim();
     }
+
     function getAuthor(item) {
       return String(item.autor || item.Autor || item.AUTOR || "").trim();
     }
+
     function getYtId(url) {
       const m = url && url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
       return m ? m[1] : null;
@@ -283,6 +352,15 @@
           events: {
             onReady: (ev) => {
               try { ev.target.playVideo(); } catch (_) {}
+              setTimeout(() => {
+                if (ytStates[idUnic] === "playing" && ytPlayers[idUnic] === ev.target) {
+                  try {
+                    if (typeof ev.target.getPlayerState === "function" && ev.target.getPlayerState() !== YT.PlayerState.PLAYING) {
+                      ev.target.playVideo();
+                    }
+                  } catch (_) {}
+                }
+              }, 600);
               try { setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0)); } catch (_) {}
               startProgressTimer(idUnic);
               if (onReadyCb) onReadyCb(ev.target);
@@ -299,6 +377,10 @@
                 stopProgressTimer(idUnic);
                 try { setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0)); } catch (_) {}
               }
+            },
+            onError: () => {
+              closeYtPlayer(idUnic);
+              showYtErrorPopup();
             }
           }
         });
@@ -460,7 +542,7 @@
 
       document.getElementById("backToSub").href = `subcategorii.html?${new URLSearchParams({ catId, nume: catNume }).toString()}`;
       document.title = `${numeSub} — Audioteca`;
-      document.getElementById("titluContinut").textContent = catNume   ? `${catNume} / ${numeSub}`   : numeSub;
+      document.getElementById("titluContinut").textContent = catNume ? `${catNume} / ${numeSub}` : numeSub;
 
       const statusEl = document.getElementById("status");
       const contEl = document.getElementById("continut");
