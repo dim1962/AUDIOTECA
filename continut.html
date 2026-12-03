@@ -7,7 +7,7 @@
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
   <style>
-- { box-sizing: border-box; }
+    * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body {
       font-family: Arial, sans-serif;
@@ -201,118 +201,4 @@
     function fmtTime(sec) {
       if (!isFinite(sec) || sec < 0) return "00:00";
       const t = Math.floor(sec);
-      const h = Math.floor(t / 3600);
-      const m = Math.floor((t % 3600) / 60);
-      const s = t % 60;
-      const mm = String(m).padStart(2, "0");
-      const ss = String(s).padStart(2, "0");
-      return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
-    }
-
-    function setProgressVisible(idUnic, visible) {
-      const wrap = document.querySelector(`[data-yt-progress="${idUnic}"]`);
-      if (!wrap) return;
-      wrap.classList.toggle("visible", Boolean(visible));
-    }
-
-    function hideAllProgressBars(exceptId = null) {
-      document.querySelectorAll("[data-yt-progress]").forEach(wrap => {
-        const id = wrap.getAttribute("data-yt-progress");
-        wrap.classList.toggle("visible", id === exceptId);
-      });
-    }
-
-    function setProgress(idUnic, cur, dur) {
-      const wrap = document.querySelector(`[data-yt-progress="${idUnic}"]`);
-      if (!wrap) return;
-      const d = isFinite(dur) && dur > 0 ? dur : 0;
-      const c = isFinite(cur) && cur > 0 ? Math.min(cur, d || cur) : 0;
-      const pct = d > 0 ? Math.max(0, Math.min(100, (c / d) * 100)) : 0;
-      const fill = wrap.querySelector(".progress-bar-fill");
-      const txt = wrap.querySelector(".progress-time");
-      if (fill) fill.style.width = `${pct.toFixed(1)}%`;
-      if (txt) txt.textContent = d > 0 ? `${fmtTime(c)} / ${fmtTime(d)}` : `${fmtTime(c)} / --:--`;
-    }
-
-    function stopProgressTimer(idUnic) {
-      if (ytTimers[idUnic]) {
-        clearInterval(ytTimers[idUnic]);
-        delete ytTimers[idUnic];
-      }
-    }
-
-    function startProgressTimer(idUnic) {
-      stopProgressTimer(idUnic);
-      ytTimers[idUnic] = setInterval(() => {
-        if (activeScrubId === idUnic) return;
-        const p = ytPlayers[idUnic];
-        if (!p || typeof p.getCurrentTime !== "function") return;
-        try {
-          setProgress(idUnic, Number(p.getCurrentTime() || 0), Number(p.getDuration() || 0));
-        } catch (_) {}
-      }, 300);
-    }
-
-    function pauseAllAudio(exceptAudio = null) {
-      document.querySelectorAll("audio").forEach(a => { if (a !== exceptAudio) a.pause(); });
-    }
-
-    function setToggleState(idUnic, playing) {
-      const btn = document.querySelector(`[data-yt-toggle="${idUnic}"]`);
-      if (!btn) return;
-      btn.textContent = playing ? "❚❚ Pauză" : "▶ Play";
-      btn.classList.toggle("pause-btn", playing);
-      btn.classList.toggle("play-btn", !playing);
-    }
-
-    function closeYtPlayer(idUnic) {
-      if (activeScrubId === idUnic) activeScrubId = null;
-      stopProgressTimer(idUnic);
-      if (ytPlayers[idUnic]) {
-        try { ytPlayers[idUnic].destroy(); } catch (_) {}
-        delete ytPlayers[idUnic];
-      }
-      delete ytStates[idUnic];
-      const slot = document.querySelector(`[data-yt-slot="${idUnic}"]`);
-      if (slot) slot.innerHTML = "";
-      setProgress(idUnic, 0, 0);
-      setProgressVisible(idUnic, false);
-      setToggleState(idUnic, false);
-    }
-
-    function closeAllYt(exceptId = null) {
-      Object.keys(ytPlayers).forEach(id => { if (id !== exceptId) closeYtPlayer(id); });
-      hideAllProgressBars(exceptId);
-    }
-
-    function destroyHls() {
-      while (hlsInstances.length) {
-        try { hlsInstances.pop().destroy(); } catch (_) {}
-      }
-    }
-
-    function getTitle(item) {
-      return item.Titlu || item.titlu || item.title || item.Name || item.nume || "Element audio";
-    }
-
-    function getLink(item) {
-      return String(
-        item.url || item.URL || item.Url || item.stream_url || item.audio_url ||
-        item.file_url || item.link || item.Link || item.link_audio || item.audio || item.src || ""
-      ).trim();
-    }
-
-    function getAuthor(item) {
-      return String(item.autor || item.Autor || item.AUTOR || "").trim();
-    }
-
-    function getYtId(url) {
-      const m = url && url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-      return m ? m[1] : null;
-    }
-
-    function isYtUrl(url) {
-      return /(?:youtube\.com|youtu\.be)/i.test(url || "");
-    }
-
-    function isHls(url
+      const h = Math.floor(t / 36
