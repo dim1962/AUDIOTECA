@@ -165,7 +165,7 @@
 
   <div id="errorPopup" class="popup-backdrop">
     <div class="popup-card">
-      <div class="popup-title">Link indisponibil</div>
+      <div id="errorPopupTitle" class="popup-title">Link indisponibil</div>
       <p id="errorPopupMessage" class="popup-text">Acest link nu este disponibil momentan. Încercați mai târziu.</p>
       <button id="errorPopupOk" type="button" class="popup-ok-btn">OK</button>
     </div>
@@ -352,6 +352,15 @@
           events: {
             onReady: (ev) => {
               try { ev.target.playVideo(); } catch (_) {}
+              setTimeout(() => {
+                if (ytStates[idUnic] === "playing" && ytPlayers[idUnic] === ev.target) {
+                  try {
+                    if (typeof ev.target.getPlayerState === "function" && ev.target.getPlayerState() !== YT.PlayerState.PLAYING) {
+                      ev.target.playVideo();
+                    }
+                  } catch (_) {}
+                }
+              }, 600);
               try { setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0)); } catch (_) {}
               startProgressTimer(idUnic);
               if (onReadyCb) onReadyCb(ev.target);
