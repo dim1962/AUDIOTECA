@@ -66,14 +66,16 @@
     .play-btn { background: #2b593f; border-color: #3d7a57; flex: 1; }
     .pause-btn { background: #7a5a18; border-color: #a67c22; flex: 1; }
     .stop-btn { background: #6b2727; border-color: #963636; min-width: 84px; }
+    /* Playerul rămâne în ecran (nu în afara lui), aproape invizibil: iOS nu pornește bine playerele aflate la -9999px */
     .yt-slot {
       position: fixed;
-      left: -9999px;
-      top: 0;
+      right: 0;
+      bottom: 0;
       width: 160px;
       height: 90px;
       opacity: 0.01;
       pointer-events: none;
+      z-index: -1;
     }
     .progress-wrap {
       display: none;
@@ -182,6 +184,9 @@
     const ytPlayers = {};
     const ytStates = {};
     const ytTimers = {};
+    const ytReady = {};      // true după onReady
+    const ytWantPlay = {};   // utilizatorul a apăsat Play înainte ca playerul să fie gata
+    const ytQueue = {};      // acțiuni de rulat după onReady
     let activeScrubId = null;
 
     function showYtErrorPopup() {
@@ -265,9 +270,10 @@
         if (id === exceptId) return;
         stopProgressTimer(id);
         ytStates[id] = "paused";
+        ytWantPlay[id] = false;
         setToggleState(id, false);
         try {
-          if (ytPlayers[id] && typeof ytPlayers[id].pauseVideo === "function") {
+          if (ytReady[id] && ytPlayers[id] && typeof ytPlayers[id].pauseVideo === "function") {
             ytPlayers[id].pauseVideo();
           }
         } catch (_) {}
@@ -287,8 +293,9 @@
       if (activeScrubId === idUnic) activeScrubId = null;
       stopProgressTimer(idUnic);
       ytStates[idUnic] = "paused";
+      ytWantPlay[idUnic] = false;
       try {
-        if (ytPlayers[idUnic] && typeof ytPlayers[idUnic].stopVideo === "function") {
+        if (ytReady[idUnic] && ytPlayers[idUnic] && typeof ytPlayers[idUnic].stopVideo === "function") {
           ytPlayers[idUnic].stopVideo();
         }
       } catch (_) {}
@@ -305,6 +312,9 @@
         delete ytPlayers[idUnic];
       }
       delete ytStates[idUnic];
+      delete ytReady[idUnic];
+      delete ytWantPlay[idUnic];
+      delete ytQueue[idUnic];
       const slot = document.querySelector(`[data-yt-slot="${idUnic}"]`);
       if (slot) slot.innerHTML = "";
       setProgress(idUnic, 0, 0);
@@ -366,8 +376,11 @@
       const frameId = `yt_frame_${idUnic}`;
       slot.innerHTML = `<div id="${frameId}"></div>`;
       ytStates[idUnic] = "paused";
+      ytReady[idUnic] = false;
+      ytQueue[idUnic] = [];
 
       const create = () => {
+        if (ytPlayers[idUnic]) return;
         ytPlayers[idUnic] = new YT.Player(frameId, {
           height: "90",
           width: "160",
@@ -375,15 +388,24 @@
           playerVars: { autoplay: 0, playsinline: 1, rel: 0 },
           events: {
             onReady: (ev) => {
+              ytReady[idUnic] = true;
               try {
                 setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0));
               } catch (_) {}
+              // dacă utilizatorul a apăsat Play înainte să fie gata playerul
+              if (ytWantPlay[idUnic]) {
+                try { ev.target.playVideo(); } catch (_) {}
+              }
+              const q = ytQueue[idUnic] || [];
+              ytQueue[idUnic] = [];
+              q.forEach(fn => { try { fn(ev.target); } catch (_) {} });
             },
             onStateChange: (ev) => {
               if (ev.data === YT.PlayerState.PLAYING) {
                 pauseAllAudio(null);
                 pauseOtherYtPlayers(idUnic);
                 ytStates[idUnic] = "playing";
+                ytWantPlay[idUnic] = false;
                 setToggleState(idUnic, true);
                 setProgressVisible(idUnic, true);
                 startProgressTimer(idUnic);
@@ -415,34 +437,25 @@
       }
     }
 
+    // Folosit la derulare (seek). Dacă playerul e gata, rulează imediat; altfel așteaptă onReady.
     function ensureYtPlayer(idUnic, ytId, onReadyCb = null) {
       pauseAllAudio(null);
       pauseOtherYtPlayers(idUnic);
       setProgressVisible(idUnic, true);
 
-      if (ytPlayers[idUnic] && typeof ytPlayers[idUnic].playVideo === "function") {
+      if (!ytPlayers[idUnic]) mountYtPlayer(idUnic, ytId);
+
+      if (ytReady[idUnic] && ytPlayers[idUnic] && typeof ytPlayers[idUnic].playVideo === "function") {
         try { ytPlayers[idUnic].playVideo(); } catch (_) {}
         if (onReadyCb) onReadyCb(ytPlayers[idUnic]);
         return;
       }
 
-      mountYtPlayer(idUnic, ytId);
+      ytWantPlay[idUnic] = true;
       setToggleState(idUnic, true);
-      ytStates[idUnic] = "playing";
-
-      const waitReady = setInterval(() => {
-        const p = ytPlayers[idUnic];
-        if (p && typeof p.playVideo === "function") {
-          clearInterval(waitReady);
-          try { p.playVideo(); } catch (_) {}
-          try {
-            setProgress(idUnic, Number(p.getCurrentTime() || 0), Number(p.getDuration() || 0));
-          } catch (_) {}
-          startProgressTimer(idUnic);
-          if (onReadyCb) onReadyCb(p);
-        }
-      }, 100);
-      setTimeout(() => clearInterval(waitReady), 8000);
+      if (onReadyCb) {
+        (ytQueue[idUnic] = ytQueue[idUnic] || []).push(onReadyCb);
+      }
     }
 
     function getClientX(e) {
@@ -469,8 +482,10 @@
 
       const existing = ytPlayers[idUnic];
       if (existing && typeof existing.getDuration === "function") {
-        const dur = Number(existing.getDuration() || 0);
-        if (dur > 0) setProgress(idUnic, ratio * dur, dur);
+        try {
+          const dur = Number(existing.getDuration() || 0);
+          if (dur > 0) setProgress(idUnic, ratio * dur, dur);
+        } catch (_) {}
       }
     }
 
@@ -540,23 +555,33 @@
         btnStop.className = "stop-btn";
         btnStop.textContent = "■ Stop";
 
+        // IMPORTANT pentru iPhone: playVideo() trebuie apelat SINCRON, direct în atingere,
+        // fără setInterval/setTimeout/await între apăsare și apel.
         btnToggle.onclick = () => {
           pauseAllAudio(null);
           pauseOtherYtPlayers(idUnic);
+
+          if (!ytPlayers[idUnic]) mountYtPlayer(idUnic, ytId);
           const p = ytPlayers[idUnic];
-          if (!p || typeof p.playVideo !== "function") {
-            ensureYtPlayer(idUnic, ytId);
+
+          // Playerul nu e încă gata: reținem intenția, pornește la onReady
+          if (!ytReady[idUnic] || !p || typeof p.playVideo !== "function") {
+            ytWantPlay[idUnic] = !ytWantPlay[idUnic];
+            setProgressVisible(idUnic, ytWantPlay[idUnic]);
+            setToggleState(idUnic, ytWantPlay[idUnic]);
             return;
           }
 
-          if (ytStates[idUnic] === "playing") {
+          let st = -1;
+          try { st = p.getPlayerState(); } catch (_) {}
+          const isPlaying = st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING;
+
+          if (isPlaying) {
             try { p.pauseVideo(); } catch (_) {}
-            ytStates[idUnic] = "paused";
             setToggleState(idUnic, false);
           } else {
             setProgressVisible(idUnic, true);
             setToggleState(idUnic, true);
-            ytStates[idUnic] = "playing";
             try { p.playVideo(); } catch (_) {}
           }
         };
@@ -570,7 +595,7 @@
         actions.append(btnToggle, btnStop);
         headerEl.appendChild(actions);
         div.append(slot, createProgressBar(idUnic, ytId));
-        mountYtPlayer(idUnic, ytId);
+        mountYtPlayer(idUnic, ytId); // pregătit din timp, ca să fie gata la prima apăsare
         return;
       }
 
