@@ -7,7 +7,7 @@
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
   <style>
-* { box-sizing: border-box; }
+    * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body {
       font-family: Arial, sans-serif;
@@ -67,10 +67,13 @@
     .pause-btn { background: #7a5a18; border-color: #a67c22; flex: 1; }
     .stop-btn { background: #6b2727; border-color: #963636; min-width: 84px; }
     .yt-slot {
-      width: 100%;
-      height: 0;
-      overflow: hidden;
-      opacity: 0;
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 160px;
+      height: 90px;
+      opacity: 0.01;
+      pointer-events: none;
     }
     .progress-wrap {
       display: none;
@@ -257,12 +260,41 @@
       document.querySelectorAll("audio").forEach(a => { if (a !== exceptAudio) a.pause(); });
     }
 
+    function pauseOtherYtPlayers(exceptId = null) {
+      Object.keys(ytPlayers).forEach(id => {
+        if (id === exceptId) return;
+        stopProgressTimer(id);
+        ytStates[id] = "paused";
+        setToggleState(id, false);
+        try {
+          if (ytPlayers[id] && typeof ytPlayers[id].pauseVideo === "function") {
+            ytPlayers[id].pauseVideo();
+          }
+        } catch (_) {}
+      });
+      hideAllProgressBars(exceptId);
+    }
+
     function setToggleState(idUnic, playing) {
       const btn = document.querySelector(`[data-yt-toggle="${idUnic}"]`);
       if (!btn) return;
       btn.textContent = playing ? "❚❚ Pauză" : "▶ Play";
       btn.classList.toggle("pause-btn", playing);
       btn.classList.toggle("play-btn", !playing);
+    }
+
+    function stopYtPlayer(idUnic) {
+      if (activeScrubId === idUnic) activeScrubId = null;
+      stopProgressTimer(idUnic);
+      ytStates[idUnic] = "paused";
+      try {
+        if (ytPlayers[idUnic] && typeof ytPlayers[idUnic].stopVideo === "function") {
+          ytPlayers[idUnic].stopVideo();
+        }
+      } catch (_) {}
+      setProgress(idUnic, 0, 0);
+      setProgressVisible(idUnic, false);
+      setToggleState(idUnic, false);
     }
 
     function closeYtPlayer(idUnic) {
@@ -327,46 +359,30 @@
       return await res.json();
     }
 
-    function ensureYtPlayer(idUnic, ytId, onReadyCb = null) {
-      pauseAllAudio(null);
-      setProgressVisible(idUnic, true);
-      if (ytPlayers[idUnic] && typeof ytPlayers[idUnic].getCurrentTime === "function") {
-        if (onReadyCb) onReadyCb(ytPlayers[idUnic]);
-        return;
-      }
-      closeAllYt(idUnic);
+    function mountYtPlayer(idUnic, ytId) {
       const slot = document.querySelector(`[data-yt-slot="${idUnic}"]`);
-      if (!slot) return;
+      if (!slot || ytPlayers[idUnic]) return;
 
       const frameId = `yt_frame_${idUnic}`;
       slot.innerHTML = `<div id="${frameId}"></div>`;
-      setToggleState(idUnic, true);
-      ytStates[idUnic] = "playing";
+      ytStates[idUnic] = "paused";
 
-      const mount = () => {
+      const create = () => {
         ytPlayers[idUnic] = new YT.Player(frameId, {
-          height: "60",
-          width: "120",
+          height: "90",
+          width: "160",
           videoId: ytId,
-          playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+          playerVars: { autoplay: 0, playsinline: 1, rel: 0 },
           events: {
             onReady: (ev) => {
-              try { ev.target.playVideo(); } catch (_) {}
-              setTimeout(() => {
-                if (ytStates[idUnic] === "playing" && ytPlayers[idUnic] === ev.target) {
-                  try {
-                    if (typeof ev.target.getPlayerState === "function" && ev.target.getPlayerState() !== YT.PlayerState.PLAYING) {
-                      ev.target.playVideo();
-                    }
-                  } catch (_) {}
-                }
-              }, 600);
-              try { setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0)); } catch (_) {}
-              startProgressTimer(idUnic);
-              if (onReadyCb) onReadyCb(ev.target);
+              try {
+                setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0));
+              } catch (_) {}
             },
             onStateChange: (ev) => {
               if (ev.data === YT.PlayerState.PLAYING) {
+                pauseAllAudio(null);
+                pauseOtherYtPlayers(idUnic);
                 ytStates[idUnic] = "playing";
                 setToggleState(idUnic, true);
                 setProgressVisible(idUnic, true);
@@ -375,7 +391,9 @@
                 ytStates[idUnic] = "paused";
                 setToggleState(idUnic, false);
                 stopProgressTimer(idUnic);
-                try { setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0)); } catch (_) {}
+                try {
+                  setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0));
+                } catch (_) {}
               }
             },
             onError: () => {
@@ -386,12 +404,45 @@
         });
       };
 
-      if (window.YT && window.YT.Player) mount();
+      if (window.YT && window.YT.Player) create();
       else {
         const iv = setInterval(() => {
-          if (window.YT && window.YT.Player) { clearInterval(iv); mount(); }
+          if (window.YT && window.YT.Player) {
+            clearInterval(iv);
+            create();
+          }
         }, 100);
       }
+    }
+
+    function ensureYtPlayer(idUnic, ytId, onReadyCb = null) {
+      pauseAllAudio(null);
+      pauseOtherYtPlayers(idUnic);
+      setProgressVisible(idUnic, true);
+
+      if (ytPlayers[idUnic] && typeof ytPlayers[idUnic].playVideo === "function") {
+        try { ytPlayers[idUnic].playVideo(); } catch (_) {}
+        if (onReadyCb) onReadyCb(ytPlayers[idUnic]);
+        return;
+      }
+
+      mountYtPlayer(idUnic, ytId);
+      setToggleState(idUnic, true);
+      ytStates[idUnic] = "playing";
+
+      const waitReady = setInterval(() => {
+        const p = ytPlayers[idUnic];
+        if (p && typeof p.playVideo === "function") {
+          clearInterval(waitReady);
+          try { p.playVideo(); } catch (_) {}
+          try {
+            setProgress(idUnic, Number(p.getCurrentTime() || 0), Number(p.getDuration() || 0));
+          } catch (_) {}
+          startProgressTimer(idUnic);
+          if (onReadyCb) onReadyCb(p);
+        }
+      }, 100);
+      setTimeout(() => clearInterval(waitReady), 8000);
     }
 
     function getClientX(e) {
@@ -491,21 +542,26 @@
 
         btnToggle.onclick = () => {
           pauseAllAudio(null);
-          if (!ytPlayers[idUnic]) {
+          pauseOtherYtPlayers(idUnic);
+          const p = ytPlayers[idUnic];
+          if (!p || typeof p.playVideo !== "function") {
             ensureYtPlayer(idUnic, ytId);
-          } else if (ytStates[idUnic] === "playing") {
-            try { ytPlayers[idUnic].pauseVideo(); } catch (_) {}
+            return;
+          }
+
+          if (ytStates[idUnic] === "playing") {
+            try { p.pauseVideo(); } catch (_) {}
             ytStates[idUnic] = "paused";
             setToggleState(idUnic, false);
           } else {
-            try { ytPlayers[idUnic].playVideo(); } catch (_) {}
-            ytStates[idUnic] = "playing";
-            setToggleState(idUnic, true);
             setProgressVisible(idUnic, true);
+            setToggleState(idUnic, true);
+            ytStates[idUnic] = "playing";
+            try { p.playVideo(); } catch (_) {}
           }
         };
 
-        btnStop.onclick = () => closeYtPlayer(idUnic);
+        btnStop.onclick = () => stopYtPlayer(idUnic);
 
         const slot = document.createElement("div");
         slot.className = "yt-slot";
@@ -514,13 +570,14 @@
         actions.append(btnToggle, btnStop);
         headerEl.appendChild(actions);
         div.append(slot, createProgressBar(idUnic, ytId));
+        mountYtPlayer(idUnic, ytId);
         return;
       }
 
       const audioEl = document.createElement("audio");
       audioEl.controls = true;
       audioEl.preload = "none";
-      audioEl.addEventListener("play", () => { closeAllYt(null); pauseAllAudio(audioEl); });
+      audioEl.addEventListener("play", () => { pauseOtherYtPlayers(null); pauseAllAudio(audioEl); });
 
       if (isHls(link) && window.Hls && window.Hls.isSupported()) {
         const hls = new window.Hls();
