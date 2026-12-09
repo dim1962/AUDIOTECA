@@ -7,7 +7,7 @@
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script src="https://www.youtube.com/iframe_api"></script>
   <style>
-- { box-sizing: border-box; }
+    * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body {
       font-family: Arial, sans-serif;
@@ -66,7 +66,6 @@
     .play-btn { background: #2b593f; border-color: #3d7a57; flex: 1; }
     .pause-btn { background: #7a5a18; border-color: #a67c22; flex: 1; }
     .stop-btn { background: #6b2727; border-color: #963636; min-width: 84px; }
-    /* Playerul rămâne în ecran (nu în afara lui), aproape invizibil: iOS nu pornește bine playerele aflate la -9999px */
     .yt-slot {
       position: fixed;
       right: 0;
@@ -107,7 +106,6 @@
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
-    audio { display: block; width: 100%; margin-top: 10px; }
     #continut { display: flex; flex-direction: column; gap: 10px; width: 100%; }
 
     .popup-backdrop {
@@ -181,12 +179,14 @@
     const SUPABASE_ANON_KEY = "sb_publishable_s6F5SVxvEJ-wkUATyd4t2w_6G2aP--Q";
 
     const hlsInstances = [];
+    const audioPlayers = {};
+    const audioTimers = {};
     const ytPlayers = {};
     const ytStates = {};
     const ytTimers = {};
-    const ytReady = {};      // true după onReady
-    const ytWantPlay = {};   // utilizatorul a apăsat Play înainte ca playerul să fie gata
-    const ytQueue = {};      // acțiuni de rulat după onReady
+    const ytReady = {};
+    const ytWantPlay = {};
+    const ytQueue = {};
     let activeScrubId = null;
 
     function showYtErrorPopup() {
@@ -247,6 +247,10 @@
         clearInterval(ytTimers[idUnic]);
         delete ytTimers[idUnic];
       }
+      if (audioTimers[idUnic]) {
+        clearInterval(audioTimers[idUnic]);
+        delete audioTimers[idUnic];
+      }
     }
 
     function startProgressTimer(idUnic) {
@@ -261,8 +265,38 @@
       }, 300);
     }
 
-    function pauseAllAudio(exceptAudio = null) {
-      document.querySelectorAll("audio").forEach(a => { if (a !== exceptAudio) a.pause(); });
+    function startAudioProgressTimer(idUnic) {
+      stopProgressTimer(idUnic);
+      audioTimers[idUnic] = setInterval(() => {
+        if (activeScrubId === idUnic) return;
+        const a = audioPlayers[idUnic];
+        if (!a) return;
+        setProgress(idUnic, Number(a.currentTime || 0), Number(a.duration || 0));
+      }, 300);
+    }
+
+    function pauseAllAudio(exceptId = null) {
+      Object.keys(audioPlayers).forEach(id => {
+        if (id === exceptId) return;
+        stopProgressTimer(id);
+        setToggleState(id, false);
+        try { audioPlayers[id].pause(); } catch (_) {}
+      });
+    }
+
+    function stopAudioPlayer(idUnic) {
+      if (activeScrubId === idUnic) activeScrubId = null;
+      stopProgressTimer(idUnic);
+      const a = audioPlayers[idUnic];
+      if (a) {
+        try {
+          a.pause();
+          a.currentTime = 0;
+        } catch (_) {}
+      }
+      setProgress(idUnic, 0, 0);
+      setProgressVisible(idUnic, false);
+      setToggleState(idUnic, false);
     }
 
     function pauseOtherYtPlayers(exceptId = null) {
@@ -392,7 +426,6 @@
               try {
                 setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0));
               } catch (_) {}
-              // dacă utilizatorul a apăsat Play înainte să fie gata playerul
               if (ytWantPlay[idUnic]) {
                 try { ev.target.playVideo(); } catch (_) {}
               }
@@ -437,7 +470,6 @@
       }
     }
 
-    // Folosit la derulare (seek). Dacă playerul e gata, rulează imediat; altfel așteaptă onReady.
     function ensureYtPlayer(idUnic, ytId, onReadyCb = null) {
       pauseAllAudio(null);
       pauseOtherYtPlayers(idUnic);
@@ -468,6 +500,16 @@
       const rect = barEl.getBoundingClientRect();
       if (!rect.width) return;
       const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+
+      if (!ytId) {
+        const a = audioPlayers[idUnic];
+        if (a && isFinite(a.duration) && a.duration > 0) {
+          const target = Math.max(0, Math.min(a.duration - 0.5, ratio * a.duration));
+          a.currentTime = target;
+          setProgress(idUnic, target, a.duration);
+        }
+        return;
+      }
 
       ensureYtPlayer(idUnic, ytId, (p) => {
         try {
@@ -538,7 +580,7 @@
 
     function buildPlayer(link, div, headerEl, index) {
       const ytId = getYtId(link);
-      const idUnic = `yt_${index}`;
+      const idUnic = ytId ? `yt_${index}` : `aud_${index}`;
 
       if (ytId) {
         const actions = document.createElement("div");
@@ -555,8 +597,6 @@
         btnStop.className = "stop-btn";
         btnStop.textContent = "■ Stop";
 
-        // IMPORTANT pentru iPhone: playVideo() trebuie apelat SINCRON, direct în atingere,
-        // fără setInterval/setTimeout/await între apăsare și apel.
         btnToggle.onclick = () => {
           pauseAllAudio(null);
           pauseOtherYtPlayers(idUnic);
@@ -564,7 +604,6 @@
           if (!ytPlayers[idUnic]) mountYtPlayer(idUnic, ytId);
           const p = ytPlayers[idUnic];
 
-          // Playerul nu e încă gata: reținem intenția, pornește la onReady
           if (!ytReady[idUnic] || !p || typeof p.playVideo !== "function") {
             ytWantPlay[idUnic] = !ytWantPlay[idUnic];
             setProgressVisible(idUnic, ytWantPlay[idUnic]);
@@ -595,14 +634,13 @@
         actions.append(btnToggle, btnStop);
         headerEl.appendChild(actions);
         div.append(slot, createProgressBar(idUnic, ytId));
-        mountYtPlayer(idUnic, ytId); // pregătit din timp, ca să fie gata la prima apăsare
+        mountYtPlayer(idUnic, ytId);
         return;
       }
 
       const audioEl = document.createElement("audio");
-      audioEl.controls = true;
       audioEl.preload = "none";
-      audioEl.addEventListener("play", () => { pauseOtherYtPlayers(null); pauseAllAudio(audioEl); });
+      audioPlayers[idUnic] = audioEl;
 
       if (isHls(link) && window.Hls && window.Hls.isSupported()) {
         const hls = new window.Hls();
@@ -612,7 +650,67 @@
       } else {
         audioEl.src = link;
       }
-      div.appendChild(audioEl);
+
+      const actions = document.createElement("div");
+      actions.className = "yt-actions";
+
+      const btnToggle = document.createElement("button");
+      btnToggle.type = "button";
+      btnToggle.className = "play-btn";
+      btnToggle.textContent = "▶ Play";
+      btnToggle.dataset.ytToggle = idUnic;
+
+      const btnStop = document.createElement("button");
+      btnStop.type = "button";
+      btnStop.className = "stop-btn";
+      btnStop.textContent = "■ Stop";
+
+      btnToggle.onclick = () => {
+        pauseOtherYtPlayers(null);
+        pauseAllAudio(idUnic);
+
+        if (audioEl.paused) {
+          setProgressVisible(idUnic, true);
+          setToggleState(idUnic, true);
+          startAudioProgressTimer(idUnic);
+          audioEl.play().catch(() => {
+            setToggleState(idUnic, false);
+            setProgressVisible(idUnic, false);
+            stopProgressTimer(idUnic);
+          });
+        } else {
+          audioEl.pause();
+          setToggleState(idUnic, false);
+          stopProgressTimer(idUnic);
+          setProgress(idUnic, Number(audioEl.currentTime || 0), Number(audioEl.duration || 0));
+        }
+      };
+
+      btnStop.onclick = () => stopAudioPlayer(idUnic);
+
+      audioEl.addEventListener("playing", () => {
+        setProgressVisible(idUnic, true);
+        setToggleState(idUnic, true);
+        startAudioProgressTimer(idUnic);
+      });
+
+      audioEl.addEventListener("pause", () => {
+        setToggleState(idUnic, false);
+        stopProgressTimer(idUnic);
+        setProgress(idUnic, Number(audioEl.currentTime || 0), Number(audioEl.duration || 0));
+      });
+
+      audioEl.addEventListener("ended", () => {
+        stopAudioPlayer(idUnic);
+      });
+
+      audioEl.addEventListener("loadedmetadata", () => {
+        setProgress(idUnic, Number(audioEl.currentTime || 0), Number(audioEl.duration || 0));
+      });
+
+      actions.append(btnToggle, btnStop);
+      headerEl.appendChild(actions);
+      div.append(audioEl, createProgressBar(idUnic, null));
     }
 
     async function loadContent() {
