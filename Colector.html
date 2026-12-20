@@ -19,9 +19,11 @@ input[type=checkbox]{width:auto}
 <select id="src"><option value="rb">Radio Browser (fluxuri radio)</option><option value="ia">Internet Archive (audio liber)</option><option value="jm">Jamendo (muzică Creative Commons)</option></select>
 
 <div id="f_rb">
-<label>Gen muzical, în engleză (rock, jazz, blues, reggae, classical, disco…)</label><input id="gen" value="rock">
+<label>Gen, în engleză (rock, jazz, news…; gol = orice gen)</label><input id="gen" value="rock">
 <label>Țară (cod de 2 litere, ex. RO; gol = orice țară)</label><input id="tara">
-<label>Filtru</label><select id="filtru"><option value="strict">Strict (non-stop, fără reclame)</option><option value="larg">Larg (mai multe rezultate, mai mult de verificat)</option></select>
+<label>Limbă (ex. romanian; gol = orice limbă)</label><input id="lang">
+<label>Nume post (opțional, ex. kiss)</label><input id="rnume">
+<label>Filtru</label><select id="filtru"><option value="strict">Strict (non-stop, fără reclame)</option><option value="larg">Larg (mai multe rezultate, mai mult de verificat)</option><option value="nimic">Fără filtru (toate posturile, pentru categoria Radio)</option></select>
 </div>
 
 <div id="f_ia">
@@ -53,7 +55,7 @@ function addRow(par,o){const d=document.createElement('div');d.className=par.id=
  const cb=document.createElement('input');cb.type='checkbox';cb.className='ok';cb.checked=picked.has(o.url);
  cb.onchange=()=>{cb.checked?picked.set(o.url,o):picked.delete(o.url);cnt()};
  const b=document.createElement('b');b.textContent=o.name;const m=document.createElement('span');m.className='m';m.textContent=o.meta||'';
- r.append(cb,b,m);const a=document.createElement('audio');a.controls=true;a.preload='none';a.src=o.url;
+ r.append(cb,b,m);if(o.home){const l=document.createElement('a');l.href=o.home;l.target='_blank';l.rel='noopener';l.textContent='site post ↗';l.style.cssText='color:#8ab4f8;font-size:13px';r.append(l)}const a=document.createElement('audio');a.controls=true;a.preload='none';a.src=o.url;
  a.onplay=()=>document.querySelectorAll('audio').forEach(x=>x!==a&&x.pause());
  a.onerror=()=>{m.textContent='nu merge';m.style.color='#e8a0a0'};
  d.append(r,a);par.append(d);return d}
@@ -62,12 +64,14 @@ function addRow(par,o){const d=document.createElement('div');d.className=par.id=
 const NEG=['news','talk','stiri','știri','sport','podcast','radio dj','morning show'],POZ=['non-stop','nonstop','non stop','no ads','no commercials','commercial free','ad free','ad-free','music only','24/7'];
 const scor=s=>{const t=((s.name||'')+' '+(s.tags||'')).toLowerCase();let p=0;POZ.forEach(c=>{if(t.includes(c))p+=2});NEG.forEach(c=>{if(t.includes(c))p-=5});return p};
 async function baza(){try{const l=await(await fetch('https://all.api.radio-browser.info/json/servers')).json();if(l.length)return 'https://'+l[Math.floor(Math.random()*l.length)].name}catch(_){}return 'https://de1.api.radio-browser.info'}
-async function rb(lim){const gen=$('#gen').value.trim().toLowerCase(),tara=$('#tara').value.trim().toUpperCase(),strict=$('#filtru').value==='strict';
- if(!gen)throw new Error('Scrie un gen.');
- const p=new URLSearchParams({tag:gen,hidebroken:'true',order:'clickcount',reverse:'true',limit:'400',is_https:'true'});if(tara)p.set('countrycode',tara);
+async function rb(lim){const gen=$('#gen').value.trim().toLowerCase(),tara=$('#tara').value.trim().toUpperCase(),lang=$('#lang').value.trim().toLowerCase(),nume=$('#rnume').value.trim(),mod=$('#filtru').value,strict=mod==='strict';
+ if(!gen&&!tara&&!lang&&!nume)throw new Error('Completează cel puțin genul, țara, limba sau numele.');
+ const p=new URLSearchParams({hidebroken:'true',order:'clickcount',reverse:'true',limit:'400',is_https:'true'});
+ if(gen)p.set('tag',gen);if(tara)p.set('countrycode',tara);if(lang)p.set('language',lang);if(nume)p.set('name',nume);
  const r=await fetch(await baza()+'/json/stations/search?'+p);if(!r.ok)throw new Error('Radio Browser: eroare '+r.status);
- const d=(await r.json()).filter(s=>(s.url_resolved||s.url)&&!bad((s.name||'')+' '+(s.tags||''))&&scor(s)>=(strict?2:0)).sort((a,c)=>scor(c)-scor(a)).slice(0,lim);
- d.forEach(s=>addRow($('#rez'),{name:(s.name||'Fără nume').trim(),url:(s.url_resolved||s.url).replace(/^http:/i,'https:'),autor:'Radio Browser',meta:[s.countrycode,s.codec,s.bitrate?s.bitrate+' kbps':''].filter(Boolean).join(' · ')}));return d.length}
+ let d=(await r.json()).filter(s=>(s.url_resolved||s.url)&&!bad((s.name||'')+' '+(s.tags||''))&&(mod==='nimic'||scor(s)>=(strict?2:0)));
+ if(mod!=='nimic')d.sort((a,c)=>scor(c)-scor(a));d=d.slice(0,lim);
+ d.forEach(s=>addRow($('#rez'),{name:(s.name||'Fără nume').trim(),url:(s.url_resolved||s.url).replace(/^http:/i,'https:'),autor:'Radio Browser',home:/^https?:/i.test(s.homepage||'')?s.homepage:'',meta:[(()=>{try{return new URL(s.url_resolved||s.url).hostname}catch(_){return''}})(),s.countrycode,s.codec,s.bitrate?s.bitrate+' kbps':''].filter(Boolean).join(' · ')}));return d.length}
 
 /* ---- Internet Archive ---- */
 async function iaFiles(id,title,autor,cont,btn){btn.disabled=true;btn.textContent='Se încarcă…';
