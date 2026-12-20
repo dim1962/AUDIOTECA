@@ -24,6 +24,8 @@ input[type=checkbox]{width:auto}
 <label>Limbă (ex. romanian; gol = orice limbă)</label><input id="lang">
 <label>Nume post (opțional, ex. kiss)</label><input id="rnume">
 <label>Filtru</label><select id="filtru"><option value="strict">Strict (non-stop, fără reclame)</option><option value="larg">Larg (mai multe rezultate, mai mult de verificat)</option><option value="nimic">Fără filtru (toate posturile, pentru categoria Radio)</option></select>
+<label><input type="checkbox" id="http"> Arată și posturile cu link doar http (nu merg pe site-ul tău, dar vezi ce există)</label>
+<label><input type="checkbox" id="brk"> Include și posturile marcate ca nefuncționale</label>
 </div>
 
 <div id="f_ia">
@@ -66,12 +68,12 @@ const scor=s=>{const t=((s.name||'')+' '+(s.tags||'')).toLowerCase();let p=0;POZ
 async function baza(){try{const l=await(await fetch('https://all.api.radio-browser.info/json/servers')).json();if(l.length)return 'https://'+l[Math.floor(Math.random()*l.length)].name}catch(_){}return 'https://de1.api.radio-browser.info'}
 async function rb(lim){const gen=$('#gen').value.trim().toLowerCase(),tara=$('#tara').value.trim().toUpperCase(),lang=$('#lang').value.trim().toLowerCase(),nume=$('#rnume').value.trim(),mod=$('#filtru').value,strict=mod==='strict';
  if(!gen&&!tara&&!lang&&!nume)throw new Error('Completează cel puțin genul, țara, limba sau numele.');
- const p=new URLSearchParams({hidebroken:'true',order:'clickcount',reverse:'true',limit:'400',is_https:'true'});
+ const p=new URLSearchParams({order:'clickcount',reverse:'true',limit:'400'});if(!$('#brk').checked)p.set('hidebroken','true');if(!$('#http').checked)p.set('is_https','true');
  if(gen)p.set('tag',gen);if(tara)p.set('countrycode',tara);if(lang)p.set('language',lang);if(nume)p.set('name',nume);
  const r=await fetch(await baza()+'/json/stations/search?'+p);if(!r.ok)throw new Error('Radio Browser: eroare '+r.status);
  let d=(await r.json()).filter(s=>(s.url_resolved||s.url)&&!bad((s.name||'')+' '+(s.tags||''))&&(mod==='nimic'||scor(s)>=(strict?2:0)));
  if(mod!=='nimic')d.sort((a,c)=>scor(c)-scor(a));d=d.slice(0,lim);
- d.forEach(s=>addRow($('#rez'),{name:(s.name||'Fără nume').trim(),url:(s.url_resolved||s.url).replace(/^http:/i,'https:'),autor:'Radio Browser',home:/^https?:/i.test(s.homepage||'')?s.homepage:'',meta:[(()=>{try{return new URL(s.url_resolved||s.url).hostname}catch(_){return''}})(),s.countrycode,s.codec,s.bitrate?s.bitrate+' kbps':''].filter(Boolean).join(' · ')}));return d.length}
+ d.forEach(s=>addRow($('#rez'),{name:(s.name||'Fără nume').trim(),url:(s.url_resolved||s.url),autor:'Radio Browser',home:/^https?:/i.test(s.homepage||'')?s.homepage:'',meta:[/^http:/i.test(s.url_resolved||s.url)?'⚠ doar http':'',(()=>{try{return new URL(s.url_resolved||s.url).hostname}catch(_){return''}})(),s.countrycode,s.codec,s.bitrate?s.bitrate+' kbps':''].filter(Boolean).join(' · ')}));return d.length}
 
 /* ---- Internet Archive ---- */
 async function iaFiles(id,title,autor,cont,btn){btn.disabled=true;btn.textContent='Se încarcă…';
