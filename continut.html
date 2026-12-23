@@ -66,6 +66,7 @@
     .play-btn { background: #2b593f; border-color: #3d7a57; flex: 1; }
     .pause-btn { background: #7a5a18; border-color: #a67c22; flex: 1; }
     .stop-btn { background: #6b2727; border-color: #963636; min-width: 84px; }
+    /* Playerul rămâne în ecran (nu în afara lui), aproape invizibil: iOS nu pornește bine playerele aflate la -9999px */
     .yt-slot {
       position: fixed;
       right: 0;
@@ -106,6 +107,7 @@
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
+    audio { display: block; width: 100%; margin-top: 10px; }
     #continut { display: flex; flex-direction: column; gap: 10px; width: 100%; }
 
     .popup-backdrop {
@@ -179,14 +181,12 @@
     const SUPABASE_ANON_KEY = "sb_publishable_s6F5SVxvEJ-wkUATyd4t2w_6G2aP--Q";
 
     const hlsInstances = [];
-    const audioPlayers = {};
-    const audioTimers = {};
     const ytPlayers = {};
     const ytStates = {};
     const ytTimers = {};
-    const ytReady = {};
-    const ytWantPlay = {};
-    const ytQueue = {};
+    const ytReady = {};      // true după onReady
+    const ytWantPlay = {};   // utilizatorul a apăsat Play înainte ca playerul să fie gata
+    const ytQueue = {};      // acțiuni de rulat după onReady
     let activeScrubId = null;
 
     function showYtErrorPopup() {
@@ -247,10 +247,6 @@
         clearInterval(ytTimers[idUnic]);
         delete ytTimers[idUnic];
       }
-      if (audioTimers[idUnic]) {
-        clearInterval(audioTimers[idUnic]);
-        delete audioTimers[idUnic];
-      }
     }
 
     function startProgressTimer(idUnic) {
@@ -265,38 +261,8 @@
       }, 300);
     }
 
-    function startAudioProgressTimer(idUnic) {
-      stopProgressTimer(idUnic);
-      audioTimers[idUnic] = setInterval(() => {
-        if (activeScrubId === idUnic) return;
-        const a = audioPlayers[idUnic];
-        if (!a) return;
-        setProgress(idUnic, Number(a.currentTime || 0), Number(a.duration || 0));
-      }, 300);
-    }
-
-    function pauseAllAudio(exceptId = null) {
-      Object.keys(audioPlayers).forEach(id => {
-        if (id === exceptId) return;
-        stopProgressTimer(id);
-        setToggleState(id, false);
-        try { audioPlayers[id].pause(); } catch (_) {}
-      });
-    }
-
-    function stopAudioPlayer(idUnic) {
-      if (activeScrubId === idUnic) activeScrubId = null;
-      stopProgressTimer(idUnic);
-      const a = audioPlayers[idUnic];
-      if (a) {
-        try {
-          a.pause();
-          a.currentTime = 0;
-        } catch (_) {}
-      }
-      setProgress(idUnic, 0, 0);
-      setProgressVisible(idUnic, false);
-      setToggleState(idUnic, false);
+    function pauseAllAudio(exceptAudio = null) {
+      document.querySelectorAll("audio").forEach(a => { if (a !== exceptAudio) a.pause(); });
     }
 
     function pauseOtherYtPlayers(exceptId = null) {
@@ -426,6 +392,7 @@
               try {
                 setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0));
               } catch (_) {}
+              // dacă utilizatorul a apăsat Play înainte să fie gata playerul
               if (ytWantPlay[idUnic]) {
                 try { ev.target.playVideo(); } catch (_) {}
               }
@@ -470,6 +437,7 @@
       }
     }
 
+    // Folosit la derulare (seek). Dacă playerul e gata, rulează imediat; altfel așteaptă onReady.
     function ensureYtPlayer(idUnic, ytId, onReadyCb = null) {
       pauseAllAudio(null);
       pauseOtherYtPlayers(idUnic);
@@ -500,16 +468,6 @@
       const rect = barEl.getBoundingClientRect();
       if (!rect.width) return;
       const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-
-      if (!ytId) {
-        const a = audioPlayers[idUnic];
-        if (a && isFinite(a.duration) && a.duration > 0) {
-          const target = Math.max(0, Math.min(a.duration - 0.5, ratio * a.duration));
-          a.currentTime = target;
-          setProgress(idUnic, target, a.duration);
-        }
-        return;
-      }
 
       ensureYtPlayer(idUnic, ytId, (p) => {
         try {
@@ -578,9 +536,54 @@
       return wrap;
     }
 
+    // ---- NOU: "ultimul buletin" (ex. RFI). În baza de date, URL = latest:rfi-jurnale ----
+    function buildLatest(link, div, headerEl) {
+      const id = link.replace(/^latest:/i, "").split("|")[0].trim();
+      const info = headerEl.firstElementChild || headerEl;
+      const note = document.createElement("div");
+      note.style.cssText = "font-size:13px;color:#b8b8b8;margin-top:4px";
+      info.appendChild(note);
+      const holder = document.createElement("div");
+      div.appendChild(holder);
+      const msg = (t) => { const d = document.createElement("div"); d.textContent = t; d.style.cssText = "font-size:13px;margin-top:6px;color:#e8a0a0"; return d; };
+      const btn = (t, f) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.style.marginTop = "8px"; b.onclick = f; return b; };
+      const run = async () => {
+        note.textContent = "Se caută ultimul buletin…";
+        holder.textContent = "";
+        try {
+          const e = (await (await fetch("data/latest.json?t=" + Date.now())).json())[id];
+          if (!e) throw new Error("lipsă");
+          const d = new Date(e.date + "T00:00:00"), t0 = new Date();
+          t0.setHours(0, 0, 0, 0);
+          const age = Math.round((t0 - d) / 864e5);
+          note.textContent = (e.title || "Ultimul buletin") + " — " + d.toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long" });
+          const play = () => {
+            holder.textContent = "";
+            const a = document.createElement("audio");
+            a.controls = true; a.preload = "none"; a.src = e.url;
+            a.addEventListener("play", () => { pauseOtherYtPlayers(null); pauseAllAudio(a); });
+            a.addEventListener("error", () => holder.appendChild(msg("Link indisponibil momentan. Încearcă mai târziu.")));
+            holder.appendChild(a);
+          };
+          if (age <= 1) play();
+          else {
+            holder.appendChild(msg("Nu există un buletin proaspăt (ultimul e de acum " + age + " zile)."));
+            holder.appendChild(btn("Ascultă totuși ultimul buletin", play));
+          }
+        } catch (_) {
+          note.textContent = "";
+          holder.textContent = "";
+          holder.appendChild(msg("Nu am putut încărca ultimul buletin."));
+          holder.appendChild(btn("Reîncearcă", run));
+        }
+      };
+      run();
+    }
+
     function buildPlayer(link, div, headerEl, index) {
+      if (/^latest:/i.test(link)) { buildLatest(link, div, headerEl); return; }
       const ytId = getYtId(link);
-      const idUnic = ytId ? `yt_${index}` : `aud_${index}`;
+      const idUnic = `yt_${index}`;
 
       if (ytId) {
         const actions = document.createElement("div");
@@ -597,6 +600,8 @@
         btnStop.className = "stop-btn";
         btnStop.textContent = "■ Stop";
 
+        // IMPORTANT pentru iPhone: playVideo() trebuie apelat SINCRON, direct în atingere,
+        // fără setInterval/setTimeout/await între apăsare și apel.
         btnToggle.onclick = () => {
           pauseAllAudio(null);
           pauseOtherYtPlayers(idUnic);
@@ -604,6 +609,7 @@
           if (!ytPlayers[idUnic]) mountYtPlayer(idUnic, ytId);
           const p = ytPlayers[idUnic];
 
+          // Playerul nu e încă gata: reținem intenția, pornește la onReady
           if (!ytReady[idUnic] || !p || typeof p.playVideo !== "function") {
             ytWantPlay[idUnic] = !ytWantPlay[idUnic];
             setProgressVisible(idUnic, ytWantPlay[idUnic]);
@@ -634,13 +640,14 @@
         actions.append(btnToggle, btnStop);
         headerEl.appendChild(actions);
         div.append(slot, createProgressBar(idUnic, ytId));
-        mountYtPlayer(idUnic, ytId);
+        mountYtPlayer(idUnic, ytId); // pregătit din timp, ca să fie gata la prima apăsare
         return;
       }
 
       const audioEl = document.createElement("audio");
+      audioEl.controls = true;
       audioEl.preload = "none";
-      audioPlayers[idUnic] = audioEl;
+      audioEl.addEventListener("play", () => { pauseOtherYtPlayers(null); pauseAllAudio(audioEl); });
 
       if (isHls(link) && window.Hls && window.Hls.isSupported()) {
         const hls = new window.Hls();
@@ -650,67 +657,7 @@
       } else {
         audioEl.src = link;
       }
-
-      const actions = document.createElement("div");
-      actions.className = "yt-actions";
-
-      const btnToggle = document.createElement("button");
-      btnToggle.type = "button";
-      btnToggle.className = "play-btn";
-      btnToggle.textContent = "▶ Play";
-      btnToggle.dataset.ytToggle = idUnic;
-
-      const btnStop = document.createElement("button");
-      btnStop.type = "button";
-      btnStop.className = "stop-btn";
-      btnStop.textContent = "■ Stop";
-
-      btnToggle.onclick = () => {
-        pauseOtherYtPlayers(null);
-        pauseAllAudio(idUnic);
-
-        if (audioEl.paused) {
-          setProgressVisible(idUnic, true);
-          setToggleState(idUnic, true);
-          startAudioProgressTimer(idUnic);
-          audioEl.play().catch(() => {
-            setToggleState(idUnic, false);
-            setProgressVisible(idUnic, false);
-            stopProgressTimer(idUnic);
-          });
-        } else {
-          audioEl.pause();
-          setToggleState(idUnic, false);
-          stopProgressTimer(idUnic);
-          setProgress(idUnic, Number(audioEl.currentTime || 0), Number(audioEl.duration || 0));
-        }
-      };
-
-      btnStop.onclick = () => stopAudioPlayer(idUnic);
-
-      audioEl.addEventListener("playing", () => {
-        setProgressVisible(idUnic, true);
-        setToggleState(idUnic, true);
-        startAudioProgressTimer(idUnic);
-      });
-
-      audioEl.addEventListener("pause", () => {
-        setToggleState(idUnic, false);
-        stopProgressTimer(idUnic);
-        setProgress(idUnic, Number(audioEl.currentTime || 0), Number(audioEl.duration || 0));
-      });
-
-      audioEl.addEventListener("ended", () => {
-        stopAudioPlayer(idUnic);
-      });
-
-      audioEl.addEventListener("loadedmetadata", () => {
-        setProgress(idUnic, Number(audioEl.currentTime || 0), Number(audioEl.duration || 0));
-      });
-
-      actions.append(btnToggle, btnStop);
-      headerEl.appendChild(actions);
-      div.append(audioEl, createProgressBar(idUnic, null));
+      div.appendChild(audioEl);
     }
 
     async function loadContent() {
@@ -752,7 +699,7 @@
           div.className = "box";
           const header = document.createElement("div");
           header.className = "row-header";
-          header.innerHTML = `<div><b>${getTitle(item)}</b>${getAuthor(item) ? `<div style="font-size:13px;color:#b8b8b8;margin-top:4px;">Sursa: ${getAuthor(item)}</div>` : ""}</div>`;
+          header.innerHTML = `<div><b>${getTitle(item)}</b>${getAuthor(item) ? `<div style="font-size:13px;color:#b8b8b8;margin-top:4px;">Autor: ${getAuthor(item)}</div>` : ""}</div>`;
           div.appendChild(header);
 
           const link = getLink(item);
