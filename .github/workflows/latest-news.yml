@@ -1,7 +1,9 @@
 name: Actualizeaza ultimele stiri
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    # Ore in UTC. Jurnalele RFI sunt la 10h00 si 13h00 (ora Romaniei = UTC+2 iarna, UTC+3 vara).
+    # Rulari la :10, :30, :50 dupa fiecare jurnal, valabile atat iarna cat si vara.
+    - cron: "10,30,50 7,8,10,11 * * *"
   workflow_dispatch:
 permissions:
   contents: write
