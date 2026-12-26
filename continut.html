@@ -748,14 +748,28 @@
       btnStop.type = "button";
       btnStop.className = "stop-btn";
       btnStop.textContent = "■ Stop";
-      actions.append(btnToggle, btnNext, btnStop);
+      const btnSpeed = document.createElement("button");
+      btnSpeed.type = "button";
+      btnSpeed.setAttribute("aria-label", "Viteza de citire");
+      btnSpeed.style.minWidth = "64px";
+      actions.append(btnToggle, btnNext, btnSpeed, btnStop);
       headerEl.appendChild(actions);
+
+      const RATES = [0.75, 0.85, 0.95, 1.05];
+      let rateIdx = 1; // implicit 0.85x: mai rar decât vocea standard
+      try { const sv = parseInt(localStorage.getItem("newsRate"), 10); if (sv >= 0 && sv < RATES.length) rateIdx = sv; } catch (_) {}
+      const showRate = () => { btnSpeed.textContent = RATES[rateIdx] + "×"; };
+      showRate();
 
       let idx = 0, playing = false, token = 0, warned = false;
       const setBtn = () => setTogglePlaying(btnToggle, playing, "▶ Ascultă", "❚❚ Pauză");
       const stopSpeech = () => { token++; try { synth.cancel(); } catch (_) {} };
       const pickVoice = () => {
-        try { return synth.getVoices().find((v) => /^ro([-_]|$)/i.test(v.lang)) || null; } catch (_) { return null; }
+        try {
+          const ro = synth.getVoices().filter((v) => /^ro([-_]|$)/i.test(v.lang));
+          const score = (v) => (/natural|neural|enhanced|premium|online|google/i.test(v.name || "") ? 2 : 0) - (/compact/i.test(v.name || "") ? 1 : 0);
+          return ro.sort((a, b) => score(b) - score(a))[0] || null;
+        } catch (_) { return null; }
       };
       const finish = () => { playing = false; idx = 0; mark(-1); setBtn(); };
 
@@ -771,6 +785,7 @@
         chunks.forEach((c, k) => {
           const u = new SpeechSynthesisUtterance(c);
           u.lang = "ro-RO";
+          u.rate = RATES[rateIdx];
           if (voice) u.voice = voice;
           if (k === chunks.length - 1) {
             u.onend = () => { if (my !== token || !playing) return; idx++; speakCurrent(); };
@@ -809,6 +824,12 @@
         else play();
       };
       btnNext.onclick = () => { if (idx < items.length - 1) play(idx + 1); };
+      btnSpeed.onclick = () => {
+        rateIdx = (rateIdx + 1) % RATES.length;
+        try { localStorage.setItem("newsRate", String(rateIdx)); } catch (_) {}
+        showRate();
+        if (playing) { stopSpeech(); speakCurrent(); } // reia știrea curentă cu noua viteză
+      };
       btnStop.onclick = () => { playing = false; stopSpeech(); idx = 0; mark(-1); setBtn(); };
 
       // alt sunet pornit în pagină => oprim citirea
