@@ -3,5 +3,62 @@
     "url": "https://aod-rfi.akamaized.net/rfi/sounds/ro/2026/12/24/f6419f58-ff73-11f1-8015-53f0def250a1.mp3",
     "date": "2026-12-24",
     "title": "Jurnalul de joi, 24 decembrie 2026, 10h00"
+  },
+  "euronews-10": {
+    "date": "2026-12-26",
+    "updated": "2026-12-26T20:55:51.843Z",
+    "source": "Euronews România",
+    "items": [
+      {
+        "title": "Ambasadorul Ucrainei la ONU acuză AfD că reprezintă interesele lui Putin în Germania",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/ambasadorul-ucrainei-la-onu-acuza-afd-ca-reprezinta-interesele-lui-putin-in-germania"
+      },
+      {
+        "title": "Japonia va plăti cu 57% mai mult pentru găzduirea trupelor americane",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/japonia-va-plati-cu-57-la-suta-mai-mult-pentru-gazduirea-trupelor-americane"
+      },
+      {
+        "title": "Captură de heroină pe Aeroportul Otopeni. O femeie a fost prinsă cu peste patru kilograme de droguri în bagaj",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/captura-de-heroina-pe-aeroportul-otopeni-o-femeie-a-fost-prinsa-cu-peste-patru-kilograme-de-droguri-in-bagaj"
+      },
+      {
+        "title": "Crăciun pe munte, încheiat cu o intervenție Salvamont pentru doi turiști blocați pe Vârful Omu",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/craciun-pe-munte-incheiat-cu-o-interventie-salvamont-pentru-doi-turisti-blocati-pe-varful-omu"
+      },
+      {
+        "title": "Kim Jong Un și fiica sa au inaugurat o nouă stațiune de schi în Coreea de Nord",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/kim-jong-un-si-fiica-sa-au-inaugurat-o-noua-statiune-de-schi-in-coreea-de-nord"
+      },
+      {
+        "title": "Rusia atacă din nou Ucraina după armistițiul de Crăciun. Mii de blocuri din Kiev, fără curent și căldură",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/rusia-ataca-din-nou-ucraina-dupa-armistitiul-de-craciun-mii-de-blocuri-din-kiev-fara-curent-si-caldura"
+      },
+      {
+        "title": "Val de cutremure în Vrancea, de Crăciun. Ce spun specialiștii și de ce nu indică apropierea unui seism major",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/val-de-cutremure-in-vrancea-de-craciun-ce-spun-specialistii-si-de-ce-nu-indica-ap"
+      },
+      {
+        "title": "Emma Răducanu revine pe teren după șase luni de pauză. Jucătoarea cu origini românești va participa la Australian Open",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/emma-raducanu-revine-pe-teren-dupa-sase-luni-de-pauza-jucatoarea-cu-origini-roman"
+      },
+      {
+        "title": "FOTO. Premieră în NBA. LeBron James și fiul său Bronny, adversari într-un meci jucat de Crăciun. Primul duel tată versus fiu din istoria ligii",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/premiera-in-nba-lebron-james-si-fiul-sau-adversari-intr-un-meci-jucat-de-craciun"
+      },
+      {
+        "title": "Un nou incident aerian în Finlanda. Un avion militar rusesc este suspectat că a încălcat spațiul aerian al țării",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/un-nou-incident-aerian-in-finlanda-un-avion-militar-rusesc-este-suspectat-ca-a-in"
+      }
+    ]
   }
 }
