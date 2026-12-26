@@ -151,6 +151,18 @@
       border-color: #3d7a57;
     }
 
+    .news-item {
+      background: #262626;
+      border-left: 3px solid #444;
+      border-radius: 6px;
+      padding: 9px 10px;
+      cursor: pointer;
+    }
+    .news-item.on { border-left-color: #3ea66b; background: #2a3a30; }
+    .news-title { font-weight: bold; font-size: 14px; line-height: 1.35; }
+    .news-sum { font-size: 13px; color: #cfcfcf; margin-top: 4px; line-height: 1.4; }
+    .news-src { display: inline-block; margin-top: 6px; font-size: 12px; color: #8fb8ff; text-decoration: none; }
+
     @media (min-width: 600px) {
       body { padding: 20px; }
       .row-header { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
@@ -263,6 +275,7 @@
 
     function pauseAllAudio(exceptAudio = null) {
       document.querySelectorAll("audio").forEach(a => { if (a !== exceptAudio) a.pause(); });
+      (window.__newsStops || []).forEach(f => { try { f(); } catch (_) {} });
     }
 
     function pauseOtherYtPlayers(exceptId = null) {
@@ -536,7 +549,274 @@
       return wrap;
     }
 
-    // ---- NOU: "ultimul buletin" (ex. RFI). În baza de date, URL = latest:rfi-jurnale ----
+    // ---- "Ultimul buletin" (RFI, audio) și "ultimele știri" (Euronews, text citit cu voce).
+    //      În baza de date, URL = latest:<id>  (ex. latest:rfi-jurnale  sau  latest:euronews-10) ----
+    window.__newsStops = window.__newsStops || [];
+
+    function mkMsg(t, color) {
+      const d = document.createElement("div");
+      d.textContent = t;
+      d.style.cssText = "font-size:13px;margin-top:6px;color:" + (color || "#e8a0a0");
+      return d;
+    }
+
+    function setTogglePlaying(btn, playing, labelPlay, labelPause) {
+      btn.textContent = playing ? (labelPause || "❚❚ Pauză") : (labelPlay || "▶ Play");
+      btn.classList.toggle("pause-btn", playing);
+      btn.classList.toggle("play-btn", !playing);
+    }
+
+    // Jurnal audio: butoane Play/Pauză/Stop + bară de progres, la fel ca la YouTube
+    function buildLatestAudio(e, note, holder, headerEl) {
+      const d = new Date(e.date + "T00:00:00"), t0 = new Date();
+      t0.setHours(0, 0, 0, 0);
+      const age = Math.round((t0 - d) / 864e5);
+      note.textContent = (e.title || "Ultimul buletin") + " — " + d.toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long" });
+      if (age > 1) holder.appendChild(mkMsg("Atenție: nu există un buletin proaspăt (ultimul e de acum " + age + " zile).", "#e8c07a"));
+
+      const a = document.createElement("audio");
+      a.preload = "none";
+      a.src = e.url;
+      a.style.display = "none";
+
+      const actions = document.createElement("div");
+      actions.className = "yt-actions";
+      const btnToggle = document.createElement("button");
+      btnToggle.type = "button";
+      btnToggle.className = "play-btn";
+      btnToggle.textContent = "▶ Play";
+      const btnStop = document.createElement("button");
+      btnStop.type = "button";
+      btnStop.className = "stop-btn";
+      btnStop.textContent = "■ Stop";
+      actions.append(btnToggle, btnStop);
+      headerEl.appendChild(actions);
+
+      const wrap = document.createElement("div");
+      wrap.className = "progress-wrap";
+      const bg = document.createElement("div");
+      bg.className = "progress-bar-bg";
+      const fill = document.createElement("div");
+      fill.className = "progress-bar-fill";
+      const timeLabel = document.createElement("div");
+      timeLabel.className = "progress-time";
+      timeLabel.textContent = "00:00 / --:--";
+      bg.appendChild(fill);
+      wrap.append(bg, timeLabel);
+
+      const paint = () => {
+        const dur = isFinite(a.duration) && a.duration > 0 ? a.duration : 0;
+        const cur = a.currentTime || 0;
+        fill.style.width = (dur ? Math.min(100, (cur / dur) * 100) : 0).toFixed(1) + "%";
+        timeLabel.textContent = fmtTime(cur) + " / " + (dur ? fmtTime(dur) : "--:--");
+      };
+
+      let scrub = false;
+      const seekAt = (x) => {
+        const r = bg.getBoundingClientRect();
+        if (!r.width || !isFinite(a.duration) || a.duration <= 0) return;
+        a.currentTime = Math.max(0, Math.min(a.duration - 0.5, ((x - r.left) / r.width) * a.duration));
+        paint();
+      };
+      bg.addEventListener("pointerdown", (ev) => {
+        ev.preventDefault();
+        scrub = true;
+        try { bg.setPointerCapture(ev.pointerId); } catch (_) {}
+        seekAt(ev.clientX);
+      });
+      bg.addEventListener("pointermove", (ev) => { if (scrub) seekAt(ev.clientX); });
+      const endScrub = () => { scrub = false; };
+      bg.addEventListener("pointerup", endScrub);
+      bg.addEventListener("pointercancel", endScrub);
+
+      ["timeupdate", "loadedmetadata", "durationchange"].forEach((n) => a.addEventListener(n, paint));
+      a.addEventListener("play", () => {
+        pauseOtherYtPlayers(null);
+        pauseAllAudio(a);
+        setTogglePlaying(btnToggle, true);
+        wrap.classList.add("visible");
+      });
+      a.addEventListener("pause", () => setTogglePlaying(btnToggle, false));
+      a.addEventListener("ended", () => setTogglePlaying(btnToggle, false));
+      a.addEventListener("error", () => {
+        setTogglePlaying(btnToggle, false);
+        wrap.classList.remove("visible");
+        holder.appendChild(mkMsg("Link indisponibil momentan. Încearcă mai târziu."));
+      });
+
+      // IMPORTANT pentru iPhone: play() se apelează direct în atingere, fără await/setTimeout înainte
+      btnToggle.onclick = () => {
+        if (a.paused) {
+          pauseOtherYtPlayers(null);
+          pauseAllAudio(a);
+          wrap.classList.add("visible");
+          const p = a.play();
+          if (p && p.catch) p.catch(() => {});
+        } else {
+          a.pause();
+        }
+      };
+      btnStop.onclick = () => {
+        a.pause();
+        try { a.currentTime = 0; } catch (_) {}
+        paint();
+        wrap.classList.remove("visible");
+        setTogglePlaying(btnToggle, false);
+      };
+
+      holder.append(a, wrap);
+    }
+
+    // împarte textul în bucăți scurte (browserele citesc mai stabil fraze scurte)
+    function chunkText(t, max = 180) {
+      const clean = String(t).replace(/\s+/g, " ").trim();
+      const parts = clean.match(/[^.!?;:]+[.!?;:]*\s*/g) || [clean];
+      const out = [];
+      let cur = "";
+      parts.forEach((p) => {
+        if (cur && (cur + p).length > max) { out.push(cur.trim()); cur = p; } else cur += p;
+      });
+      if (cur.trim()) out.push(cur.trim());
+      const hard = new RegExp(".{1," + max + "}(\\s|$)", "g");
+      return out.flatMap((s) => (s.length <= max * 1.6 ? [s] : s.match(hard) || [s]));
+    }
+
+    // Ultimele știri: listă scrisă + citire cu vocea dispozitivului
+    function buildNewsList(e, note, holder, headerEl) {
+      const items = (e.items || []).filter((x) => x && x.title);
+      const synth = window.speechSynthesis;
+      const canSpeak = Boolean(synth && window.SpeechSynthesisUtterance);
+
+      let when = "";
+      try {
+        if (e.updated) when = " — actualizat " + new Date(e.updated).toLocaleString("ro-RO", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+      } catch (_) {}
+      note.textContent = "Ultimele " + items.length + " știri" + (e.source ? " (" + e.source + ")" : "") + when;
+
+      const infoMsg = document.createElement("div");
+      holder.appendChild(infoMsg);
+
+      const list = document.createElement("div");
+      list.style.cssText = "display:flex;flex-direction:column;gap:8px;margin-top:10px";
+      const rows = items.map((it, i) => {
+        const row = document.createElement("div");
+        row.className = "news-item";
+        const t = document.createElement("div");
+        t.className = "news-title";
+        t.textContent = it.title;
+        row.appendChild(t);
+        if (it.summary) {
+          const s = document.createElement("div");
+          s.className = "news-sum";
+          s.textContent = it.summary;
+          row.appendChild(s);
+        }
+        if (/^https:\/\//i.test(it.url || "")) {
+          const l = document.createElement("a");
+          l.className = "news-src";
+          l.href = it.url;
+          l.target = "_blank";
+          l.rel = "noopener noreferrer";
+          l.textContent = "Sursa: " + (e.source || "articol") + " ↗";
+          l.addEventListener("click", (ev) => ev.stopPropagation());
+          row.appendChild(l);
+        }
+        row.addEventListener("click", () => { if (canSpeak) play(i); });
+        list.appendChild(row);
+        return row;
+      });
+      const mark = (i) => rows.forEach((r, k) => r.classList.toggle("on", k === i));
+
+      if (!canSpeak) {
+        infoMsg.appendChild(mkMsg("Acest browser nu poate citi textul cu voce tare. Poți citi știrile mai jos.", "#e8c07a"));
+        holder.appendChild(list);
+        return;
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "yt-actions";
+      const btnToggle = document.createElement("button");
+      btnToggle.type = "button";
+      btnToggle.className = "play-btn";
+      btnToggle.textContent = "▶ Ascultă";
+      const btnNext = document.createElement("button");
+      btnNext.type = "button";
+      btnNext.textContent = "⏭";
+      btnNext.setAttribute("aria-label", "Următoarea știre");
+      btnNext.style.minWidth = "56px";
+      const btnStop = document.createElement("button");
+      btnStop.type = "button";
+      btnStop.className = "stop-btn";
+      btnStop.textContent = "■ Stop";
+      actions.append(btnToggle, btnNext, btnStop);
+      headerEl.appendChild(actions);
+
+      let idx = 0, playing = false, token = 0, warned = false;
+      const setBtn = () => setTogglePlaying(btnToggle, playing, "▶ Ascultă", "❚❚ Pauză");
+      const stopSpeech = () => { token++; try { synth.cancel(); } catch (_) {} };
+      const pickVoice = () => {
+        try { return synth.getVoices().find((v) => /^ro([-_]|$)/i.test(v.lang)) || null; } catch (_) { return null; }
+      };
+      const finish = () => { playing = false; idx = 0; mark(-1); setBtn(); };
+
+      function speakCurrent() {
+        if (!playing) return;
+        if (idx >= items.length) { finish(); return; }
+        mark(idx);
+        rows[idx].scrollIntoView({ block: "nearest", behavior: "smooth" });
+        const it = items[idx];
+        const chunks = chunkText(it.title.replace(/[.!?]+$/, "") + ". " + (it.summary || ""));
+        const my = ++token;
+        const voice = pickVoice();
+        chunks.forEach((c, k) => {
+          const u = new SpeechSynthesisUtterance(c);
+          u.lang = "ro-RO";
+          if (voice) u.voice = voice;
+          if (k === chunks.length - 1) {
+            u.onend = () => { if (my !== token || !playing) return; idx++; speakCurrent(); };
+          }
+          u.onerror = (ev) => {
+            if (my !== token) return;
+            if (ev && (ev.error === "interrupted" || ev.error === "canceled")) return;
+            if (k === chunks.length - 1) { idx++; speakCurrent(); }
+          };
+          synth.speak(u);
+        });
+      }
+
+      function play(from) {
+        pauseOtherYtPlayers(null);
+        document.querySelectorAll("audio").forEach((x) => x.pause());
+        if (typeof from === "number") idx = from;
+        if (idx >= items.length) idx = 0;
+        if (!warned) {
+          try {
+            const vs = synth.getVoices();
+            if (vs.length && !vs.some((v) => /^ro([-_]|$)/i.test(v.lang))) {
+              infoMsg.appendChild(mkMsg("Nu am găsit o voce românească pe acest dispozitiv; citirea poate suna ciudat.", "#e8c07a"));
+            }
+          } catch (_) {}
+          warned = true;
+        }
+        stopSpeech();
+        playing = true;
+        setBtn();
+        speakCurrent(); // chemat direct din atingere (necesar pe iPhone)
+      }
+
+      btnToggle.onclick = () => {
+        if (playing) { playing = false; stopSpeech(); setBtn(); }
+        else play();
+      };
+      btnNext.onclick = () => { if (idx < items.length - 1) play(idx + 1); };
+      btnStop.onclick = () => { playing = false; stopSpeech(); idx = 0; mark(-1); setBtn(); };
+
+      // alt sunet pornit în pagină => oprim citirea
+      window.__newsStops.push(() => { if (playing) { playing = false; stopSpeech(); setBtn(); } });
+
+      holder.appendChild(list);
+    }
+
     function buildLatest(link, div, headerEl) {
       const id = link.replace(/^latest:/i, "").split("|")[0].trim();
       const info = headerEl.firstElementChild || headerEl;
@@ -545,35 +825,20 @@
       info.appendChild(note);
       const holder = document.createElement("div");
       div.appendChild(holder);
-      const msg = (t) => { const d = document.createElement("div"); d.textContent = t; d.style.cssText = "font-size:13px;margin-top:6px;color:#e8a0a0"; return d; };
       const btn = (t, f) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.style.marginTop = "8px"; b.onclick = f; return b; };
       const run = async () => {
-        note.textContent = "Se caută ultimul buletin…";
+        note.textContent = "Se încarcă…";
         holder.textContent = "";
+        headerEl.querySelectorAll(".yt-actions").forEach((x) => x.remove());
         try {
           const e = (await (await fetch("data/latest.json?t=" + Date.now())).json())[id];
           if (!e) throw new Error("lipsă");
-          const d = new Date(e.date + "T00:00:00"), t0 = new Date();
-          t0.setHours(0, 0, 0, 0);
-          const age = Math.round((t0 - d) / 864e5);
-          note.textContent = (e.title || "Ultimul buletin") + " — " + d.toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long" });
-          const play = () => {
-            holder.textContent = "";
-            const a = document.createElement("audio");
-            a.controls = true; a.preload = "none"; a.src = e.url;
-            a.addEventListener("play", () => { pauseOtherYtPlayers(null); pauseAllAudio(a); });
-            a.addEventListener("error", () => holder.appendChild(msg("Link indisponibil momentan. Încearcă mai târziu.")));
-            holder.appendChild(a);
-          };
-          if (age <= 1) play();
-          else {
-            holder.appendChild(msg("Nu există un buletin proaspăt (ultimul e de acum " + age + " zile)."));
-            holder.appendChild(btn("Ascultă totuși ultimul buletin", play));
-          }
+          if (Array.isArray(e.items)) buildNewsList(e, note, holder, headerEl);
+          else buildLatestAudio(e, note, holder, headerEl);
         } catch (_) {
           note.textContent = "";
           holder.textContent = "";
-          holder.appendChild(msg("Nu am putut încărca ultimul buletin."));
+          holder.appendChild(mkMsg("Nu am putut încărca conținutul."));
           holder.appendChild(btn("Reîncearcă", run));
         }
       };
