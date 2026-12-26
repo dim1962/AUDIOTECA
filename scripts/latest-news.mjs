@@ -1,6 +1,7 @@
-// Rulează pe GitHub (Actions). Caută ultimul buletin și îl salvează în data/latest.json
-// Metoda 1: pagina postului. Metoda 2 (rezervă): lista oficială de episoade a podcastului.
-// Dacă nu găsește nimic nou, păstrează ultimul buletin salvat (nu dă eroare).
+// Rulează pe GitHub (Actions). Salvează în data/latest.json:
+//  - ultimul jurnal RFI România (audio): metoda 1 pagina postului, metoda 2 (rezervă) lista de episoade a podcastului;
+//  - ultimele 10 știri Euronews România (text, pentru citire cu voce pe site).
+// Dacă nu găsește nimic nou, păstrează ce era salvat (nu dă eroare).
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
 
@@ -17,6 +18,88 @@ const SOURCES = [
     titlu: /jurnal/i,
   },
 ];
+
+// ---------- Euronews România: ultimele știri (titlu + rezumat) ----------
+const NEWS = {
+  id: "euronews-10",
+  nume: "Euronews România",
+  page: "https://www.euronews.ro/ultimele-stiri",
+  base: "https://www.euronews.ro",
+  max: 10,
+};
+
+const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+function decode(s) {
+  return s
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
+    .replace(/&([a-z]+);/gi, (m, n) => ENT[n.toLowerCase()] ?? m);
+}
+function textOf(html) {
+  return decode(html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+}
+// "Acum 1 oră și 28 minute" apare lângă titlu; nu face parte din titlu
+const ACUM = /^Acum\s+\d+\s+(?:minute|minut|or[eăa]|zile|zi)(?:\s+și\s+\d+\s+(?:minute|minut|or[eăa]))?\s*/i;
+
+export function parseEuronews(htmlRaw, s = NEWS) {
+  const html = htmlRaw.replace(/\\\//g, "/");
+  const abs = (u) => (u.startsWith("http") ? u : s.base + u).replace(/^http:/i, "https:");
+  const byUrl = new Map();
+  const put = (url, title, summary) => {
+    title = (title || "").replace(ACUM, "").trim();
+    summary = (summary || "").replace(ACUM, "").trim();
+    const cur = byUrl.get(url) || { url, title: "", summary: "" };
+    if (!cur.title && title.length >= 20 && !/^cite[sșş]te/i.test(title)) cur.title = title;
+    if (!cur.summary && summary.length >= 30 && summary !== cur.title) cur.summary = summary;
+    byUrl.set(url, cur);
+  };
+
+  // A) cardurile: <a href="/articole/...">...</a>
+  const re = /<a\b[^>]*?href=["']((?:https?:\/\/(?:www\.)?euronews\.ro)?\/articole\/[^"'#?\s]+)[^"']*["'][^>]*>([\s\S]*?)<\/a>/gi;
+  for (const m of html.matchAll(re)) {
+    const url = abs(m[1]);
+    const inner = m[2];
+    const h = inner.match(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/i);
+    const p = inner.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+    let title = h ? textOf(h[1]) : textOf(inner);
+    let summary = p ? textOf(p[1]) : "";
+    if (!summary) {
+      // rezumatul poate fi imediat după link, în același card
+      let after = html.slice(m.index + m[0].length, m.index + m[0].length + 900);
+      const next = after.search(/href=["'][^"']*\/articole\//i);
+      if (next > 0) after = after.slice(0, next);
+      const pp = after.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+      if (pp) summary = textOf(pp[1]);
+    }
+    put(url, title, summary);
+  }
+  let items = [...byUrl.values()].filter((x) => x.title);
+
+  // B) rezervă: date structurate JSON-LD din pagină
+  if (items.length < 3) {
+    const found = [];
+    const walk = (n) => {
+      if (!n || typeof n !== "object") return;
+      if (Array.isArray(n)) return n.forEach(walk);
+      const u = typeof n.url === "string" ? n.url : typeof n["@id"] === "string" ? n["@id"] : "";
+      const t = n.headline || n.name;
+      if (/\/articole\//.test(u) && typeof t === "string") found.push({ url: abs(u.replace(/^https?:\/\/[^/]+/, "")), title: decode(t).trim(), summary: decode(String(n.description || "")).trim() });
+      Object.values(n).forEach(walk);
+    };
+    for (const m of html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+      try { walk(JSON.parse(m[1])); } catch (_) {}
+    }
+    const seen = new Set();
+    items = found.filter((x) => x.title.length >= 20 && !seen.has(x.url) && seen.add(x.url));
+  }
+
+  if (items.length < 3) {
+    const err = new Error("nu am găsit știri în pagină (s-a schimbat structura paginii?)");
+    err.diag = `  lungime pagină: ${htmlRaw.length}; apariții "/articole/": ${(html.match(/\/articole\//g) || []).length}; început: ${htmlRaw.slice(0, 200).replace(/\s+/g, " ")}`;
+    throw err;
+  }
+  return items.slice(0, s.max).map(({ title, summary, url }) => ({ title, summary, url }));
+}
 
 class Gol extends Error {} // pagina/lista e goală acum: nu e o defecțiune
 
@@ -85,6 +168,18 @@ async function main() {
     if (gasit) out[s.id] = gasit;
     else if (golMetode === metode.length) console.log(s.id, "- nu există înregistrări noi; se păstrează ultimul buletin salvat");
     else defect = true; // cel puțin o metodă a căzut din alt motiv decât lipsa înregistrărilor
+  }
+  // Euronews: ultimele 10 știri (text)
+  try {
+    const items = parseEuronews(await (await get(NEWS.page, "text/html")).text());
+    const prev = out[NEWS.id];
+    const same = prev && JSON.stringify(prev.items) === JSON.stringify(items);
+    out[NEWS.id] = same ? prev : { date: new Date().toISOString().slice(0, 10), updated: new Date().toISOString(), source: NEWS.nume, items };
+    console.log(NEWS.id, "->", items.length, "știri;", same ? "neschimbate" : "actualizate");
+  } catch (e) {
+    console.error(NEWS.id, "EȘUAT:", e.message);
+    if (e.diag) console.error(e.diag);
+    defect = true;
   }
   fs.writeFileSync(file, JSON.stringify(out, null, 2) + "\n");
   if (defect) process.exit(1);
