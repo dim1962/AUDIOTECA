@@ -4,6 +4,8 @@ on:
     # Ore in UTC. Jurnalele RFI sunt la 10h00 si 13h00 (ora Romaniei = UTC+2 iarna, UTC+3 vara).
     # Rulari la :10, :30, :50 dupa fiecare jurnal, valabile atat iarna cat si vara.
     - cron: "10,30,50 7,8,10,11 * * *"
+    # Ultimele stiri Euronews: la fiecare 3 ore, in timpul zilei (ora in UTC)
+    - cron: "25 5,8,11,14,17,20 * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,7 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Citeste pagina postului
+      - name: Citeste paginile (RFI si Euronews)
         run: node scripts/latest-news.mjs
       - name: Salveaza daca s-a schimbat
         if: always()
