@@ -6,37 +6,187 @@
   },
   "euronews-10": {
     "date": "2026-12-27",
-    "updated": "2026-12-27T07:00:18.712Z",
+    "updated": "2026-12-27T17:57:59.557Z",
     "source": "Euronews România",
     "items": [
       {
+        "title": "Israelul a lansat un val de atacuri în estul Libanului după uciderea unui lider militar al Hezbollah",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/israelul-a-lansat-un-val-de-atacuri-in-estul-libanului-dupa-uciderea-unui-lider-m"
+      },
+      {
+        "title": "Sărbători în mijlocul animalelor la Valea Ciutelor din Craiova. Copiii pot mângâia căprioare, alpaca și capre pitice",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/sarbatori-in-mijlocul-caprioarelor-la-valea-ciutelor-din-craiova-copiii-pot-manga",
+        "t": "2026-12-27T17:33:59.543Z"
+      },
+      {
+        "title": "Salata boeuf, transformată în artă. De la Freddie Mercury, la opere inspirate de Picasso",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/salata-boeuf-transformata-in-arta-de-la-freddie-mercury-la-opere-inspirate-de-pic",
+        "t": "2026-12-27T17:07:59.543Z"
+      },
+      {
+        "title": "Rusia continuă să terorizeze Ucraina. Bombardamente lângă Cernăuți, în zona în care trăiește minoritatea română",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/rusia-continua-sa-terorizeze-ucraina-bombardamente-langa-cernauti-in-zona-in-care",
+        "t": "2026-12-27T16:46:59.543Z"
+      },
+      {
+        "title": "Numărul cazurilor de gripă, COVID-19 și alte infecții respiratorii, în creștere. Medic: Gripa e boala care ne pune la pat în mai puțin de 24 de ore",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/numarul-cazurilor-de-gripa-covid-19-si-alte-infectii-respiratorii-in-crestere-med",
+        "t": "2026-12-27T16:27:59.543Z"
+      },
+      {
+        "title": "Distracție pe pârtiile din inima Bucovinei. Alternativa inedită atunci când zăpada e prea moale pentru schi",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/distractie-pe-partiile-din-inima-bucovinei-alternativa-inedita-atunci-cand-zapada",
+        "t": "2026-12-27T15:59:59.543Z"
+      },
+      {
+        "title": "UPDATE: Explozie într-un bloc din Suceava. Una dintre cele trei victime are arsuri grave și ar putea fi transferată în străinătate",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/explozie-intr-un-bloc-din-suceava-trei-persoane-au-ajuns-la-spital-cu-arsuri",
+        "t": "2026-12-27T15:36:59.543Z"
+      },
+      {
+        "title": "Iranul anunță că își va intensifica programul nuclear și exclude transferul uraniului în străinătate",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/iranul-anunta-ca-isi-va-intensifica-programul-nuclear-si-exclude-transferul-uraniului-in-strainatate",
+        "t": "2026-12-27T15:30:59.543Z"
+      },
+      {
+        "title": "Finlanda analizează componentele electronice ale rachetei rusești doborâte pe teritoriul său",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/finlanda-analizeaza-componentele-electronice-ale-rachetei-rusesti-doborate-pe-teritoriul-sau",
+        "t": "2026-12-27T14:50:59.543Z"
+      },
+      {
+        "title": "Apartamentele din România s-au scumpit cu 3% în 2026. Orașele în care prețurile au crescut cel mai mult",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/apartamentele-din-romania-s-au-scumpit-cu-3-la-suta-in-2026-orasele-in-care-preturile-au-crescut-cel-mai-mult",
+        "t": "2026-12-27T14:10:59.543Z"
+      },
+      {
+        "title": "Reunificarea Irlandei, din nou în discuție. Londra nu vede motive pentru organizarea unui referendum",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/reunificarea-irlandei-din-nou-in-discutie-londra-nu-vede-motive-pentru-organizare",
+        "t": "2026-12-27T13:35:59.543Z"
+      },
+      {
+        "title": "O navă de război americană a fost observată în largul Cubei. Temeri privind o posibilă intervenție militară a SUA",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/o-nava-de-razboi-americana-a-fost-observata-in-largul-cubei-temeri-privind-o-posi",
+        "t": "2026-12-27T13:13:59.543Z"
+      },
+      {
+        "title": "Tot mai mulți copii ajung la spital din cauza petardelor și artificiilor. Alexandru Rogobete trage un semnal de alarmă",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/tot-mai-multi-copii-ajung-la-spital-din-cauza-petardelor-si-artificiilor-alexandr",
+        "t": "2026-12-27T12:33:59.543Z"
+      },
+      {
+        "title": "Republica Moldova înființează un serviciu special pentru relația cu România, în cadrul Ministerului de Externe. Anunțul făcut de Mihai Popșoi",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/republica-moldova-infiinteaza-un-serviciu-special-pentru-relatia-cu-romania-in-ca",
+        "t": "2026-12-27T11:39:59.543Z"
+      },
+      {
+        "title": "Când se întorc elevii la școală după vacanța de iarnă 2026-2027",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/vacanta-de-iarna-2026-2027-cate-zile-libere-au-elevii",
+        "t": "2026-12-27T11:25:59.543Z"
+      },
+      {
+        "title": "Armata Serbiei ar fi doborât o dronă în zona unei fabrici de explozibili din localitatea Barič. Perimetrul era interzis zborurilor după exploziile soldate cu 20 de morți",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/armata-serbiei-ar-fi-doborat-o-drona-in-zona-unei-fabrici-de-explozibili-perimetr",
+        "t": "2026-12-27T11:14:59.543Z"
+      },
+      {
+        "title": "Maldivele au renunțat la interdicția privind sărbătorirea Crăciunului, după criticile SUA. Ce au transmis autoritățile turiștilor",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/maldivele-au-renuntat-la-interdictia-privind-sarbatorirea-craciunului-dupa-critic",
+        "t": "2026-12-27T10:53:59.543Z"
+      },
+      {
+        "title": "Descoperire arheologică impresionantă în Dunăre: 500 de bare de fier vechi de peste 2.200 de ani. De unde ar proveni",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/descoperire-arheologica-impresionanta-in-dunare-500-de-bare-de-fier-vechi-de-pest",
+        "t": "2026-12-27T10:33:59.543Z"
+      },
+      {
+        "title": "Alegeri în 2027. Franța, Italia și Argentina, în fața unor teste electorale decisive. Calendarul marilor scrutine ale anului",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/alegeri-in-2027-calendarul-celor-mai-importante-scrutine",
+        "t": "2026-12-27T10:20:59.543Z"
+      },
+      {
+        "title": "Parcări gratuite noaptea la supermarketuri, între 22.00 - 7.00 dimineața. Proiect de lege, depus de AUR",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/parcari-gratuite-noaptea-la-supermarketuri-intre-2200-700-dimineata-proiect-de-le",
+        "t": "2026-12-27T10:10:59.543Z"
+      },
+      {
+        "title": "Noi proteste în Israel față de guvernul lui Gadi Eisenkot. Ciocniri cu poliția și zeci de persoane reținute",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/noi-proteste-in-israel-impotriva-guvernului-lui-gadi-eisenkot-ciocniri-cu-politia",
+        "t": "2026-12-27T09:53:59.543Z"
+      },
+      {
+        "title": "Zelenski avertizează că Rusia pregătește un atac „masiv” asupra Ucrainei înainte de Anul Nou",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/zelenski-avertizeaza-ca-rusia-pregateste-un-atac-masiv-asupra-ucrainei-inainte-de",
+        "t": "2026-12-27T09:29:59.543Z"
+      },
+      {
+        "title": "Cel puțin zece morți într-o busculadă înaintea unui concert al rapperului Tiakola, în Camerun",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/zece-persoane-au-murit-intr-o-busculada-inaintea-unui-concert-al-rapperului-tiako",
+        "t": "2026-12-27T09:16:59.543Z"
+      },
+      {
+        "title": "Eurovision 2027. Cum va fi aleasă piesa României și când vom afla cine ne va reprezenta",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/eurovision-romania-2027-cum-cand-va-fi-aleasa-piesa-romaniei",
+        "t": "2026-12-27T09:06:59.543Z"
+      },
+      {
+        "title": "Alcoolul și excesul de dulciuri, greșeli la masa festivă a copiilor. „Copilul poate să intre în comă alcoolică”, avertizează un medic pediatru",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/alcoolul-si-excesul-de-dulciuri-greseli-la-masa-festiva-a-copiilor-copilul-poate",
+        "t": "2026-12-27T08:58:59.543Z"
+      },
+      {
+        "title": "Zgomote puternice în Vrancea. MApN: Două aeronave F-16 turcești au trecut în regim supersonic deasupra municipiului Focșani",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/mapn-doua-aeronave-f-16-turcesti-au-trecut-in-regim-supersonic-deasupra-municipiu",
+        "t": "2026-12-27T08:39:59.543Z"
+      },
+      {
+        "title": "Nicușor Dan a petrecut a doua zi de Crăciun în satul bunicilor. Amintiri din copilărie la Ileni: „Ne trăgea bunicul cu sania”",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/nicusor-dan-a-petrecut-a-doua-zi-de-craciun-in-satul-bunicilor-amintiri-din-copil",
+        "t": "2026-12-27T08:30:59.543Z"
+      },
+      {
+        "title": "PE SCURT: Serbia își alege președintele/ Japonia majorează contribuția pentru trupele SUA/ O femeie, prinsă cu heroină pe Otopeni",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/pe-scurt-serbia-isi-alege-presedintele-japonia-majoreaza-contributia-pentru-trupe",
+        "t": "2026-12-27T08:04:59.543Z"
+      },
+      {
+        "title": "Între două țări și un dor: România. Cum trăiesc românii care și-au găsit rostul în Italia",
+        "summary": "",
+        "url": "https://www.euronews.ro/articole/romania-dincolo-de-granite-cand-dorul-de-acasa-rodeste-in-departare",
+        "t": "2026-12-27T08:00:59.543Z"
+      },
+      {
         "title": "Alegeri în Serbia. Sârbii își aleg un nou președinte după 14 ani de guvernare a partidului lui Vučić. Scrutinul, umbrit de exploziile de la Barić",
         "summary": "",
-        "url": "https://www.euronews.ro/articole/alegeri-prezidentiale-in-serbia-27-decembrie-2026"
-      },
-      {
-        "title": "Ambasadorul Ucrainei la ONU acuză AfD că reprezintă interesele lui Putin în Germania",
-        "summary": "",
-        "url": "https://www.euronews.ro/articole/ambasadorul-ucrainei-la-onu-acuza-afd-ca-reprezinta-interesele-lui-putin-in-germania",
-        "t": "2026-12-26T07:00:18.705Z"
-      },
-      {
-        "title": "Japonia va plăti cu 57% mai mult pentru găzduirea trupelor americane",
-        "summary": "",
-        "url": "https://www.euronews.ro/articole/japonia-va-plati-cu-57-la-suta-mai-mult-pentru-gazduirea-trupelor-americane",
-        "t": "2026-12-26T07:00:18.705Z"
-      },
-      {
-        "title": "Captură de heroină pe Aeroportul Otopeni. O femeie a fost prinsă cu peste patru kilograme de droguri în bagaj",
-        "summary": "",
-        "url": "https://www.euronews.ro/articole/captura-de-heroina-pe-aeroportul-otopeni-o-femeie-a-fost-prinsa-cu-peste-patru-kilograme-de-droguri-in-bagaj",
-        "t": "2026-12-26T07:00:18.705Z"
-      },
-      {
-        "title": "Crăciun pe munte, încheiat cu o intervenție Salvamont pentru doi turiști blocați pe Vârful Omu",
-        "summary": "",
-        "url": "https://www.euronews.ro/articole/craciun-pe-munte-incheiat-cu-o-interventie-salvamont-pentru-doi-turisti-blocati-pe-varful-omu",
-        "t": "2026-12-26T07:00:18.705Z"
+        "url": "https://www.euronews.ro/articole/alegeri-prezidentiale-in-serbia-27-decembrie-2026",
+        "t": "2026-12-27T07:00:59.543Z"
       }
     ]
   }
