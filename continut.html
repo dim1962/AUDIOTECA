@@ -28,14 +28,14 @@
     }
     .back-btn {
       display: inline-block;
-      padding: 10px 14px;
-      margin: 0 6px 10px 0;
+      padding: 7px 12px;
+      margin: 0 6px 6px 0;
       border-radius: 8px;
       border: 1px solid #555;
       background: #2b2b2b;
       color: #fff;
       font-weight: bold;
-      font-size: 14px;
+      font-size: 13px;
       text-decoration: none;
       cursor: pointer;
     }
@@ -152,13 +152,18 @@
     }
 
     /* player mai scund, la toate elementele */
-    #continut { gap: 8px; }
-    #continut .box { padding: 8px 12px; margin-bottom: 0; }
-    #continut .row-header { gap: 6px; }
-    #continut button { min-height: 34px; padding: 5px 12px; font-size: 13px; }
-    #continut .progress-wrap { margin-top: 6px; }
-    #continut .progress-bar-bg { height: 12px; }
-    #continut audio { margin-top: 6px; }
+    #continut { gap: 6px; }
+    #continut .box { padding: 6px 10px; margin-bottom: 0; }
+    #continut .row-header { gap: 4px; }
+    #continut .row-header b { font-size: 14px; }
+    #continut button { min-height: 30px; padding: 3px 12px; font-size: 13px; }
+    #continut .play-btn, #continut .pause-btn { min-width: 90px; }
+    #continut .stop-btn { min-width: 72px; }
+    #continut .progress-wrap { margin-top: 5px; }
+    #continut .progress-bar-bg { height: 10px; }
+    #continut .progress-time { font-size: 11px; margin-top: 3px; }
+    #continut audio { margin-top: 4px; }
+    .autor { font-size: 12px; color: #b8b8b8; margin-top: 1px; line-height: 1.25; }
 
     @media (min-width: 600px) {
       body { padding: 20px; }
@@ -170,12 +175,12 @@
 </head>
 <body>
   <div class="app-wrap">
-    <a class="back-btn" href="index.html">CATEGORII</a>
-    <a id="backToSub" class="back-btn" href="subcategorii.html">SUBCATEGORII</a>
+    <a class="back-btn" href="index.html">← Categorii</a>
+    <a id="backToSub" class="back-btn" href="subcategorii.html">← Subcategorii</a>
     <h2 id="titluContinut">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
-    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: player unic verde/roșu (26 dec)</div>
+    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: player mai scund + numere (27 dec)</div>
   </div>
 
   <div id="errorPopup" class="popup-backdrop">
@@ -372,8 +377,8 @@
       return [...list].sort((a, b) => getTitle(a).localeCompare(getTitle(b), "ro", { sensitivity: "base" }));
     }
 
-    async function fetchTable(table) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*`, {
+    async function fetchTable(table, filtru = "") {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*${filtru}`, {
         headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -861,7 +866,7 @@
       const id = link.replace(/^latest:/i, "").split("|")[0].trim();
       const info = headerEl.firstElementChild || headerEl;
       const note = document.createElement("div");
-      note.style.cssText = "font-size:13px;color:#b8b8b8;margin-top:4px";
+      note.className = "autor";
       info.appendChild(note);
       const holder = document.createElement("div");
       div.appendChild(holder);
@@ -982,7 +987,7 @@
       closeAllYt(null);
 
       try {
-        const rows = await fetchTable("CONTINUT");
+        const rows = await fetchTable("CONTINUT", subId ? `&subcategorie_id=eq.${encodeURIComponent(subId)}&limit=1000` : "&limit=1000");
         const filtered = subId
           ? (Array.isArray(rows) ? rows : []).filter(r => {
               const v = r.subcategorie_id ?? r.subcategory_id ?? r.id_subcategorie ?? r.Subcategorie_id ?? r.ID_SUBCATEGORIE ?? "";
@@ -1004,7 +1009,7 @@
           div.className = "box";
           const header = document.createElement("div");
           header.className = "row-header";
-          header.innerHTML = `<div><b>${getTitle(item)}</b>${getAuthor(item) ? `<div style="font-size:13px;color:#b8b8b8;margin-top:4px;">Autor: ${getAuthor(item)}</div>` : ""}</div>`;
+          header.innerHTML = `<div><b>${getTitle(item)}</b>${getAuthor(item) ? `<div class="autor">Autor: ${getAuthor(item)}</div>` : ""}</div>`;
           div.appendChild(header);
 
           const link = getLink(item);
