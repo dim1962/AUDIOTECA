@@ -72,6 +72,18 @@
     #categorii button:active {
       background: #383838;
     }
+    #categorii button { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .cnt {
+      flex: 0 0 auto;
+      min-width: 30px;
+      text-align: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #3a3a3a;
+      color: #d8d8d8;
+      font-size: 13px;
+      font-weight: normal;
+    }
     @media (min-width: 600px) {
       body { padding: 20px; }
     }
@@ -120,6 +132,37 @@
       }
     }
 
+    // citește toate rândurile (Supabase dă implicit max. 1000 pe cerere)
+    async function cereTot(tabel, coloane, filtru = "") {
+      const out = [];
+      for (let offset = 0; offset < 50000; offset += 1000) {
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/${tabel}?select=${coloane}${filtru}&order=id.asc&limit=1000&offset=${offset}`, {
+          headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
+        });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const rows = await r.json();
+        out.push(...rows);
+        if (rows.length < 1000) break;
+      }
+      return out;
+    }
+
+    // numărul de subcategorii din fiecare categorie (dacă nu merge, lista rămâne fără numere)
+    async function completeazaNumere() {
+      try {
+        const subs = await cereTot("SUBCATEGORII", "id,categorie_id");
+        const nr = {};
+        subs.forEach(r => { const k = String(r.categorie_id ?? ""); nr[k] = (nr[k] || 0) + 1; });
+        document.querySelectorAll("#categorii button").forEach(btn => {
+          const b = document.createElement("span");
+          b.className = "cnt";
+          b.textContent = String(nr[btn.dataset.catId] || 0);
+          b.title = "număr de subcategorii";
+          btn.appendChild(b);
+        });
+      } catch (_) {}
+    }
+
     async function incarcaCategorii() {
       const statusEl = document.getElementById("status");
       const catEl = document.getElementById("categorii");
@@ -136,7 +179,10 @@
           const nume = extrageNume(item);
           const id = item.id;
           const btn = document.createElement("button");
-          btn.textContent = nume;
+          const lbl = document.createElement("span");
+          lbl.textContent = nume;
+          btn.appendChild(lbl);
+          btn.dataset.catId = String(id ?? "");
           btn.onclick = () => {
             const params = new URLSearchParams({
               catId: id ?? "",
@@ -146,6 +192,7 @@
           };
           catEl.appendChild(btn);
         });
+        completeazaNumere();
       } catch (err) {
         statusEl.style.display = "block";
         statusEl.textContent = `Nu s-au putut încărca datele: ${err.message}`;
