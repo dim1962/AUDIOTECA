@@ -200,6 +200,18 @@
     }
 
     window.addEventListener("DOMContentLoaded", incarcaCategorii);
+
+    // La revenirea în pagină (ex. telefon): reîncarcă singură lista, ca să nu rămână veche.
+    (function () {
+      let hiddenAt = 0;
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) { hiddenAt = Date.now(); return; }
+        if (hiddenAt && Date.now() - hiddenAt > 120000) location.reload();
+        hiddenAt = 0;
+      });
+      window.addEventListener("pageshow", (e) => { if (e.persisted) location.reload(); });
+    })();
+
   </script>
 </body>
 </html>
