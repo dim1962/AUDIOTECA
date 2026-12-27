@@ -1,7 +1,7 @@
 // Rulează pe GitHub (Actions). Salvează în data/latest.json:
 //  - ultimul jurnal RFI România (audio): metoda 1 pagina postului, metoda 2 (rezervă) lista de episoade a podcastului;
 //  - știrile de azi de la Euronews România (text, pentru citire cu voce pe site).
-// Folosire: node scripts/latest-news.mjs [rfi|euronews|euronews-3h]   (fără argument = ambele)
+// Folosire: node scripts/latest-news.mjs [rfi|euronews|euronews-3h]   (fără argument = ambele; euronews-3h = doar dacă intervalul curent de 3 ore nu e încă actualizat)
 // Dacă nu găsește nimic nou, păstrează ce era salvat (nu dă eroare).
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -185,15 +185,26 @@ async function get(u, accept) {
   return r;
 }
 
+// ex. "2026-12-27T18" = intervalul 18:00-21:00, ora României
+export function slotRO(d) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bucharest", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${String(Math.floor(parseInt(p.hour, 10) / 3) * 3).padStart(2, "0")}`;
+}
+
 async function main() {
   const file = "data/latest.json";
   const out = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
   let defect = false;
   let only = process.argv[2]; // "rfi", "euronews", "euronews-3h" sau nimic (= ambele)
+  let slot = null;
   if (only === "euronews-3h") {
-    // rulează în fiecare oră, dar acționează doar la orele României 0, 3, 6, 9, 12, 15, 18, 21 (iarna și vara)
-    const h = parseInt(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bucharest", hour: "numeric", hourCycle: "h23" }).format(new Date()), 10);
-    if (h % 3 !== 0) { console.log(`Ora României ${h}: nu e ora de actualizare (0, 3, 6, ... 21).`); return; }
+    // Rulează de mai multe ori pe oră, dar actualizează o singură dată pe "interval de 3 ore" al României
+    // (0-3, 3-6, 6-9, ... 21-24). Dacă GitHub întârzie sau sare o rulare, prima rulare următoare recuperează.
+    slot = slotRO(new Date());
+    if (out[NEWS.id] && out[NEWS.id].slot === slot) {
+      console.log(`Intervalul ${slot} e deja actualizat; nimic de făcut.`);
+      return;
+    }
     only = "euronews";
   }
   fs.mkdirSync("data", { recursive: true });
@@ -229,7 +240,9 @@ async function main() {
       const prev = out[NEWS.id];
       const core = (l) => JSON.stringify((l || []).map(({ title, summary, url }) => ({ title, summary, url })));
       const same = prev && core(prev.items) === core(items);
-      out[NEWS.id] = same ? prev : { date: new Date().toISOString().slice(0, 10), updated: new Date().toISOString(), source: NEWS.nume, items };
+      const nou = same ? { ...prev } : { date: new Date().toISOString().slice(0, 10), updated: new Date().toISOString(), source: NEWS.nume, items };
+      if (slot) nou.slot = slot; // intervalul de 3 ore pentru care s-a făcut verificarea
+      out[NEWS.id] = nou;
       console.log(NEWS.id, "->", items.length, "știri;", same ? "neschimbate" : "actualizate");
     } catch (e) {
       console.error(NEWS.id, "EȘUAT:", e.message);
