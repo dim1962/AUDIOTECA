@@ -106,6 +106,19 @@
     #subcategorii button:active {
       background: #383838;
     }
+    #subcategorii button { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .cnt {
+      flex: 0 0 auto;
+      min-width: 30px;
+      text-align: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #3a3a3a;
+      color: #d8d8d8;
+      font-size: 13px;
+      font-weight: normal;
+    }
+    .cnt.zero { color: #888; }
     @media (min-width: 600px) {
       body { padding: 20px; }
     }
@@ -114,8 +127,7 @@
 <body>
   <div class="app-wrap">
     <div class="top-nav">
-      <a class="nav-btn" href="index.html">CATEGORII</a>
-      <span class="current-group">SUBCATEGORII</span>
+      <a class="nav-btn" href="index.html">← Înapoi la categorii</a>
     </div>
     <h1 id="titluCategorie" class="section-title">SUBCATEGORII</h1>
     <div id="status" class="box">Se încarcă subcategoriile...</div>
@@ -167,6 +179,39 @@
       }
     }
 
+    // citește toate rândurile (Supabase dă implicit max. 1000 pe cerere)
+    async function cereTot(tabel, coloane, filtru = "") {
+      const out = [];
+      for (let offset = 0; offset < 50000; offset += 1000) {
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/${tabel}?select=${coloane}${filtru}&order=id.asc&limit=1000&offset=${offset}`, {
+          headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
+        });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const rows = await r.json();
+        out.push(...rows);
+        if (rows.length < 1000) break;
+      }
+      return out;
+    }
+
+    // numărul de linkuri din fiecare subcategorie (dacă nu merge, lista rămâne fără numere)
+    async function completeazaNumere(ids) {
+      if (!ids.length) return;
+      try {
+        const rows = await cereTot("CONTINUT", "id,subcategorie_id", `&subcategorie_id=in.(${ids.join(",")})`);
+        const nr = {};
+        rows.forEach(r => { const k = String(r.subcategorie_id ?? ""); nr[k] = (nr[k] || 0) + 1; });
+        document.querySelectorAll("#subcategorii button").forEach(btn => {
+          const n = nr[btn.dataset.subId] || 0;
+          const b = document.createElement("span");
+          b.className = "cnt" + (n ? "" : " zero");
+          b.textContent = String(n);
+          b.title = "număr de linkuri";
+          btn.appendChild(b);
+        });
+      } catch (_) {}
+    }
+
     async function incarcaSubcategorii() {
       const params = new URLSearchParams(window.location.search);
       const catId = params.get("catId") || "";
@@ -199,7 +244,10 @@
           const nume = extrageNume(item);
           const id = extrageId(item);
           const btn = document.createElement("button");
-          btn.textContent = nume;
+          const lbl = document.createElement("span");
+          lbl.textContent = nume;
+          btn.appendChild(lbl);
+          btn.dataset.subId = String(id);
           btn.onclick = () => {
             const nextParams = new URLSearchParams({
               subId: id,
@@ -211,6 +259,7 @@
           };
           subEl.appendChild(btn);
         });
+        completeazaNumere(randuri.map(extrageId).filter(x => x !== "" && x != null));
       } catch (err) {
         statusEl.style.display = "block";
         statusEl.textContent = `Nu s-au putut încărca datele: ${err.message}`;
