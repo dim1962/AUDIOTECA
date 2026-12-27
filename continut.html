@@ -175,6 +175,7 @@
     <h2 id="titluContinut">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
+    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: player unic verde/roșu (26 dec)</div>
   </div>
 
   <div id="errorPopup" class="popup-backdrop">
@@ -563,17 +564,11 @@
       btn.classList.toggle("play-btn", !playing);
     }
 
-    // Jurnal audio: butoane Play/Pauză/Stop + bară de progres, la fel ca la YouTube
-    function buildLatestAudio(e, note, holder, headerEl) {
-      const d = new Date(e.date + "T00:00:00"), t0 = new Date();
-      t0.setHours(0, 0, 0, 0);
-      const age = Math.round((t0 - d) / 864e5);
-      note.textContent = (e.title || "Ultimul buletin") + " — " + d.toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long" });
-      if (age > 1) holder.appendChild(mkMsg("Atenție: nu există un buletin proaspăt (ultimul e de acum " + age + " zile).", "#e8c07a"));
-
-      const a = document.createElement("audio");
+    // Player pentru orice audio (MP3, radio live, HLS): butoane verde/roșu + bară de progres, la fel ca la YouTube.
+    // La radio live (fără durată) bara arată "LIVE", iar Pauză/Stop închid fluxul, ca la reluare să fie în direct.
+    function attachAudioPlayer(a, url, headerEl, holder, hls) {
+      a.controls = false;
       a.preload = "none";
-      a.src = e.url;
       a.style.display = "none";
 
       const actions = document.createElement("div");
@@ -601,9 +596,17 @@
       bg.appendChild(fill);
       wrap.append(bg, timeLabel);
 
+      const isLive = () => a.readyState >= 1 && !isFinite(a.duration);
       const paint = () => {
-        const dur = isFinite(a.duration) && a.duration > 0 ? a.duration : 0;
         const cur = a.currentTime || 0;
+        if (isLive()) {
+          fill.style.width = "100%";
+          fill.style.opacity = "0.35";
+          timeLabel.textContent = "● LIVE" + (cur > 0 ? " · " + fmtTime(cur) : "");
+          return;
+        }
+        fill.style.opacity = "";
+        const dur = isFinite(a.duration) && a.duration > 0 ? a.duration : 0;
         fill.style.width = (dur ? Math.min(100, (cur / dur) * 100) : 0).toFixed(1) + "%";
         timeLabel.textContent = fmtTime(cur) + " / " + (dur ? fmtTime(dur) : "--:--");
       };
@@ -626,6 +629,26 @@
       bg.addEventListener("pointerup", endScrub);
       bg.addEventListener("pointercancel", endScrub);
 
+      let unloaded = false, ignoreErr = false;
+      // oprește complet (la radio live: închide fluxul, ca la reluare să fie în direct)
+      const unload = () => {
+        ignoreErr = true;
+        setTimeout(() => { ignoreErr = false; }, 600);
+        a.pause();
+        if (hls) { try { hls.stopLoad(); } catch (_) {} }
+        else if (a.getAttribute("src")) { a.removeAttribute("src"); try { a.load(); } catch (_) {} }
+        unloaded = true;
+        paint();
+        wrap.classList.remove("visible");
+        setTogglePlaying(btnToggle, false);
+      };
+      const reload = () => {
+        if (!unloaded) return;
+        unloaded = false;
+        if (hls) { try { hls.startLoad(-1); } catch (_) {} }
+        else if (!a.getAttribute("src")) a.src = url;
+      };
+
       ["timeupdate", "loadedmetadata", "durationchange"].forEach((n) => a.addEventListener(n, paint));
       a.addEventListener("play", () => {
         pauseOtherYtPlayers(null);
@@ -636,9 +659,10 @@
       a.addEventListener("pause", () => setTogglePlaying(btnToggle, false));
       a.addEventListener("ended", () => setTogglePlaying(btnToggle, false));
       a.addEventListener("error", () => {
+        if (ignoreErr) return;
         setTogglePlaying(btnToggle, false);
         wrap.classList.remove("visible");
-        holder.appendChild(mkMsg("Link indisponibil momentan. Încearcă mai târziu."));
+        showYtErrorPopup();
       });
 
       // IMPORTANT pentru iPhone: play() se apelează direct în atingere, fără await/setTimeout înainte
@@ -646,14 +670,19 @@
         if (a.paused) {
           pauseOtherYtPlayers(null);
           pauseAllAudio(a);
+          reload();
           wrap.classList.add("visible");
+          setTogglePlaying(btnToggle, true);
           const p = a.play();
           if (p && p.catch) p.catch(() => {});
+        } else if (isLive()) {
+          unload();
         } else {
           a.pause();
         }
       };
       btnStop.onclick = () => {
+        if (isLive()) { unload(); return; }
         a.pause();
         try { a.currentTime = 0; } catch (_) {}
         paint();
@@ -662,6 +691,18 @@
       };
 
       holder.append(a, wrap);
+    }
+
+    // Jurnal audio (RFI)
+    function buildLatestAudio(e, note, holder, headerEl) {
+      const d = new Date(e.date + "T00:00:00"), t0 = new Date();
+      t0.setHours(0, 0, 0, 0);
+      const age = Math.round((t0 - d) / 864e5);
+      note.textContent = (e.title || "Ultimul buletin") + " — " + d.toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long" });
+      if (age > 1) holder.appendChild(mkMsg("Atenție: nu există un buletin proaspăt (ultimul e de acum " + age + " zile).", "#e8c07a"));
+      const a = document.createElement("audio");
+      a.src = e.url;
+      attachAudioPlayer(a, e.url, headerEl, holder, null);
     }
 
     // împarte textul în bucăți scurte (browserele citesc mai stabil fraze scurte)
@@ -909,19 +950,19 @@
       }
 
       const audioEl = document.createElement("audio");
-      audioEl.controls = true;
-      audioEl.preload = "none";
-      audioEl.addEventListener("play", () => { pauseOtherYtPlayers(null); pauseAllAudio(audioEl); });
-
+      let hls = null;
       if (isHls(link) && window.Hls && window.Hls.isSupported()) {
-        const hls = new window.Hls();
+        hls = new window.Hls();
         hls.loadSource(link);
         hls.attachMedia(audioEl);
         hlsInstances.push(hls);
+        hls.on(window.Hls.Events.ERROR, (_, data) => {
+          if (data && data.fatal) audioEl.dispatchEvent(new Event("error"));
+        });
       } else {
         audioEl.src = link;
       }
-      div.appendChild(audioEl);
+      attachAudioPlayer(audioEl, link, headerEl, div, hls);
     }
 
     async function loadContent() {
