@@ -180,7 +180,7 @@
     <h2 id="titluContinut">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
-    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: player mai scund + numere (27 dec)</div>
+    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: reîncărcare automată + bară la știri (27 dec)</div>
   </div>
 
   <div id="errorPopup" class="popup-backdrop">
@@ -737,7 +737,7 @@
       try {
         if (e.updated) when = " · actualizat " + new Date(e.updated).toLocaleString("ro-RO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
       } catch (_) {}
-      note.textContent = items.length + " știri de azi" + (e.source ? " · " + e.source : "") + when;
+      note.textContent = "Știrile de azi" + (e.source ? " · " + e.source : "") + when;
       if (e.updated && Date.now() - new Date(e.updated).getTime() > 36 * 36e5) {
         holder.appendChild(mkMsg("Atenție: știrile nu s-au actualizat de mai mult de o zi.", "#e8c07a"));
       }
@@ -757,9 +757,53 @@
       actions.append(btnToggle, btnStop);
       headerEl.appendChild(actions);
 
+      // bara de derulare: o poziție pe bară = o știre (tragi sau atingi ca să sari la o știre, înainte sau înapoi)
+      const wrap = document.createElement("div");
+      wrap.className = "progress-wrap";
+      const bg = document.createElement("div");
+      bg.className = "progress-bar-bg";
+      const fill = document.createElement("div");
+      fill.className = "progress-bar-fill";
+      const timeLabel = document.createElement("div");
+      timeLabel.className = "progress-time";
+      bg.appendChild(fill);
+      wrap.append(bg, timeLabel);
+      holder.appendChild(wrap);
+
       const RATE = 0.85; // puțin mai rar decât vocea standard
-      let idx = 0, playing = false, token = 0, warned = false, ctx = null;
-      const setBtn = () => setTogglePlaying(btnToggle, playing);
+      let idx = 0, playing = false, token = 0, warned = false, ctx = null, frac = 0, dragIdx = null;
+      const paintBar = (preview) => {
+        const i = preview != null ? preview : idx;
+        const f = preview != null ? 0 : frac;
+        fill.style.width = Math.min(100, ((i + f) / items.length) * 100).toFixed(1) + "%";
+        timeLabel.textContent = "Știrea " + Math.min(i + 1, items.length) + " din " + items.length;
+      };
+      paintBar();
+      const idxAt = (x) => {
+        const r = bg.getBoundingClientRect();
+        const ratio = r.width ? Math.max(0, Math.min(0.9999, (x - r.left) / r.width)) : 0;
+        return Math.floor(ratio * items.length);
+      };
+      bg.addEventListener("pointerdown", (ev) => {
+        ev.preventDefault();
+        try { bg.setPointerCapture(ev.pointerId); } catch (_) {}
+        dragIdx = idxAt(ev.clientX);
+        paintBar(dragIdx);
+      });
+      bg.addEventListener("pointermove", (ev) => {
+        if (dragIdx == null) return;
+        dragIdx = idxAt(ev.clientX);
+        paintBar(dragIdx);
+      });
+      bg.addEventListener("pointerup", () => {
+        if (dragIdx == null) return;
+        const k = dragIdx;
+        dragIdx = null;
+        play(k); // sare la știrea aleasă (direct din atingere, necesar pe iPhone)
+      });
+      bg.addEventListener("pointercancel", () => { dragIdx = null; paintBar(); });
+
+      const setBtn = () => { window.__newsPlaying = playing; setTogglePlaying(btnToggle, playing); };
       const stopSpeech = () => { token++; try { synth.cancel(); } catch (_) {} };
 
       // sunetul de delimitare: generat în browser (două tonuri scurte)
@@ -797,7 +841,7 @@
           return ro.sort((a, b) => score(b) - score(a))[0] || null;
         } catch (_) { return null; }
       };
-      const finish = () => { playing = false; idx = 0; setBtn(); };
+      const finish = () => { playing = false; idx = 0; frac = 0; setBtn(); wrap.classList.remove("visible"); paintBar(); };
 
       // după fiecare știre: beep, apoi următoarea (până se termină lista)
       function afterItem(my) {
@@ -813,6 +857,8 @@
         if (!playing) return;
         if (idx >= items.length) { finish(); return; }
         const it = items[idx];
+        frac = 0;
+        paintBar();
         const chunks = chunkText(it.title.replace(/[.!?]+$/, "") + ". " + (it.summary || ""));
         const my = ++token;
         const voice = pickVoice();
@@ -823,6 +869,7 @@
           if (voice) u.voice = voice;
           const last = k === chunks.length - 1;
           if (last) u.onend = () => { if (my === token && playing) afterItem(my); };
+          else u.onend = () => { if (my === token && playing) { frac = (k + 1) / chunks.length; paintBar(); } };
           u.onerror = (ev) => {
             if (my !== token) return;
             if (ev && (ev.error === "interrupted" || ev.error === "canceled")) return;
@@ -832,11 +879,13 @@
         });
       }
 
-      function play() {
+      function play(from) {
         pauseOtherYtPlayers(null);
         document.querySelectorAll("audio").forEach((x) => x.pause());
         unlockAudio(); // în atingere, necesar pe iPhone pentru semnalul sonor
+        if (typeof from === "number") idx = Math.max(0, Math.min(items.length - 1, from));
         if (idx >= items.length) idx = 0;
+        wrap.classList.add("visible");
         if (!warned) {
           try {
             const vs = synth.getVoices();
@@ -856,7 +905,7 @@
         if (playing) { playing = false; stopSpeech(); setBtn(); } // la reluare, știrea curentă începe de la capăt
         else play();
       };
-      btnStop.onclick = () => { playing = false; stopSpeech(); idx = 0; setBtn(); };
+      btnStop.onclick = () => { playing = false; stopSpeech(); idx = 0; frac = 0; setBtn(); wrap.classList.remove("visible"); paintBar(); };
 
       // alt sunet pornit în pagină => oprim citirea
       window.__newsStops.push(() => { if (playing) { playing = false; stopSpeech(); setBtn(); } });
@@ -876,7 +925,7 @@
         holder.textContent = "";
         headerEl.querySelectorAll(".yt-actions").forEach((x) => x.remove());
         try {
-          const e = (await (await fetch("data/latest.json?t=" + Date.now())).json())[id];
+          const e = (await (await fetch("data/latest.json?t=" + Date.now(), { cache: "no-store" })).json())[id];
           if (!e) throw new Error("lipsă");
           if (Array.isArray(e.items)) buildNewsList(e, note, holder, headerEl);
           else buildLatestAudio(e, note, holder, headerEl);
@@ -1020,6 +1069,22 @@
         statusEl.textContent = `Eroare: ${err.message}`;
       }
     }
+
+    // La revenirea în pagină (ex. ai închis și redeschis site-ul pe telefon): reîncarcă singură lista,
+    // dar numai dacă nu rulează nimic, ca să nu oprească ce asculți.
+    (function () {
+      let hiddenAt = 0;
+      const idle = () =>
+        ![...document.querySelectorAll("audio")].some((a) => !a.paused) &&
+        !Object.values(ytStates).some((s) => s === "playing") &&
+        !window.__newsPlaying;
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) { hiddenAt = Date.now(); return; }
+        if (hiddenAt && Date.now() - hiddenAt > 120000 && idle()) location.reload();
+        hiddenAt = 0;
+      });
+      window.addEventListener("pageshow", (e) => { if (e.persisted && idle()) location.reload(); });
+    })();
 
     loadContent();
   </script>
