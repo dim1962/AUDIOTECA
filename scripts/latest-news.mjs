@@ -75,10 +75,30 @@ export function parseEuronews(htmlRaw, s = NEWS, now = new Date()) {
     return age == null ? null : new Date(now.getTime() - age * 60000).toISOString();
   };
 
-  // A) cardurile: <a href="/articole/...">...</a>
-  const re = /<a\b[^>]*?href=["']((?:https?:\/\/(?:www\.)?euronews\.ro)?\/articole\/[^"'#?\s]+)[^"']*["'][^>]*>([\s\S]*?)<\/a>/gi;
+  // A0) structura reală Euronews: <time>Acum 20 minute</time><article><h2><a>Titlu</a></h2><div><a>Rezumat</a></div>...</article>
+  const linkRe = /<a\b[^>]*?href=["']((?:https?:\/\/(?:www\.)?euronews\.ro)?\/articole\/[^"'#?\s]+)[^"']*["'][^>]*>([\s\S]*?)<\/a>/gi;
+  const pieces = html.split(/<article\b/i);
+  const timeline = [];
+  for (let k = 1; k < pieces.length; k++) {
+    const tail = pieces[k - 1].slice(-1500); // ora cardului e chiar înaintea <article>
+    const tm = [...tail.matchAll(/<time\b([^>]*)>([\s\S]*?)<\/time>/gi)].pop();
+    if (!tm) continue;
+    const art = pieces[k].split(/<\/article>/i)[0];
+    const links = [...art.matchAll(linkRe)];
+    if (!links.length) continue;
+    const dt = (tm[1].match(/datetime=["']([^"']+)["']/i) || [])[1];
+    const t = dt && !isNaN(Date.parse(dt)) ? new Date(dt).toISOString() : (() => { const a = ageMinutes(textOf(tm[2])); return a == null ? null : new Date(now.getTime() - a * 60000).toISOString(); })();
+    const h = art.match(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/i);
+    const texts = links.map((m) => textOf(m[2])).filter(Boolean);
+    const title = stripAcum(h ? textOf(h[1]) : texts[0] || "");
+    const summary = stripAcum(texts.find((x) => x !== title && x.length >= 30) || "");
+    if (title.length >= 20) timeline.push({ url: abs(links[0][1]), title, summary, t });
+  }
+
+  // A) rezervă: cardurile ca <a href="/articole/...">...</a> (pentru alte structuri de pagină)
+  const re = linkRe;
   let prevEnd = 0;
-  for (const m of html.matchAll(re)) {
+  for (const m of timeline.length >= 3 ? [] : html.matchAll(re)) {
     const url = abs(m[1]);
     const inner = m[2];
     const before = html.slice(Math.max(prevEnd, m.index - 800), m.index);
@@ -97,6 +117,7 @@ export function parseEuronews(htmlRaw, s = NEWS, now = new Date()) {
     }
     put(url, title, summary, timeOf(before, inner));
   }
+  if (timeline.length >= 3) for (const x of timeline) byUrl.set(x.url, x);
   let items = [...byUrl.values()].filter((x) => x.title);
 
   // B) rezervă: date structurate JSON-LD din pagină
