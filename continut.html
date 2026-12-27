@@ -180,7 +180,7 @@
     <h2 id="titluContinut">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
-    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: reîncărcare automată + bară la știri (27 dec)</div>
+    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: citește doar textul mic (27 dec)</div>
   </div>
 
   <div id="errorPopup" class="popup-backdrop">
@@ -859,7 +859,7 @@
         const it = items[idx];
         frac = 0;
         paintBar();
-        const chunks = chunkText(it.title.replace(/[.!?]+$/, "") + ". " + (it.summary || ""));
+        const chunks = chunkText((it.summary && it.summary.trim()) || it.title);
         const my = ++token;
         const voice = pickVoice();
         chunks.forEach((c, k) => {
