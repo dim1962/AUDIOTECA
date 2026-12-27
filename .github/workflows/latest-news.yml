@@ -4,8 +4,9 @@ on:
     # Ore in UTC. Jurnalele RFI sunt la 10h00 si 13h00 (ora Romaniei = UTC+2 iarna, UTC+3 vara).
     # Rulari la :10, :30, :50 dupa fiecare jurnal, valabile atat iarna cat si vara.
     - cron: "10,30,50 7,8,10,11 * * *"
-    # Ultimele stiri Euronews: la fiecare 3 ore, in timpul zilei (ora in UTC)
-    - cron: "25 5,8,11,14,17,20 * * *"
+    # Stirile Euronews: ruleaza in fiecare ora (la :05), dar scriptul actualizeaza doar la orele
+    # Romaniei 0, 3, 6, 9, 12, 15, 18, 21 (se potriveste singur cu ora de vara/iarna).
+    - cron: "5 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -15,13 +16,20 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    env:
+      PROGRAM: ${{ github.event.schedule }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Citeste paginile (RFI si Euronews)
-        run: node scripts/latest-news.mjs
+      - name: Citeste paginile
+        run: |
+          case "$PROGRAM" in
+            "5 "*)  node scripts/latest-news.mjs euronews-3h ;;
+            "")     node scripts/latest-news.mjs ;;
+            *)      node scripts/latest-news.mjs rfi ;;
+          esac
       - name: Salveaza daca s-a schimbat
         if: always()
         run: |
