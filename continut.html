@@ -151,17 +151,14 @@
       border-color: #3d7a57;
     }
 
-    .news-item {
-      background: #262626;
-      border-left: 3px solid #444;
-      border-radius: 6px;
-      padding: 9px 10px;
-      cursor: pointer;
-    }
-    .news-item.on { border-left-color: #3ea66b; background: #2a3a30; }
-    .news-title { font-weight: bold; font-size: 14px; line-height: 1.35; }
-    .news-sum { font-size: 13px; color: #cfcfcf; margin-top: 4px; line-height: 1.4; }
-    .news-src { display: inline-block; margin-top: 6px; font-size: 12px; color: #8fb8ff; text-decoration: none; }
+    /* player mai scund, la toate elementele */
+    #continut { gap: 8px; }
+    #continut .box { padding: 8px 12px; margin-bottom: 0; }
+    #continut .row-header { gap: 6px; }
+    #continut button { min-height: 34px; padding: 5px 12px; font-size: 13px; }
+    #continut .progress-wrap { margin-top: 6px; }
+    #continut .progress-bar-bg { height: 12px; }
+    #continut audio { margin-top: 6px; }
 
     @media (min-width: 600px) {
       body { padding: 20px; }
@@ -681,89 +678,72 @@
       return out.flatMap((s) => (s.length <= max * 1.6 ? [s] : s.match(hard) || [s]));
     }
 
-    // Ultimele știri: listă scrisă + citire cu vocea dispozitivului
+    // Știrile de azi: se citesc cu vocea dispozitivului, de la cea mai recentă la cea mai veche,
+    // cu un semnal sonor (beep) după fiecare știre. Textul știrilor nu se afișează.
     function buildNewsList(e, note, holder, headerEl) {
       const items = (e.items || []).filter((x) => x && x.title);
       const synth = window.speechSynthesis;
       const canSpeak = Boolean(synth && window.SpeechSynthesisUtterance);
+      const box = holder.closest ? holder.closest(".box") : null;
+      if (box) box.classList.add("compact");
 
       let when = "";
       try {
-        if (e.updated) when = " — actualizat " + new Date(e.updated).toLocaleString("ro-RO", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+        if (e.updated) when = " · actualizat " + new Date(e.updated).toLocaleString("ro-RO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
       } catch (_) {}
-      note.textContent = "Ultimele " + items.length + " știri" + (e.source ? " (" + e.source + ")" : "") + when;
-
-      const infoMsg = document.createElement("div");
-      holder.appendChild(infoMsg);
-
-      const list = document.createElement("div");
-      list.style.cssText = "display:flex;flex-direction:column;gap:8px;margin-top:10px";
-      const rows = items.map((it, i) => {
-        const row = document.createElement("div");
-        row.className = "news-item";
-        const t = document.createElement("div");
-        t.className = "news-title";
-        t.textContent = it.title;
-        row.appendChild(t);
-        if (it.summary) {
-          const s = document.createElement("div");
-          s.className = "news-sum";
-          s.textContent = it.summary;
-          row.appendChild(s);
-        }
-        if (/^https:\/\//i.test(it.url || "")) {
-          const l = document.createElement("a");
-          l.className = "news-src";
-          l.href = it.url;
-          l.target = "_blank";
-          l.rel = "noopener noreferrer";
-          l.textContent = "Sursa: " + (e.source || "articol") + " ↗";
-          l.addEventListener("click", (ev) => ev.stopPropagation());
-          row.appendChild(l);
-        }
-        row.addEventListener("click", () => { if (canSpeak) play(i); });
-        list.appendChild(row);
-        return row;
-      });
-      const mark = (i) => rows.forEach((r, k) => r.classList.toggle("on", k === i));
-
-      if (!canSpeak) {
-        infoMsg.appendChild(mkMsg("Acest browser nu poate citi textul cu voce tare. Poți citi știrile mai jos.", "#e8c07a"));
-        holder.appendChild(list);
-        return;
+      note.textContent = items.length + " știri de azi" + (e.source ? " · " + e.source : "") + when;
+      if (e.updated && Date.now() - new Date(e.updated).getTime() > 36 * 36e5) {
+        holder.appendChild(mkMsg("Atenție: știrile nu s-au actualizat de mai mult de o zi.", "#e8c07a"));
       }
+      if (!items.length) { holder.appendChild(mkMsg("Nu sunt știri disponibile momentan.")); return; }
+      if (!canSpeak) { holder.appendChild(mkMsg("Acest browser nu poate citi textul cu voce tare.", "#e8c07a")); return; }
 
       const actions = document.createElement("div");
       actions.className = "yt-actions";
       const btnToggle = document.createElement("button");
       btnToggle.type = "button";
       btnToggle.className = "play-btn";
-      btnToggle.textContent = "▶ Ascultă";
-      const btnNext = document.createElement("button");
-      btnNext.type = "button";
-      btnNext.textContent = "⏭";
-      btnNext.setAttribute("aria-label", "Următoarea știre");
-      btnNext.style.minWidth = "56px";
+      btnToggle.textContent = "▶ Play";
       const btnStop = document.createElement("button");
       btnStop.type = "button";
       btnStop.className = "stop-btn";
       btnStop.textContent = "■ Stop";
-      const btnSpeed = document.createElement("button");
-      btnSpeed.type = "button";
-      btnSpeed.setAttribute("aria-label", "Viteza de citire");
-      btnSpeed.style.minWidth = "64px";
-      actions.append(btnToggle, btnNext, btnSpeed, btnStop);
+      actions.append(btnToggle, btnStop);
       headerEl.appendChild(actions);
 
-      const RATES = [0.75, 0.85, 0.95, 1.05];
-      let rateIdx = 1; // implicit 0.85x: mai rar decât vocea standard
-      try { const sv = parseInt(localStorage.getItem("newsRate"), 10); if (sv >= 0 && sv < RATES.length) rateIdx = sv; } catch (_) {}
-      const showRate = () => { btnSpeed.textContent = RATES[rateIdx] + "×"; };
-      showRate();
-
-      let idx = 0, playing = false, token = 0, warned = false;
-      const setBtn = () => setTogglePlaying(btnToggle, playing, "▶ Ascultă", "❚❚ Pauză");
+      const RATE = 0.85; // puțin mai rar decât vocea standard
+      let idx = 0, playing = false, token = 0, warned = false, ctx = null;
+      const setBtn = () => setTogglePlaying(btnToggle, playing);
       const stopSpeech = () => { token++; try { synth.cancel(); } catch (_) {} };
+
+      // sunetul de delimitare: generat în browser (două tonuri scurte)
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const unlockAudio = () => {
+        try {
+          if (AC && !ctx) ctx = new AC();
+          if (ctx && ctx.state === "suspended") ctx.resume();
+        } catch (_) {}
+      };
+      const beep = () => {
+        if (!ctx) return 0;
+        try {
+          const t0 = ctx.currentTime + 0.02;
+          [[660, 0], [880, 0.17]].forEach(([f, off]) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = "sine";
+            o.frequency.value = f;
+            g.gain.setValueAtTime(0.0001, t0 + off);
+            g.gain.exponentialRampToValueAtTime(0.3, t0 + off + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 0.15);
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start(t0 + off);
+            o.stop(t0 + off + 0.16);
+          });
+          return 520;
+        } catch (_) { return 0; }
+      };
+
       const pickVoice = () => {
         try {
           const ro = synth.getVoices().filter((v) => /^ro([-_]|$)/i.test(v.lang));
@@ -771,13 +751,21 @@
           return ro.sort((a, b) => score(b) - score(a))[0] || null;
         } catch (_) { return null; }
       };
-      const finish = () => { playing = false; idx = 0; mark(-1); setBtn(); };
+      const finish = () => { playing = false; idx = 0; setBtn(); };
+
+      // după fiecare știre: beep, apoi următoarea (până se termină lista)
+      function afterItem(my) {
+        const wait = beep();
+        setTimeout(() => {
+          if (my !== token || !playing) return;
+          idx++;
+          speakCurrent();
+        }, wait || 200);
+      }
 
       function speakCurrent() {
         if (!playing) return;
         if (idx >= items.length) { finish(); return; }
-        mark(idx);
-        rows[idx].scrollIntoView({ block: "nearest", behavior: "smooth" });
         const it = items[idx];
         const chunks = chunkText(it.title.replace(/[.!?]+$/, "") + ". " + (it.summary || ""));
         const my = ++token;
@@ -785,30 +773,29 @@
         chunks.forEach((c, k) => {
           const u = new SpeechSynthesisUtterance(c);
           u.lang = "ro-RO";
-          u.rate = RATES[rateIdx];
+          u.rate = RATE;
           if (voice) u.voice = voice;
-          if (k === chunks.length - 1) {
-            u.onend = () => { if (my !== token || !playing) return; idx++; speakCurrent(); };
-          }
+          const last = k === chunks.length - 1;
+          if (last) u.onend = () => { if (my === token && playing) afterItem(my); };
           u.onerror = (ev) => {
             if (my !== token) return;
             if (ev && (ev.error === "interrupted" || ev.error === "canceled")) return;
-            if (k === chunks.length - 1) { idx++; speakCurrent(); }
+            if (last && playing) afterItem(my);
           };
           synth.speak(u);
         });
       }
 
-      function play(from) {
+      function play() {
         pauseOtherYtPlayers(null);
         document.querySelectorAll("audio").forEach((x) => x.pause());
-        if (typeof from === "number") idx = from;
+        unlockAudio(); // în atingere, necesar pe iPhone pentru semnalul sonor
         if (idx >= items.length) idx = 0;
         if (!warned) {
           try {
             const vs = synth.getVoices();
             if (vs.length && !vs.some((v) => /^ro([-_]|$)/i.test(v.lang))) {
-              infoMsg.appendChild(mkMsg("Nu am găsit o voce românească pe acest dispozitiv; citirea poate suna ciudat.", "#e8c07a"));
+              holder.appendChild(mkMsg("Nu am găsit o voce românească pe acest dispozitiv; citirea poate suna ciudat.", "#e8c07a"));
             }
           } catch (_) {}
           warned = true;
@@ -820,22 +807,13 @@
       }
 
       btnToggle.onclick = () => {
-        if (playing) { playing = false; stopSpeech(); setBtn(); }
+        if (playing) { playing = false; stopSpeech(); setBtn(); } // la reluare, știrea curentă începe de la capăt
         else play();
       };
-      btnNext.onclick = () => { if (idx < items.length - 1) play(idx + 1); };
-      btnSpeed.onclick = () => {
-        rateIdx = (rateIdx + 1) % RATES.length;
-        try { localStorage.setItem("newsRate", String(rateIdx)); } catch (_) {}
-        showRate();
-        if (playing) { stopSpeech(); speakCurrent(); } // reia știrea curentă cu noua viteză
-      };
-      btnStop.onclick = () => { playing = false; stopSpeech(); idx = 0; mark(-1); setBtn(); };
+      btnStop.onclick = () => { playing = false; stopSpeech(); idx = 0; setBtn(); };
 
       // alt sunet pornit în pagină => oprim citirea
       window.__newsStops.push(() => { if (playing) { playing = false; stopSpeech(); setBtn(); } });
-
-      holder.appendChild(list);
     }
 
     function buildLatest(link, div, headerEl) {
