@@ -44,13 +44,20 @@
       <form id="f" autocomplete="off">
         <label for="url">Linkul (YouTube sau audio direct)</label>
         <input id="url" type="url" inputmode="url" placeholder="https://..." required maxlength="500">
-        <div class="hint">Trebuie să înceapă cu https://</div>
+        <div class="hint">Trebuie să înceapă cu https://. La un link YouTube, titlul și sursa se completează singure.</div>
 
         <label for="titlu">Titlu</label>
         <input id="titlu" type="text" maxlength="120" required placeholder="De ex. Jurnal de seară">
 
-        <label for="autor">Autor (opțional)</label>
-        <input id="autor" type="text" maxlength="120">
+        <label for="sursa">Sursă</label>
+        <input id="sursa" type="text" maxlength="120" list="surse" placeholder="De ex. YouTube">
+        <datalist id="surse">
+          <option value="YouTube"></option>
+          <option value="Radio Browser"></option>
+          <option value="RFI România"></option>
+          <option value="Euronews România"></option>
+        </datalist>
+        <div class="hint">De unde vine conținutul (nu autorul). Poți lăsa gol.</div>
 
         <label for="cat">Categorie</label>
         <select id="cat" required><option value="">Se încarcă...</option></select>
@@ -112,6 +119,26 @@
       }
     })();
 
+    // la link YouTube: completează singure sursa și titlul (dacă nu le-ai scris tu)
+    const ytId = (u) => { const m = String(u).match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : null; };
+    let ultimulYt = "";
+    async function completeazaYt() {
+      const u = $("url").value.trim();
+      const id = ytId(u);
+      if (!id || id === ultimulYt) return;
+      ultimulYt = id;
+      if (!$("sursa").value.trim()) $("sursa").value = "YouTube";
+      if ($("titlu").value.trim()) return;
+      try {
+        const r = await fetch("https://noembed.com/embed?url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id));
+        const j = await r.json();
+        if (j && j.title && !$("titlu").value.trim()) $("titlu").value = String(j.title).slice(0, 120);
+      } catch (_) { /* dacă nu merge, scrii titlul tu */ }
+    }
+    $("url").addEventListener("input", completeazaYt);
+    $("url").addEventListener("change", completeazaYt);
+    $("url").addEventListener("blur", completeazaYt);
+
     $("cat").addEventListener("change", () => {
       const sub = $("sub");
       const cid = $("cat").value;
@@ -140,7 +167,7 @@
       if ($("site").value) { show("ok", "Mulțumim!"); return; } // câmp-capcană pentru roboți
       const url = $("url").value.trim();
       const titlu = $("titlu").value.trim();
-      const autor = $("autor").value.trim();
+      const autor = $("sursa").value.trim();
       const subId = $("sub").value;
 
       if (!/^https:\/\/[^\s<>"]+$/i.test(url)) return show("err", "Linkul trebuie să înceapă cu https:// și să nu conțină spații.");
