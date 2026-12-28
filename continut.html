@@ -188,7 +188,7 @@
     <h2 id="titluContinut">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
-    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: voce Piper + diagnostic voce (28 dec)</div>
+    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: Play mai sigur + sursă (28 dec)</div>
   </div>
 
   <div id="errorPopup" class="popup-backdrop">
@@ -303,6 +303,30 @@
         } catch (_) {}
       });
       hideAllProgressBars(exceptId);
+    }
+
+    // După Play: YouTube uneori ignoră prima comandă (încă se încarcă). Reîncercăm singuri,
+    // iar dacă tot nu pornește, butonul revine pe „Play” ca să nu pară că merge ceva.
+    function kickYtPlay(idUnic) {
+      const stillWanted = () => ytWantPlay[idUnic] && ytPlayers[idUnic] && ytReady[idUnic];
+      const notPlaying = () => {
+        try {
+          const st = ytPlayers[idUnic].getPlayerState();
+          return st !== YT.PlayerState.PLAYING;
+        } catch (_) { return false; }
+      };
+      [350, 900, 1800].forEach((ms) => setTimeout(() => {
+        if (stillWanted() && notPlaying()) { try { ytPlayers[idUnic].playVideo(); } catch (_) {} }
+      }, ms));
+      setTimeout(() => {
+        if (!ytWantPlay[idUnic]) return;
+        let st = -9;
+        try { st = ytPlayers[idUnic].getPlayerState(); } catch (_) {}
+        if (st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING) {
+          ytWantPlay[idUnic] = false;
+          setToggleState(idUnic, false);
+        }
+      }, 4000);
     }
 
     function setToggleState(idUnic, playing) {
@@ -441,6 +465,7 @@
               // dacă utilizatorul a apăsat Play înainte să fie gata playerul
               if (ytWantPlay[idUnic]) {
                 try { ev.target.playVideo(); } catch (_) {}
+                kickYtPlay(idUnic);
               }
               const q = ytQueue[idUnic] || [];
               ytQueue[idUnic] = [];
@@ -1140,15 +1165,19 @@
 
           let st = -1;
           try { st = p.getPlayerState(); } catch (_) {}
-          const isPlaying = st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING;
+          const arataPauza = btnToggle.classList.contains("pause-btn"); // ce vede utilizatorul pe buton
+          const isPlaying = st === YT.PlayerState.PLAYING || (st === YT.PlayerState.BUFFERING && arataPauza && ytStates[idUnic] === "playing");
 
           if (isPlaying) {
+            ytWantPlay[idUnic] = false;
             try { p.pauseVideo(); } catch (_) {}
             setToggleState(idUnic, false);
           } else {
+            ytWantPlay[idUnic] = true;
             setProgressVisible(idUnic, true);
             setToggleState(idUnic, true);
             try { p.playVideo(); } catch (_) {}
+            kickYtPlay(idUnic);
           }
         };
 
@@ -1161,7 +1190,20 @@
         actions.append(btnToggle, btnStop);
         headerEl.appendChild(actions);
         div.append(slot, createProgressBar(idUnic, ytId));
-        mountYtPlayer(idUnic, ytId); // pregătit din timp, ca să fie gata la prima apăsare
+        // Pregătit din timp, ca să fie gata la prima apăsare. Se montează abia după ce elementul e în pagină
+        // (înainte nu exista încă în pagină și playerul pornea abia la prima apăsare => Play părea că nu merge),
+        // și doar când ajunge aproape de ecran, ca să nu încărcăm sute de playere deodată.
+        const montează = () => mountYtPlayer(idUnic, ytId);
+        if ("IntersectionObserver" in window) {
+          setTimeout(() => {
+            const io = new IntersectionObserver((es) => {
+              if (es.some((e) => e.isIntersecting)) { io.disconnect(); montează(); }
+            }, { rootMargin: "500px" });
+            io.observe(div);
+          }, 0);
+        } else {
+          setTimeout(montează, 0);
+        }
         return;
       }
 
@@ -1197,7 +1239,7 @@
       if (getAuthor(item)) {
         const au = document.createElement("div");
         au.className = "autor";
-        au.textContent = "Autor: " + getAuthor(item);
+        au.textContent = "Sursă: " + getAuthor(item);
         left.appendChild(au);
       }
       header.appendChild(left);
@@ -1267,7 +1309,7 @@
           const b = document.createElement("b");
           b.textContent = p.titlu;
           t.appendChild(b);
-          if (p.autor) { const au = document.createElement("div"); au.className = "autor"; au.textContent = "Autor: " + p.autor; t.appendChild(au); }
+          if (p.autor) { const au = document.createElement("div"); au.className = "autor"; au.textContent = "Sursă: " + p.autor; t.appendChild(au); }
           const st = document.createElement("div");
           st.className = "stare";
           st.textContent = "În așteptarea aprobării · vizibil doar pentru tine";
