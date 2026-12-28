@@ -188,7 +188,7 @@
     <h2 id="titluContinut">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
-    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: favorite + propuneri + voce (28 dec)</div>
+    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: voce Piper + favorite + propuneri (28 dec)</div>
   </div>
 
   <div id="errorPopup" class="popup-backdrop">
@@ -784,7 +784,17 @@
       btnStop.type = "button";
       btnStop.className = "stop-btn";
       btnStop.textContent = "■ Stop";
-      actions.append(btnToggle, btnStop);
+      const btnBack = document.createElement("button");
+      btnBack.type = "button";
+      btnBack.className = "stop-btn";
+      btnBack.textContent = "⟲ 10s";
+      btnBack.style.display = "none";
+      const btnFwd = document.createElement("button");
+      btnFwd.type = "button";
+      btnFwd.className = "stop-btn";
+      btnFwd.textContent = "10s ⟳";
+      btnFwd.style.display = "none";
+      actions.append(btnToggle, btnStop, btnBack, btnFwd);
       headerEl.appendChild(actions);
 
       // bara de derulare: o poziție pe bară = o știre (tragi sau atingi ca să sari la o știre, înainte sau înapoi)
@@ -834,7 +844,27 @@
       bg.addEventListener("pointercancel", () => { dragIdx = null; paintBar(); });
 
       const setBtn = () => { window.__newsPlaying = playing; setTogglePlaying(btnToggle, playing); };
-      const stopSpeech = () => { token++; try { synth.cancel(); } catch (_) {} };
+      // voce Piper: fișiere MP3 făcute pe server (cu beep la sfârșit); dacă lipsesc, citește vocea telefonului
+      let na = null, pausedAudio = false, audioMode = false;
+      const showSkip = (on) => { audioMode = on; btnBack.style.display = btnFwd.style.display = on ? "" : "none"; };
+      const killAudio = () => {
+        if (!na) return;
+        na.onended = na.ontimeupdate = na.onerror = null;
+        try { na.pause(); } catch (_) {}
+      };
+      const stopSpeech = () => { token++; pausedAudio = false; killAudio(); try { synth.cancel(); } catch (_) {} };
+      btnBack.onclick = () => { if (na) na.currentTime = Math.max(0, (na.currentTime || 0) - 10); };
+      btnFwd.onclick = () => { if (na && isFinite(na.duration)) na.currentTime = Math.min(na.duration - 0.2, (na.currentTime || 0) + 10); };
+      const setMedia = () => {
+        try {
+          if (!("mediaSession" in navigator)) return;
+          navigator.mediaSession.metadata = new MediaMetadata({ title: "Știrea " + (idx + 1) + " din " + items.length, artist: "Euronews România", album: "Audioteca" });
+          navigator.mediaSession.setActionHandler("nexttrack", () => { if (idx < items.length - 1) play(idx + 1); });
+          navigator.mediaSession.setActionHandler("previoustrack", () => play(Math.max(0, idx - 1)));
+          navigator.mediaSession.setActionHandler("play", () => btnToggle.click());
+          navigator.mediaSession.setActionHandler("pause", () => btnToggle.click());
+        } catch (_) {}
+      };
 
       // sunetul de delimitare (două tonuri scurte): un mic fișier WAV generat în browser și redat cu un element <audio>.
       // Pe iPhone, un <audio> "deblocat" la apăsarea Play merge și după ce începe vocea, spre deosebire de WebAudio.
@@ -949,12 +979,30 @@
 
       function speakCurrent() {
         if (!playing) return;
-        if (idx >= items.length) { finish(); return; }
+        if (idx >= items.length) { showSkip(false); finish(); return; }
         const it = items[idx];
         frac = 0;
         paintBar();
+        if (it.audio) {
+          const my = ++token;
+          killAudio();
+          if (!na) { na = new Audio(); na.preload = "auto"; }
+          na.onended = () => { if (my === token && playing) { idx++; speakCurrent(); } };
+          na.ontimeupdate = () => { if (my === token && na.duration > 0) { frac = Math.min(1, na.currentTime / na.duration); paintBar(); } };
+          na.onerror = () => { if (my === token && playing) { showSkip(false); speakVoice(it, my); } };
+          na.src = it.audio;
+          showSkip(true);
+          setMedia();
+          const pr = na.play();
+          if (pr && pr.catch) pr.catch(() => { if (my === token && playing) { showSkip(false); speakVoice(it, my); } });
+          return;
+        }
+        showSkip(false);
+        speakVoice(it, ++token);
+      }
+
+      function speakVoice(it, my) {
         const chunks = chunkText((it.summary && it.summary.trim()) || it.title);
-        const my = ++token;
         const voice = pickVoice();
         chunks.forEach((c, k) => {
           const u = new SpeechSynthesisUtterance(c);
@@ -996,10 +1044,18 @@
       }
 
       btnToggle.onclick = () => {
-        if (playing) { playing = false; stopSpeech(); setBtn(); } // la reluare, știrea curentă începe de la capăt
-        else play();
+        if (playing) {
+          if (audioMode && na) { playing = false; pausedAudio = true; try { na.pause(); } catch (_) {} setBtn(); } // pauză reală, reia de unde a rămas
+          else { playing = false; stopSpeech(); setBtn(); } // la reluare, știrea curentă începe de la capăt
+        } else if (pausedAudio && na) {
+          pausedAudio = false;
+          playing = true;
+          setBtn();
+          const pr = na.play();
+          if (pr && pr.catch) pr.catch(() => { playing = false; setBtn(); });
+        } else play();
       };
-      btnStop.onclick = () => { playing = false; stopSpeech(); idx = 0; frac = 0; setBtn(); wrap.classList.remove("visible"); paintBar(); };
+      btnStop.onclick = () => { playing = false; stopSpeech(); showSkip(false); idx = 0; frac = 0; setBtn(); wrap.classList.remove("visible"); paintBar(); };
 
       // alt sunet pornit în pagină => oprim citirea
       window.__newsStops.push(() => { if (playing) { playing = false; stopSpeech(); setBtn(); } });
