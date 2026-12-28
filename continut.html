@@ -180,7 +180,7 @@
     <h2 id="titluContinut">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
-    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: citește doar textul mic (27 dec)</div>
+    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: beep prin audio + citește doar textul mic (28 dec)</div>
   </div>
 
   <div id="errorPopup" class="popup-backdrop">
@@ -806,17 +806,44 @@
       const setBtn = () => { window.__newsPlaying = playing; setTogglePlaying(btnToggle, playing); };
       const stopSpeech = () => { token++; try { synth.cancel(); } catch (_) {} };
 
-      // sunetul de delimitare: generat în browser (două tonuri scurte)
+      // sunetul de delimitare (două tonuri scurte): un mic fișier WAV generat în browser și redat cu un element <audio>.
+      // Pe iPhone, un <audio> "deblocat" la apăsarea Play merge și după ce începe vocea, spre deosebire de WebAudio.
+      const makeBeepUrl = () => {
+        const sr = 22050, n = Math.floor(sr * 0.34);
+        const buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+        const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+        ws(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); ws(8, "WAVE"); ws(12, "fmt ");
+        v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+        v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+        ws(36, "data"); v.setUint32(40, n * 2, true);
+        for (let i = 0; i < n; i++) {
+          const t = i / sr;
+          const second = t >= 0.17;
+          const lt = second ? t - 0.17 : t;
+          const env = lt < 0.15 ? Math.min(1, lt / 0.01) * Math.min(1, (0.15 - lt) / 0.03) : 0;
+          const s = Math.sin(2 * Math.PI * (second ? 880 : 660) * t) * env * 0.6;
+          v.setInt16(44 + i * 2, Math.round(s * 32767), true);
+        }
+        return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+      };
+      let beepEl = null;
       const AC = window.AudioContext || window.webkitAudioContext;
       const unlockAudio = () => {
         try {
+          if (!beepEl) { beepEl = new Audio(makeBeepUrl()); beepEl.preload = "auto"; }
+          const pr = beepEl.play(); // în atingere: deblochează redarea ulterioară
+          if (pr && pr.then) pr.then(() => { beepEl.pause(); beepEl.currentTime = 0; }).catch(() => {});
+          else { beepEl.pause(); beepEl.currentTime = 0; }
+        } catch (_) {}
+        try {
           if (AC && !ctx) ctx = new AC();
-          if (ctx && ctx.state === "suspended") ctx.resume();
+          if (ctx && ctx.state !== "running") ctx.resume();
         } catch (_) {}
       };
-      const beep = () => {
-        if (!ctx) return 0;
+      const beepWebAudio = () => {
+        if (!ctx) return;
         try {
+          if (ctx.state !== "running") ctx.resume();
           const t0 = ctx.currentTime + 0.02;
           [[660, 0], [880, 0.17]].forEach(([f, off]) => {
             const o = ctx.createOscillator(), g = ctx.createGain();
@@ -830,8 +857,19 @@
             o.start(t0 + off);
             o.stop(t0 + off + 0.16);
           });
-          return 520;
-        } catch (_) { return 0; }
+        } catch (_) {}
+      };
+      const beep = () => {
+        try {
+          if (beepEl) {
+            beepEl.currentTime = 0;
+            const pr = beepEl.play();
+            if (pr && pr.catch) pr.catch(beepWebAudio); // dacă e refuzat, încearcă varianta WebAudio
+            return 560;
+          }
+        } catch (_) {}
+        beepWebAudio();
+        return 560;
       };
 
       const pickVoice = () => {
