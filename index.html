@@ -30,6 +30,7 @@
       line-height: 1.25;
     }
     .top-actions { display: flex; gap: 8px; margin: 0 0 16px; flex-wrap: wrap; }
+    .bottom-actions { margin: 18px 0 8px; }
     .top-actions a {
       flex: 1 1 140px; text-align: center; padding: 10px 12px; min-height: 44px; border-radius: 8px;
       border: 1px solid #555; background: #2b2b2b; color: #fff; font-weight: bold; font-size: 14px;
@@ -99,13 +100,13 @@
 <body>
   <div class="app-wrap">
     <div class="site-brand">AUDIOTECA</div>
-    <div class="top-actions">
-      <a href="continut.html?fav=1">★ Favorite</a>
-      <a href="propune.html">＋ Propune un link</a>
-    </div>
     <div class="section-title">CATEGORII</div>
     <div id="status" class="box">Se încarcă categoriile...</div>
     <div id="categorii"></div>
+    <div class="top-actions bottom-actions">
+      <a href="continut.html?fav=1">★ Favorite</a>
+      <a href="propune.html">＋ Propune un link</a>
+    </div>
   </div>
 
   <script>
