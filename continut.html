@@ -188,7 +188,7 @@
     <h2 id="titluContinut">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
-    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: continuă ascultarea (28 dec)</div>
+    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: ce e nou + surprinde-mă (28 dec)</div>
   </div>
 
   <div id="errorPopup" class="popup-backdrop">
@@ -1437,6 +1437,57 @@
       };
     }
 
+    // ===== Ce e nou + Surprinde-mă =====
+    const arePlayer = (r) => { const l = getLink(r) || ""; return l && !/^latest:/i.test(l); };
+    async function loadNoi(statusEl, contEl) {
+      document.getElementById("backToSub").style.display = "none";
+      document.title = "Ce e nou — Audioteca";
+      document.getElementById("titluContinut").textContent = "🆕 Adăugate recent";
+      contEl.innerHTML = "";
+      try {
+        const rows = await fetchTable("CONTINUT", "&order=id.desc&limit=60");
+        const list = (Array.isArray(rows) ? rows : []).filter(arePlayer).slice(0, 30);
+        if (!list.length) { statusEl.textContent = "Nu există încă nimic adăugat."; return; }
+        statusEl.style.display = "none";
+        list.forEach((item, idx) => addItemBox(contEl, item, idx));
+      } catch (err) { statusEl.textContent = "Eroare: " + err.message; }
+    }
+
+    let surprindeCache = null, surprindeUltim = null;
+    async function loadSurprinde(statusEl, contEl) {
+      document.getElementById("backToSub").style.display = "none";
+      document.title = "Surprinde-mă — Audioteca";
+      document.getElementById("titluContinut").textContent = "🎲 Ți-am ales ceva";
+      try {
+        if (!surprindeCache) {
+          let toate = [];
+          for (let off = 0; off < 50000; off += 1000) {
+            const rows = await fetchTable("CONTINUT", `&order=id.asc&limit=1000&offset=${off}`);
+            if (!Array.isArray(rows)) break;
+            toate = toate.concat(rows);
+            if (rows.length < 1000) break;
+          }
+          surprindeCache = toate.filter(arePlayer);
+        }
+        let candidati = surprindeCache.filter((r) => String(r.id) !== String(surprindeUltim));
+        if (!candidati.length) candidati = surprindeCache;
+        if (!candidati.length) { statusEl.style.display = "block"; statusEl.textContent = "Nu există încă nimic de ales."; return; }
+        const item = candidati[Math.floor(Math.random() * candidati.length)];
+        surprindeUltim = item.id;
+        destroyHls();
+        closeAllYt(null);
+        contEl.innerHTML = "";
+        statusEl.style.display = "none";
+        const nou = document.createElement("button");
+        nou.type = "button";
+        nou.textContent = "🎲 Încă una";
+        nou.style.cssText = "display:block;width:100%;margin:0 0 10px;padding:12px;min-height:48px;border-radius:8px;border:1px solid #555;background:#2b2b2b;color:#fff;font-weight:bold;font-size:15px;touch-action:manipulation";
+        nou.onclick = () => loadSurprinde(statusEl, contEl);
+        contEl.appendChild(nou);
+        addItemBox(contEl, item, 0);
+      } catch (err) { statusEl.style.display = "block"; statusEl.textContent = "Eroare: " + err.message; }
+    }
+
     // Căutare: caută în titlu și sursă (fără diacritice, mai multe cuvinte = toate trebuie să apară)
     const normCauta = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     async function loadSearch(q, statusEl, contEl) {
@@ -1525,6 +1576,16 @@
 
       if (params.get("fav") === "1") {
         await loadFavorites(statusEl, contEl);
+        return;
+      }
+
+      if (params.get("noi") === "1") {
+        await loadNoi(statusEl, contEl);
+        return;
+      }
+
+      if (params.get("surprinde") === "1") {
+        await loadSurprinde(statusEl, contEl);
         return;
       }
 
