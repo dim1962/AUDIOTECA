@@ -188,7 +188,7 @@
     <h2 id="titluContinut">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
-    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: Play mai sigur + sursă (28 dec)</div>
+    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: căutare (28 dec)</div>
   </div>
 
   <div id="errorPopup" class="popup-backdrop">
@@ -1333,6 +1333,80 @@
       }
     }
 
+    // Căutare: caută în titlu și sursă (fără diacritice, mai multe cuvinte = toate trebuie să apară)
+    const normCauta = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    async function loadSearch(q, statusEl, contEl) {
+      document.getElementById("backToSub").style.display = "none";
+      document.title = "Căutare — Audioteca";
+      document.getElementById("titluContinut").textContent = "🔍 Căutare";
+
+      const form = document.createElement("form");
+      form.style.cssText = "display:flex;gap:8px;margin:0 0 12px";
+      const inp = document.createElement("input");
+      inp.type = "search"; inp.value = q; inp.maxLength = 80; inp.placeholder = "Titlu sau sursă";
+      inp.style.cssText = "flex:1;min-width:0;padding:10px 12px;min-height:44px;border-radius:8px;border:1px solid #555;background:#1e1e1e;color:#fff;font-size:16px";
+      const go = document.createElement("button");
+      go.type = "submit"; go.textContent = "Caută";
+      go.style.cssText = "padding:10px 14px;min-height:44px;border-radius:8px;border:1px solid #555;background:#2b2b2b;color:#fff;font-weight:bold;font-size:14px";
+      form.append(inp, go);
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const v = inp.value.trim();
+        if (v) location.href = "continut.html?cauta=" + encodeURIComponent(v);
+      };
+      contEl.innerHTML = "";
+      contEl.appendChild(form);
+      const lista = document.createElement("div");
+      contEl.appendChild(lista);
+
+      const cuvinte = normCauta(q).split(/\s+/).filter(Boolean);
+      if (!cuvinte.length) { statusEl.style.display = "block"; statusEl.textContent = "Scrie un titlu sau o sursă."; return; }
+      try {
+        let toate = [];
+        for (let off = 0; off < 50000; off += 1000) {
+          const rows = await fetchTable("CONTINUT", `&order=id.asc&limit=1000&offset=${off}`);
+          if (!Array.isArray(rows)) break;
+          toate = toate.concat(rows);
+          if (rows.length < 1000) break;
+        }
+        const gasite = toate.filter((r) => {
+          const hay = normCauta(getTitle(r) + " " + getAuthor(r));
+          return cuvinte.every((c) => hay.includes(c));
+        });
+        const lim = 100;
+        const lista2 = sortAlpha(gasite).slice(0, lim);
+        if (!lista2.length) { statusEl.style.display = "block"; statusEl.textContent = `Nimic găsit pentru „${q}".`; return; }
+
+        // calea: Categorie › Subcategorie (dacă nu merge, rămâne fără)
+        let calea = {};
+        try {
+          const subs = await fetchTable("SUBCATEGORII", "&limit=1000");
+          const cats = await fetchTable("CATEGORII", "&limit=1000");
+          const cn = {}; cats.forEach((c) => { cn[c.id] = c.Name || c.name || ""; });
+          subs.forEach((x) => { calea[x.id] = (cn[x.categorie_id] ? cn[x.categorie_id] + " › " : "") + (x.Name || x.name || ""); });
+        } catch (_) {}
+
+        statusEl.style.display = "block";
+        statusEl.textContent = gasite.length > lim ? `${gasite.length} rezultate (primele ${lim}). Scrie mai precis.` : `${gasite.length} rezultat${gasite.length === 1 ? "" : "e"}.`;
+        lista2.forEach((item, idx) => {
+          addItemBox(lista, item, idx);
+          const box = lista.lastElementChild;
+          const cale = calea[item.subcategorie_id];
+          if (box && cale) {
+            const d = document.createElement("div");
+            d.className = "autor";
+            d.style.opacity = "0.7";
+            d.textContent = "În: " + cale;
+            const left = box.querySelector(".row-header > div");
+            if (left) left.appendChild(d);
+          }
+        });
+      } catch (err) {
+        statusEl.style.display = "block";
+        statusEl.textContent = "Eroare: " + err.message;
+      }
+    }
+
     async function loadContent() {
       const params = new URLSearchParams(window.location.search);
       const subId = params.get("subId");
@@ -1347,6 +1421,11 @@
 
       if (params.get("fav") === "1") {
         await loadFavorites(statusEl, contEl);
+        return;
+      }
+
+      if (params.get("cauta") != null) {
+        await loadSearch((params.get("cauta") || "").trim(), statusEl, contEl);
         return;
       }
 
