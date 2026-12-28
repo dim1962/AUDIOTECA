@@ -163,6 +163,14 @@
     #continut .progress-bar-bg { height: 10px; }
     #continut .progress-time { font-size: 11px; margin-top: 3px; }
     #continut audio { margin-top: 4px; }
+    #continut .titlu-line { display: flex; align-items: flex-start; gap: 6px; }
+    #continut .titlu-line > b { flex: 1 1 auto; }
+    #continut .fav-btn { flex: 0 0 auto; min-height: 30px; min-width: 34px; padding: 0 4px; background: none; border: none; font-size: 22px; line-height: 1; color: #777; cursor: pointer; }
+    #continut .fav-btn.on { color: #f2c200; }
+    #continut .propus { opacity: 0.9; border: 1px dashed #666; }
+    #continut .propus .stare { font-size: 12px; color: #e8c07a; margin-top: 3px; }
+    #continut .propus .url-txt { font-size: 11px; color: #999; word-break: break-all; margin-top: 3px; }
+    #continut .sect { margin: 14px 2px 4px; font-size: 14px; font-weight: bold; letter-spacing: 0.04em; color: #ddd; }
     .autor { font-size: 12px; color: #b8b8b8; margin-top: 1px; line-height: 1.25; }
 
     @media (min-width: 600px) {
@@ -180,7 +188,7 @@
     <h2 id="titluContinut">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
-    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: beep prin audio + citește doar textul mic (28 dec)</div>
+    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: favorite + propuneri + voce (28 dec)</div>
   </div>
 
   <div id="errorPopup" class="popup-backdrop">
@@ -362,6 +370,28 @@
 
     function getAuthor(item) {
       return String(item.autor || item.Autor || item.AUTOR || "").trim();
+    }
+
+    // ---- favorite (salvate pe acest telefon) și propuneri proprii ----
+    const LS_FAV = "audioteca_fav", LS_PROP = "audioteca_propuneri";
+    const lsGet = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || "[]"); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
+    const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+    const escH = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    const isFav = (id) => lsGet(LS_FAV).some((x) => String(x) === String(id));
+    function toggleFav(id) {
+      const l = lsGet(LS_FAV).filter((x) => String(x) !== String(id));
+      if (l.length === lsGet(LS_FAV).length) l.push(id);
+      lsSet(LS_FAV, l);
+      return l.some((x) => String(x) === String(id));
+    }
+    function makeStar(id, onChange) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "fav-btn";
+      const paint = () => { const on = isFav(id); b.textContent = on ? "★" : "☆"; b.classList.toggle("on", on); b.title = on ? "Scoate din favorite" : "Adaugă la favorite"; };
+      paint();
+      b.onclick = () => { toggleFav(id); paint(); if (onChange) onChange(); };
+      return b;
     }
 
     function getYtId(url) {
@@ -872,13 +902,39 @@
         return 560;
       };
 
+      // alege cea mai bună voce românească: premium > enhanced > neuronală/online > restul > compactă
+      const voiceTxt = (v) => ((v.name || "") + " " + (v.voiceURI || "")).toLowerCase();
+      const voiceScore = (v) => {
+        const t = voiceTxt(v);
+        let s = 0;
+        if (/premium/.test(t)) s += 5;
+        if (/enhanced|improved/.test(t)) s += 4;
+        if (/natural|neural|online/.test(t)) s += 4;
+        if (/google/.test(t)) s += 2;
+        if (/compact/.test(t)) s -= 2;
+        if (/^ro[-_]ro$/i.test(v.lang || "")) s += 1;
+        return s;
+      };
       const pickVoice = () => {
         try {
           const ro = synth.getVoices().filter((v) => /^ro([-_]|$)/i.test(v.lang));
-          const score = (v) => (/natural|neural|enhanced|premium|online|google/i.test(v.name || "") ? 2 : 0) - (/compact/i.test(v.name || "") ? 1 : 0);
-          return ro.sort((a, b) => score(b) - score(a))[0] || null;
+          return ro.sort((a, b) => voiceScore(b) - voiceScore(a))[0] || null;
         } catch (_) { return null; }
       };
+      const voiceLine = document.createElement("div");
+      voiceLine.className = "autor";
+      voiceLine.style.marginTop = "4px";
+      holder.appendChild(voiceLine);
+      const paintVoice = () => {
+        const v = pickVoice();
+        if (!v) { voiceLine.textContent = "Voce: implicită a telefonului (nu am găsit una românească în listă)"; return; }
+        const t = voiceTxt(v);
+        const q = /premium/.test(t) ? "premium" : /enhanced|improved/.test(t) ? "îmbunătățită" : /natural|neural|online/.test(t) ? "neuronală" : /compact/.test(t) ? "standard/compactă" : "";
+        const n = synth.getVoices().filter((x) => /^ro([-_]|$)/i.test(x.lang)).length;
+        voiceLine.textContent = "Voce: " + (v.name || "?") + (q ? " (" + q + ")" : "") + " · " + n + (n === 1 ? " voce românească găsită" : " voci românești găsite");
+      };
+      paintVoice();
+      try { synth.addEventListener("voiceschanged", paintVoice); } catch (_) {}
       const finish = () => { playing = false; idx = 0; frac = 0; setBtn(); wrap.classList.remove("visible"); paintBar(); };
 
       // după fiecare știre: beep, apoi următoarea (până se termină lista)
@@ -1057,6 +1113,116 @@
       attachAudioPlayer(audioEl, link, headerEl, div, hls);
     }
 
+    function addItemBox(contEl, item, idx, opts = {}) {
+      const div = document.createElement("div");
+      div.className = "box";
+      const header = document.createElement("div");
+      header.className = "row-header";
+      const left = document.createElement("div");
+      const tl = document.createElement("div");
+      tl.className = "titlu-line";
+      const bt = document.createElement("b");
+      bt.textContent = getTitle(item);
+      tl.appendChild(bt);
+      if (item.id != null) tl.appendChild(makeStar(item.id, opts.onFavChange));
+      left.appendChild(tl);
+      if (getAuthor(item)) {
+        const au = document.createElement("div");
+        au.className = "autor";
+        au.textContent = "Autor: " + getAuthor(item);
+        left.appendChild(au);
+      }
+      header.appendChild(left);
+      div.appendChild(header);
+      const link = getLink(item);
+      if (link) buildPlayer(link, div, header, idx);
+      contEl.appendChild(div);
+    }
+
+    async function loadFavorites(statusEl, contEl) {
+      document.getElementById("backToSub").style.display = "none";
+      document.title = "Favorite — Audioteca";
+      document.getElementById("titluContinut").textContent = "★ Favorite";
+      const favIds = lsGet(LS_FAV);
+      const props = lsGet(LS_PROP);
+      contEl.innerHTML = "";
+      let shown = 0;
+
+      // propuneri aprobate între timp (același link a apărut în catalog) -> se comportă ca elemente normale
+      const aprobate = [];
+      const asteapta = [];
+      for (const p of props) {
+        try {
+          const rr = await fetchTable("CONTINUT", `&URL=eq.${encodeURIComponent(p.url)}&limit=1`);
+          if (Array.isArray(rr) && rr.length) { aprobate.push(rr[0]); continue; }
+        } catch (_) {}
+        asteapta.push(p);
+      }
+      if (aprobate.length) {
+        // propunerile aprobate se curăță din lista de așteptare
+        lsSet(LS_PROP, props.filter((p) => !aprobate.some((r) => getLink(r) === p.url)));
+      }
+
+      let favRows = [];
+      if (favIds.length) {
+        try {
+          const ids = favIds.map((x) => encodeURIComponent(String(x))).join(",");
+          favRows = await fetchTable("CONTINUT", `&id=in.(${ids})&limit=1000`);
+          if (!Array.isArray(favRows)) favRows = [];
+        } catch (err) {
+          statusEl.textContent = "Eroare: " + err.message;
+          return;
+        }
+      }
+      const toate = sortAlpha(favRows);
+      statusEl.style.display = "none";
+      toate.forEach((item, idx) => { addItemBox(contEl, item, idx, { onFavChange: () => {} }); shown++; });
+
+      const noi = aprobate.filter((r) => !toate.some((t) => String(t.id) === String(r.id)));
+      if (noi.length) {
+        const h = document.createElement("div");
+        h.className = "sect";
+        h.textContent = "Propunerile mele aprobate";
+        contEl.appendChild(h);
+        noi.forEach((item, i) => { addItemBox(contEl, item, 1000 + i); shown++; });
+      }
+
+      if (asteapta.length) {
+        const h = document.createElement("div");
+        h.className = "sect";
+        h.textContent = "Propunerile mele (în așteptare)";
+        contEl.appendChild(h);
+        asteapta.forEach((p) => {
+          const div = document.createElement("div");
+          div.className = "box propus";
+          const t = document.createElement("div");
+          const b = document.createElement("b");
+          b.textContent = p.titlu;
+          t.appendChild(b);
+          if (p.autor) { const au = document.createElement("div"); au.className = "autor"; au.textContent = "Autor: " + p.autor; t.appendChild(au); }
+          const st = document.createElement("div");
+          st.className = "stare";
+          st.textContent = "În așteptarea aprobării · vizibil doar pentru tine";
+          const u = document.createElement("div");
+          u.className = "url-txt";
+          u.textContent = p.url;
+          const del = document.createElement("button");
+          del.type = "button";
+          del.textContent = "Șterge din listă";
+          del.style.marginTop = "6px";
+          del.onclick = () => { lsSet(LS_PROP, lsGet(LS_PROP).filter((x) => x.url !== p.url)); div.remove(); };
+          div.append(t, st, u, del);
+          contEl.appendChild(div);
+          shown++;
+        });
+      }
+
+      if (!shown) {
+        statusEl.style.display = "block";
+        statusEl.textContent = "Nu ai încă favorite. Apasă ☆ lângă un element ca să-l adaugi aici.";
+      }
+    }
+
     async function loadContent() {
       const params = new URLSearchParams(window.location.search);
       const subId = params.get("subId");
@@ -1064,14 +1230,19 @@
       const catId = params.get("catId") || "";
       const catNume = params.get("catNume") || "";
 
-      document.getElementById("backToSub").href = `subcategorii.html?${new URLSearchParams({ catId, nume: catNume }).toString()}`;
-      document.title = `${numeSub} — Audioteca`;
-      document.getElementById("titluContinut").textContent = catNume ? `${catNume} / ${numeSub}` : numeSub;
-
       const statusEl = document.getElementById("status");
       const contEl = document.getElementById("continut");
       destroyHls();
       closeAllYt(null);
+
+      if (params.get("fav") === "1") {
+        await loadFavorites(statusEl, contEl);
+        return;
+      }
+
+      document.getElementById("backToSub").href = `subcategorii.html?${new URLSearchParams({ catId, nume: catNume }).toString()}`;
+      document.title = `${numeSub} — Audioteca`;
+      document.getElementById("titluContinut").textContent = catNume ? `${catNume} / ${numeSub}` : numeSub;
 
       try {
         const rows = await fetchTable("CONTINUT", subId ? `&subcategorie_id=eq.${encodeURIComponent(subId)}&limit=1000` : "&limit=1000");
@@ -1090,19 +1261,7 @@
 
         statusEl.style.display = "none";
         contEl.innerHTML = "";
-
-        list.forEach((item, idx) => {
-          const div = document.createElement("div");
-          div.className = "box";
-          const header = document.createElement("div");
-          header.className = "row-header";
-          header.innerHTML = `<div><b>${getTitle(item)}</b>${getAuthor(item) ? `<div class="autor">Autor: ${getAuthor(item)}</div>` : ""}</div>`;
-          div.appendChild(header);
-
-          const link = getLink(item);
-          if (link) buildPlayer(link, div, header, idx);
-          contEl.appendChild(div);
-        });
+        list.forEach((item, idx) => addItemBox(contEl, item, idx));
       } catch (err) {
         statusEl.textContent = `Eroare: ${err.message}`;
       }
