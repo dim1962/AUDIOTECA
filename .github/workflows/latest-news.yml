@@ -1,12 +1,9 @@
 name: Actualizeaza ultimele stiri
 on:
   schedule:
-    # Ore in UTC. Jurnalele RFI sunt la 10h00 si 13h00 (ora Romaniei = UTC+2 iarna, UTC+3 vara).
-    # Rulari la :10, :30, :50 dupa fiecare jurnal, valabile atat iarna cat si vara.
-    - cron: "10,30,50 7,8,10,11 * * *"
-    # Stirile Euronews: verificare de 2 ori pe ora (GitHub mai intarzie sau sare rulari). Scriptul actualizeaza
-    # o singura data pe fiecare interval de 3 ore al Romaniei (0-3, 3-6, 6-9, ... 21-24), la prima rulare din interval.
-    - cron: "5,35 * * * *"
+    # La fiecare ora (ora UTC; la fel iarna si vara), de doua ori pe ora ca sa acopere rulari intarziate sau sarite de GitHub.
+    # Scriptul verifica ambele surse (RFI Jurnale si Euronews) si salveaza doar daca a aparut ceva nou.
+    - cron: "12,42 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -16,20 +13,13 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    env:
-      PROGRAM: ${{ github.event.schedule }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - name: Citeste paginile
-        run: |
-          case "$PROGRAM" in
-            "5,35 "*) node scripts/latest-news.mjs euronews-3h ;;
-            "")     node scripts/latest-news.mjs ;;
-            *)      node scripts/latest-news.mjs rfi ;;
-          esac
+        run: node scripts/latest-news.mjs
       - name: Salveaza daca s-a schimbat
         if: always()
         run: |
