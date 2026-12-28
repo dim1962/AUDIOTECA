@@ -40,6 +40,13 @@
     .cauta { display: flex; gap: 8px; margin: 0 0 16px; }
     .cauta input { flex: 1; min-width: 0; padding: 10px 12px; min-height: 44px; border-radius: 8px; border: 1px solid #555; background: #1e1e1e; color: #fff; font-size: 16px; }
     .cauta button { padding: 10px 14px; min-height: 44px; border-radius: 8px; border: 1px solid #555; background: #2b2b2b; color: #fff; font-weight: bold; font-size: 14px; touch-action: manipulation; }
+    .continua { margin: 0 0 16px; }
+    .continua .titlu-sec { font-size: 13px; letter-spacing: 0.06em; color: #bbb; margin: 0 0 6px; font-weight: bold; }
+    .continua .rand { display: flex; gap: 6px; margin-bottom: 6px; }
+    .continua .rand a { flex: 1; min-width: 0; text-decoration: none; color: #fff; background: #2b593f; border: 1px solid #3d7a57; border-radius: 8px; padding: 9px 12px; min-height: 44px; touch-action: manipulation; }
+    .continua .rand a b { display: block; font-size: 14px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .continua .rand a span { font-size: 12px; color: #cfe8d9; }
+    .continua .rand button { flex: 0 0 44px; border-radius: 8px; border: 1px solid #555; background: #2b2b2b; color: #ddd; font-size: 16px; touch-action: manipulation; }
     .section-title {
       margin: 0 0 14px;
       font-size: 20px;
@@ -107,6 +114,7 @@
       <input type="search" name="cauta" id="qCauta" maxlength="80" placeholder="Caută după titlu sau sursă" autocomplete="off">
       <button type="submit">🔍 Caută</button>
     </form>
+    <div id="continua" class="continua" style="display:none"></div>
     <div class="section-title">CATEGORII</div>
     <div id="status" class="box">Se încarcă categoriile...</div>
     <div id="categorii"></div>
@@ -219,6 +227,49 @@
     }
 
     window.addEventListener("DOMContentLoaded", incarcaCategorii);
+
+    // „Continuă ascultarea": ce ai început și nu ai terminat (se salvează din pagina cu conținut)
+    function mmss(t) { t = Math.max(0, Math.floor(t || 0)); const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60; const p = (x) => String(x).padStart(2, "0"); return (h ? h + ":" + p(m) : p(m)) + ":" + p(s); }
+    function deseneazaContinua() {
+      const el = document.getElementById("continua");
+      let lista = [];
+      try { lista = JSON.parse(localStorage.getItem("audioteca_ultim") || "[]"); } catch (_) {}
+      if (!Array.isArray(lista)) lista = [];
+      lista = lista.filter((x) => x && x.id && x.titlu).slice(0, 3);
+      el.innerHTML = "";
+      if (!lista.length) { el.style.display = "none"; return; }
+      el.style.display = "block";
+      const h = document.createElement("div");
+      h.className = "titlu-sec";
+      h.textContent = "CONTINUĂ ASCULTAREA";
+      el.appendChild(h);
+      lista.forEach((x) => {
+        const r = document.createElement("div");
+        r.className = "rand";
+        const a = document.createElement("a");
+        a.href = "continut.html?" + new URLSearchParams({ reia: x.id, la: x.pos || 0 }).toString();
+        const b = document.createElement("b");
+        b.textContent = x.titlu;
+        const sp = document.createElement("span");
+        sp.textContent = "la " + mmss(x.pos) + " din " + mmss(x.dur);
+        a.append(b, sp);
+        const del = document.createElement("button");
+        del.type = "button";
+        del.title = "Scoate din listă";
+        del.textContent = "✕";
+        del.onclick = () => {
+          try {
+            const v = JSON.parse(localStorage.getItem("audioteca_ultim") || "[]").filter((y) => String(y.id) !== String(x.id));
+            localStorage.setItem("audioteca_ultim", JSON.stringify(v));
+          } catch (_) {}
+          deseneazaContinua();
+        };
+        r.append(a, del);
+        el.appendChild(r);
+      });
+    }
+    window.addEventListener("DOMContentLoaded", deseneazaContinua);
+
 
     // nu trimite căutarea goală
     document.getElementById("formCauta").addEventListener("submit", (e) => {
