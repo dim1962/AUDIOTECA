@@ -188,7 +188,7 @@
     <h2 id="titluContinut">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
-    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: căutare (28 dec)</div>
+    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: continuă ascultarea (28 dec)</div>
   </div>
 
   <div id="errorPopup" class="popup-backdrop">
@@ -1226,6 +1226,7 @@
     function addItemBox(contEl, item, idx, opts = {}) {
       const div = document.createElement("div");
       div.className = "box";
+      if (item.id != null && !/^latest:/i.test(getLink(item) || "")) { div.dataset.itemId = String(item.id); div.dataset.titlu = getTitle(item); div.dataset.autor = getAuthor(item) || ""; }
       const header = document.createElement("div");
       header.className = "row-header";
       const left = document.createElement("div");
@@ -1333,6 +1334,109 @@
       }
     }
 
+    // ===== Ultimul ascultat: ține minte unde ai rămas (doar la conținut lung, > 5 minute) =====
+    const LS_ULTIM = "audioteca_ultim";
+    function ultimGet() { try { const v = JSON.parse(localStorage.getItem(LS_ULTIM) || "[]"); return Array.isArray(v) ? v : []; } catch (_) { return []; } }
+    function ultimSet(v) { try { localStorage.setItem(LS_ULTIM, JSON.stringify(v.slice(0, 5))); } catch (_) {} }
+    function ultimSalveaza(box, pos, dur) {
+      try {
+        if (!box || !box.dataset || !box.dataset.itemId) return;
+        if (!isFinite(pos) || !isFinite(dur) || dur < 300) return;      // scurt sau live: nu se ține minte
+        const id = box.dataset.itemId;
+        let lista = ultimGet().filter((x) => String(x.id) !== id);
+        if (pos < 10) { ultimSet(lista); return; }
+        if (pos / dur > 0.97) { ultimSet(lista); return; }               // terminat
+        lista.unshift({ id: id, titlu: box.dataset.titlu || "", autor: box.dataset.autor || "", pos: Math.floor(pos), dur: Math.floor(dur), t: Date.now() });
+        ultimSet(lista);
+      } catch (_) {}
+    }
+    function ultimSterge(box) {
+      try { if (box && box.dataset && box.dataset.itemId) ultimSet(ultimGet().filter((x) => String(x.id) !== box.dataset.itemId)); } catch (_) {}
+    }
+    (function () {
+      const boxDe = (el) => (el && el.closest ? el.closest(".box") : null);
+      const salveazaAudio = (a) => { try { ultimSalveaza(boxDe(a), a.currentTime, a.duration); } catch (_) {} };
+      const salveazaYt = () => {
+        try {
+          Object.keys(ytPlayers).forEach((id) => {
+            if (ytStates[id] !== "playing" || !ytReady[id]) return;
+            const p = ytPlayers[id];
+            if (!p || typeof p.getCurrentTime !== "function") return;
+            const btn = document.querySelector(`[data-yt-toggle="${id}"]`);
+            ultimSalveaza(boxDe(btn), p.getCurrentTime(), p.getDuration());
+          });
+        } catch (_) {}
+      };
+      const salveazaTot = () => {
+        document.querySelectorAll("audio").forEach((a) => { if (!a.paused) salveazaAudio(a); });
+        salveazaYt();
+      };
+      let ultimT = 0;
+      document.addEventListener("timeupdate", (e) => {
+        if (!(e.target instanceof HTMLAudioElement)) return;
+        const n = Date.now();
+        if (n - ultimT < 5000) return;
+        ultimT = n;
+        salveazaAudio(e.target);
+      }, true);
+      document.addEventListener("pause", (e) => { if (e.target instanceof HTMLAudioElement && !e.target.ended) salveazaAudio(e.target); }, true);
+      document.addEventListener("ended", (e) => { if (e.target instanceof HTMLAudioElement) ultimSterge(boxDe(e.target)); }, true);
+      setInterval(salveazaYt, 5000);
+      document.addEventListener("visibilitychange", () => { if (document.hidden) salveazaTot(); });
+      window.addEventListener("pagehide", salveazaTot);
+    })();
+
+    // Pagina „Continuă": un singur element, cu buton care pornește de unde ai rămas
+    async function loadResume(id, la, statusEl, contEl) {
+      document.getElementById("backToSub").style.display = "none";
+      document.title = "Continuă — Audioteca";
+      document.getElementById("titluContinut").textContent = "▶ Continuă ascultarea";
+      contEl.innerHTML = "";
+      let item = null;
+      try {
+        const rows = await fetchTable("CONTINUT", `&id=eq.${encodeURIComponent(id)}&limit=1`);
+        item = Array.isArray(rows) && rows.length ? rows[0] : null;
+      } catch (err) { statusEl.textContent = "Eroare: " + err.message; return; }
+      if (!item) {
+        ultimSet(ultimGet().filter((x) => String(x.id) !== String(id)));
+        statusEl.textContent = "Elementul nu mai există în catalog.";
+        return;
+      }
+      statusEl.style.display = "none";
+      addItemBox(contEl, item, 0);
+      const box = contEl.lastElementChild;
+      const pos = Math.max(0, parseInt(la, 10) || 0);
+      if (!box || pos < 10) return;
+
+      const btnR = document.createElement("button");
+      btnR.type = "button";
+      btnR.textContent = "▶ Continuă de la " + fmtTime(pos);
+      btnR.style.cssText = "display:block;width:100%;margin:0 0 10px;padding:12px;min-height:48px;border-radius:8px;border:1px solid #3d7a57;background:#2b593f;color:#fff;font-weight:bold;font-size:15px;touch-action:manipulation";
+      contEl.insertBefore(btnR, box);
+      btnR.onclick = () => {
+        const play = box.querySelector(".play-btn[data-yt-toggle], .play-btn");
+        const a = box.querySelector("audio");
+        if (!play) return;
+        play.click();                                   // în aceeași atingere, ca să pornească pe iPhone
+        if (a) {
+          const sari = () => { try { a.currentTime = pos; } catch (_) {} };
+          if (a.readyState >= 1) sari(); else a.addEventListener("loadedmetadata", sari, { once: true });
+        } else if (play.dataset.ytToggle) {
+          const idu = play.dataset.ytToggle;
+          let n = 0;
+          const t = setInterval(() => {
+            n++;
+            try {
+              const p = ytPlayers[idu];
+              if (ytReady[idu] && p && p.getPlayerState && p.getPlayerState() === 1) { p.seekTo(pos, true); clearInterval(t); return; }
+            } catch (_) {}
+            if (n > 40) clearInterval(t);
+          }, 300);
+        }
+        btnR.style.display = "none";
+      };
+    }
+
     // Căutare: caută în titlu și sursă (fără diacritice, mai multe cuvinte = toate trebuie să apară)
     const normCauta = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     async function loadSearch(q, statusEl, contEl) {
@@ -1421,6 +1525,11 @@
 
       if (params.get("fav") === "1") {
         await loadFavorites(statusEl, contEl);
+        return;
+      }
+
+      if (params.get("reia")) {
+        await loadResume(params.get("reia"), params.get("la"), statusEl, contEl);
         return;
       }
 
