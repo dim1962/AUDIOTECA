@@ -44,7 +44,7 @@
       <form id="f" autocomplete="off">
         <label for="url">Linkul (YouTube sau audio direct)</label>
         <input id="url" type="url" inputmode="url" placeholder="https://..." required maxlength="500">
-        <div class="hint">Trebuie să înceapă cu https://. La un link YouTube, titlul și sursa se completează singure.</div>
+        <div class="hint">Trebuie să înceapă cu https://. La un link YouTube, titlul și sursa (numele canalului) se completează singure.</div>
 
         <label for="titlu">Titlu</label>
         <input id="titlu" type="text" maxlength="120" required placeholder="De ex. Jurnal de seară">
@@ -121,19 +121,21 @@
 
     // la link YouTube: completează singure sursa și titlul (dacă nu le-ai scris tu)
     const ytId = (u) => { const m = String(u).match(/(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : null; };
-    let ultimulYt = "";
+    let ultimulYt = "", sursaAuto = "";
     async function completeazaYt() {
       const u = $("url").value.trim();
       const id = ytId(u);
       if (!id || id === ultimulYt) return;
       ultimulYt = id;
-      if (!$("sursa").value.trim()) $("sursa").value = "YouTube";
-      if ($("titlu").value.trim()) return;
+      { const v = $("sursa").value.trim(); if (!v || v === sursaAuto) { $("sursa").value = "YouTube"; sursaAuto = "YouTube"; } }
       try {
         const r = await fetch("https://noembed.com/embed?url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id));
         const j = await r.json();
         if (j && j.title && !$("titlu").value.trim()) $("titlu").value = String(j.title).slice(0, 120);
-      } catch (_) { /* dacă nu merge, scrii titlul tu */ }
+        // autor = numele canalului de pe YouTube; dacă n-a scris altceva omul, înlocuiește "YouTube"
+        const s0 = $("sursa").value.trim();
+        if (j && j.author_name && (!s0 || s0 === sursaAuto)) { sursaAuto = String(j.author_name).slice(0, 120); $("sursa").value = sursaAuto; }
+      } catch (_) { /* dacă nu merge, scrii tu titlul și sursa */ }
     }
     $("url").addEventListener("input", completeazaYt);
     $("url").addEventListener("change", completeazaYt);
