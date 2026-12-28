@@ -64,6 +64,11 @@
 
         <label for="sub">Subcategorie</label>
         <select id="sub" required disabled><option value="">Alege întâi categoria</option></select>
+        <div id="subNouaWrap" style="display:none">
+          <label for="subNoua">Numele subcategoriei noi</label>
+          <input id="subNoua" type="text" maxlength="60" placeholder="De ex. Povești pentru copii">
+          <div class="hint">Administratorul o verifică; linkul tău va fi pus în ea sau în cea mai potrivită subcategorie existentă.</div>
+        </div>
 
         <div class="hp" aria-hidden="true">
           <label for="site">Nu completa acest câmp</label>
@@ -152,6 +157,19 @@
         o.textContent = nameOf(s);
         sub.appendChild(o);
       });
+      if (cid) {
+        const alta = document.createElement("option");
+        alta.value = "__noua__";
+        alta.textContent = "＋ Altă subcategorie (propun una nouă)";
+        sub.appendChild(alta);
+      }
+      $("subNouaWrap").style.display = "none";
+      $("subNoua").value = "";
+    });
+    $("sub").addEventListener("change", () => {
+      const noua = $("sub").value === "__noua__";
+      $("subNouaWrap").style.display = noua ? "block" : "none";
+      if (!noua) $("subNoua").value = "";
     });
 
     function show(kind, html) {
@@ -171,10 +189,13 @@
       const titlu = $("titlu").value.trim();
       const autor = $("sursa").value.trim();
       const subId = $("sub").value;
+      const subNoua = $("subNoua").value.trim().replace(/[<>]/g, "");
+      const esteNoua = subId === "__noua__";
 
       if (!/^https:\/\/[^\s<>"]+$/i.test(url)) return show("err", "Linkul trebuie să înceapă cu https:// și să nu conțină spații.");
       if (titlu.length < 3) return show("err", "Titlul e prea scurt.");
       if (!subId) return show("err", "Alege categoria și subcategoria.");
+      if (esteNoua && subNoua.length < 2) return show("err", "Scrie numele subcategoriei noi (minimum 2 litere).");
 
       // limită pe dispozitiv: o propunere la 30 de secunde, cel mult 10 pe zi
       const mine = lsGet(LS_PROP);
@@ -193,18 +214,21 @@
         const r = await fetch(`${SUPABASE_URL}/rest/v1/PROPUNERI`, {
           method: "POST",
           headers: { ...H, "Content-Type": "application/json", Prefer: "return=minimal" },
-          body: JSON.stringify({ url, titlu, autor: autor || null, subcategorie_id: Number(subId) }),
+          body: JSON.stringify(esteNoua
+            ? { url, titlu, autor: autor || null, subcategorie_id: null, categorie_id: Number($("cat").value), subcategorie_noua: subNoua }
+            : { url, titlu, autor: autor || null, subcategorie_id: Number(subId) }),
         });
         if (!r.ok) {
           let det = "";
           try { det = (await r.json()).message || ""; } catch (_) {}
           throw new Error(det || "HTTP " + r.status);
         }
-        mine.push({ t: now, url, titlu, autor, subcategorie_id: Number(subId) });
+        mine.push({ t: now, url, titlu, autor, subcategorie_id: esteNoua ? null : Number(subId) });
         lsSet(LS_PROP, mine);
         $("f").reset();
         $("sub").disabled = true;
         $("sub").innerHTML = '<option value="">Alege întâi categoria</option>';
+        $("subNouaWrap").style.display = "none";
         show("ok", "Mulțumim! Propunerea ta „" + esc(titlu) + "” e în așteptare. O vezi în <a href=\"continut.html?fav=1\">Favorite → Propunerile mele</a>.");
       } catch (e) {
         show("err", "Nu s-a putut trimite: " + esc(e.message));
