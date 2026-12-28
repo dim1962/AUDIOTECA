@@ -34,6 +34,7 @@ jobs:
         if: always()
         continue-on-error: true
         run: |
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           mkdir -p voices
           B=https://huggingface.co/rhasspy/piper-voices/resolve/main/ro/ro_RO/mihai/medium
           [ -s voices/ro_RO-mihai-medium.onnx ] || curl -fL --retry 3 -o voices/ro_RO-mihai-medium.onnx "$B/ro_RO-mihai-medium.onnx"
