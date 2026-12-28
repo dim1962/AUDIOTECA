@@ -20,12 +20,32 @@ jobs:
           node-version: 20
       - name: Citeste paginile
         run: node scripts/latest-news.mjs
+      - uses: actions/setup-python@v5
+        if: always()
+        with:
+          python-version: "3.11"
+      - name: Voce romaneasca (Piper) - memoreaza modelul
+        if: always()
+        uses: actions/cache@v4
+        with:
+          path: voices
+          key: piper-ro-mihai-medium-v1
+      - name: Genereaza vocea pentru stiri
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p voices
+          B=https://huggingface.co/rhasspy/piper-voices/resolve/main/ro/ro_RO/mihai/medium
+          [ -s voices/ro_RO-mihai-medium.onnx ] || curl -fL --retry 3 -o voices/ro_RO-mihai-medium.onnx "$B/ro_RO-mihai-medium.onnx"
+          [ -s voices/ro_RO-mihai-medium.onnx.json ] || curl -fL --retry 3 -o voices/ro_RO-mihai-medium.onnx.json "$B/ro_RO-mihai-medium.onnx.json"
+          pip install piper-tts
+          python scripts/voce-stiri.py
       - name: Salveaza daca s-a schimbat
         if: always()
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add data/latest.json
+          git add -A data
           git diff --cached --quiet && exit 0
           git commit -m "Actualizare ultimele stiri"
           for i in 1 2 3; do
