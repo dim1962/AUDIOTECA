@@ -37,6 +37,9 @@
       text-decoration: none; display: flex; align-items: center; justify-content: center; touch-action: manipulation;
     }
     .top-actions a:active { background: #383838; }
+    .cauta { display: flex; gap: 8px; margin: 0 0 16px; }
+    .cauta input { flex: 1; min-width: 0; padding: 10px 12px; min-height: 44px; border-radius: 8px; border: 1px solid #555; background: #1e1e1e; color: #fff; font-size: 16px; }
+    .cauta button { padding: 10px 14px; min-height: 44px; border-radius: 8px; border: 1px solid #555; background: #2b2b2b; color: #fff; font-weight: bold; font-size: 14px; touch-action: manipulation; }
     .section-title {
       margin: 0 0 14px;
       font-size: 20px;
@@ -100,6 +103,10 @@
 <body>
   <div class="app-wrap">
     <div class="site-brand">AUDIOTECA</div>
+    <form class="cauta" id="formCauta" action="continut.html" method="get">
+      <input type="search" name="cauta" id="qCauta" maxlength="80" placeholder="Caută după titlu sau sursă" autocomplete="off">
+      <button type="submit">🔍 Caută</button>
+    </form>
     <div class="section-title">CATEGORII</div>
     <div id="status" class="box">Se încarcă categoriile...</div>
     <div id="categorii"></div>
@@ -212,6 +219,11 @@
     }
 
     window.addEventListener("DOMContentLoaded", incarcaCategorii);
+
+    // nu trimite căutarea goală
+    document.getElementById("formCauta").addEventListener("submit", (e) => {
+      if (!document.getElementById("qCauta").value.trim()) e.preventDefault();
+    });
 
     // La revenirea în pagină (ex. telefon): reîncarcă singură lista, ca să nu rămână veche.
     (function () {
