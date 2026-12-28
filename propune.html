@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Propune un link — AUDIOTECA</title>
+  <style>
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { font-family: Arial, sans-serif; margin: 0; padding: 14px; background: #111; color: #f5f5f5; overflow-x: hidden; }
+    .app-wrap { width: 100%; max-width: 720px; margin: 0 auto; }
+    .nav-btn {
+      display: inline-flex; align-items: center; padding: 10px 14px; min-height: 44px; border-radius: 8px;
+      border: 1px solid #555; background: #2b2b2b; color: #fff; font-weight: bold; font-size: 14px;
+      letter-spacing: 0.05em; text-decoration: none; cursor: pointer; margin: 14px 8px 12px 0; touch-action: manipulation;
+    }
+    h2 { margin: 6px 0 14px; font-size: 20px; letter-spacing: 0.04em; }
+    .box { background: #1e1e1e; padding: 14px; border-radius: 8px; margin-bottom: 12px; }
+    label { display: block; margin: 12px 0 5px; font-size: 14px; font-weight: bold; }
+    .hint { font-size: 12px; color: #aaa; margin-top: 4px; line-height: 1.35; }
+    input[type=text], input[type=url], select {
+      width: 100%; padding: 11px 12px; font-size: 16px; border-radius: 8px; border: 1px solid #555;
+      background: #262626; color: #fff;
+    }
+    button.send {
+      margin-top: 16px; width: 100%; min-height: 46px; border-radius: 8px; border: 1px solid #3d7a57;
+      background: #2b593f; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; touch-action: manipulation;
+    }
+    button.send:disabled { opacity: 0.55; cursor: default; }
+    .msg { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 14px; line-height: 1.4; }
+    .msg.ok { background: #1f3a2b; border: 1px solid #3d7a57; }
+    .msg.err { background: #3a1f1f; border: 1px solid #7a3d3d; }
+    .msg a { color: #9fd0ff; }
+    .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <a class="nav-btn" href="index.html">← Categorii</a>
+    <h2>Propune un link</h2>
+    <div class="box">
+      <div class="hint" style="margin-top:0">Propunerea ajunge la administrator și apare pentru toți abia după ce este verificată. Până atunci o vezi doar tu, în „Favorite”, la „Propunerile mele”.</div>
+
+      <form id="f" autocomplete="off">
+        <label for="url">Linkul (YouTube sau audio direct)</label>
+        <input id="url" type="url" inputmode="url" placeholder="https://..." required maxlength="500">
+        <div class="hint">Trebuie să înceapă cu https://</div>
+
+        <label for="titlu">Titlu</label>
+        <input id="titlu" type="text" maxlength="120" required placeholder="De ex. Jurnal de seară">
+
+        <label for="autor">Autor (opțional)</label>
+        <input id="autor" type="text" maxlength="120">
+
+        <label for="cat">Categorie</label>
+        <select id="cat" required><option value="">Se încarcă...</option></select>
+
+        <label for="sub">Subcategorie</label>
+        <select id="sub" required disabled><option value="">Alege întâi categoria</option></select>
+
+        <div class="hp" aria-hidden="true">
+          <label for="site">Nu completa acest câmp</label>
+          <input id="site" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <button class="send" id="send" type="submit">Trimite propunerea</button>
+      </form>
+      <div id="msg"></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://pwjbxowexjaxmnddraos.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_s6F5SVxvEJ-wkUATyd4t2w_6G2aP--Q";
+    const H = { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + SUPABASE_ANON_KEY };
+    const LS_PROP = "audioteca_propuneri";
+
+    const $ = (id) => document.getElementById(id);
+    const nameOf = (r) => String(r.Name || r.name || r.nume || r.Nume || r.titlu || ("#" + r.id));
+    const byName = (a, b) => nameOf(a).localeCompare(nameOf(b), "ro", { sensitivity: "base" });
+    const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch (_) { return []; } };
+    const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+
+    async function rows(table, extra = "") {
+      const out = [];
+      for (let off = 0; ; off += 1000) {
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*&order=id.asc&limit=1000&offset=${off}${extra}`, { headers: H });
+        if (!r.ok) throw new Error(table + ": HTTP " + r.status);
+        const part = await r.json();
+        out.push(...part);
+        if (part.length < 1000) break;
+      }
+      return out;
+    }
+
+    let SUBS = [];
+    (async function init() {
+      try {
+        const [cats, subs] = await Promise.all([rows("CATEGORII"), rows("SUBCATEGORII")]);
+        SUBS = subs;
+        const sel = $("cat");
+        sel.innerHTML = '<option value="">Alege categoria</option>';
+        cats.sort(byName).forEach((c) => {
+          const o = document.createElement("option");
+          o.value = c.id;
+          o.textContent = nameOf(c);
+          sel.appendChild(o);
+        });
+      } catch (e) {
+        $("cat").innerHTML = '<option value="">Nu s-au putut încărca categoriile</option>';
+        show("err", "Nu m-am putut conecta la catalog: " + e.message);
+      }
+    })();
+
+    $("cat").addEventListener("change", () => {
+      const sub = $("sub");
+      const cid = $("cat").value;
+      sub.innerHTML = '<option value="">Alege subcategoria</option>';
+      sub.disabled = !cid;
+      SUBS.filter((s) => String(s.categorie_id) === String(cid)).sort(byName).forEach((s) => {
+        const o = document.createElement("option");
+        o.value = s.id;
+        o.textContent = nameOf(s);
+        sub.appendChild(o);
+      });
+    });
+
+    function show(kind, html) {
+      const m = $("msg");
+      m.innerHTML = "";
+      const d = document.createElement("div");
+      d.className = "msg " + kind;
+      d.innerHTML = html;
+      m.appendChild(d);
+    }
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    $("f").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      if ($("site").value) { show("ok", "Mulțumim!"); return; } // câmp-capcană pentru roboți
+      const url = $("url").value.trim();
+      const titlu = $("titlu").value.trim();
+      const autor = $("autor").value.trim();
+      const subId = $("sub").value;
+
+      if (!/^https:\/\/[^\s<>"]+$/i.test(url)) return show("err", "Linkul trebuie să înceapă cu https:// și să nu conțină spații.");
+      if (titlu.length < 3) return show("err", "Titlul e prea scurt.");
+      if (!subId) return show("err", "Alege categoria și subcategoria.");
+
+      // limită pe dispozitiv: o propunere la 30 de secunde, cel mult 10 pe zi
+      const mine = lsGet(LS_PROP);
+      const now = Date.now();
+      if (mine.some((p) => now - p.t < 30000)) return show("err", "Așteaptă puțin între două propuneri.");
+      if (mine.filter((p) => now - p.t < 86400000).length >= 10) return show("err", "Ai trimis deja 10 propuneri azi. Revino mâine.");
+
+      $("send").disabled = true;
+      try {
+        // există deja în catalog?
+        const ex = await fetch(`${SUPABASE_URL}/rest/v1/CONTINUT?select=id&URL=eq.${encodeURIComponent(url)}&limit=1`, { headers: H });
+        if (ex.ok && (await ex.json()).length) {
+          show("ok", "Acest link există deja în catalog. Îl poți găsi în subcategoria aleasă și îl poți pune la favorite.");
+          return;
+        }
+        const r = await fetch(`${SUPABASE_URL}/rest/v1/PROPUNERI`, {
+          method: "POST",
+          headers: { ...H, "Content-Type": "application/json", Prefer: "return=minimal" },
+          body: JSON.stringify({ url, titlu, autor: autor || null, subcategorie_id: Number(subId) }),
+        });
+        if (!r.ok) {
+          let det = "";
+          try { det = (await r.json()).message || ""; } catch (_) {}
+          throw new Error(det || "HTTP " + r.status);
+        }
+        mine.push({ t: now, url, titlu, autor, subcategorie_id: Number(subId) });
+        lsSet(LS_PROP, mine);
+        $("f").reset();
+        $("sub").disabled = true;
+        $("sub").innerHTML = '<option value="">Alege întâi categoria</option>';
+        show("ok", "Mulțumim! Propunerea ta „" + esc(titlu) + "” e în așteptare. O vezi în <a href=\"continut.html?fav=1\">Favorite → Propunerile mele</a>.");
+      } catch (e) {
+        show("err", "Nu s-a putut trimite: " + esc(e.message));
+      } finally {
+        $("send").disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
