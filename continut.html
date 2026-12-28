@@ -188,7 +188,7 @@
     <h2 id="titluContinut">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
-    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: voce Piper + favorite + propuneri (28 dec)</div>
+    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: voce Piper + diagnostic voce (28 dec)</div>
   </div>
 
   <div id="errorPopup" class="popup-backdrop">
@@ -957,14 +957,24 @@
       holder.appendChild(voiceLine);
       const paintVoice = () => {
         const v = pickVoice();
-        if (!v) { voiceLine.textContent = "Voce: implicită a telefonului (nu am găsit una românească în listă)"; return; }
+        if (!v) { voiceLine.textContent = "Voce de rezervă (telefon): implicită (nu am găsit una românească în listă)"; return; }
         const t = voiceTxt(v);
         const q = /premium/.test(t) ? "premium" : /enhanced|improved/.test(t) ? "îmbunătățită" : /natural|neural|online/.test(t) ? "neuronală" : /compact/.test(t) ? "standard/compactă" : "";
         const n = synth.getVoices().filter((x) => /^ro([-_]|$)/i.test(x.lang)).length;
-        voiceLine.textContent = "Voce: " + (v.name || "?") + (q ? " (" + q + ")" : "") + " · " + n + (n === 1 ? " voce românească găsită" : " voci românești găsite");
+        voiceLine.textContent = "Voce de rezervă (telefon): " + (v.name || "?") + (q ? " (" + q + ")" : "") + " · " + n + (n === 1 ? " voce românească găsită" : " voci românești găsite");
       };
       paintVoice();
       try { synth.addEventListener("voiceschanged", paintVoice); } catch (_) {}
+      const nowLine = document.createElement("div");
+      nowLine.className = "autor";
+      nowLine.style.marginTop = "2px";
+      holder.appendChild(nowLine);
+      const hasAudio = items.some((x) => x.audio);
+      nowLine.textContent = hasAudio ? "Citire principală: voce Piper (fișiere audio)" : "Citire: vocea telefonului (nu sunt încă fișiere audio)";
+      const errTxt = (a, e) => {
+        const er = a && a.error;
+        return (er && er.code ? "cod " + er.code : "") + (e && e.name ? " " + e.name : "") + (er && er.message ? " " + er.message : "");
+      };
       const finish = () => { playing = false; idx = 0; frac = 0; setBtn(); wrap.classList.remove("visible"); paintBar(); };
 
       // după fiecare știre: beep, apoi următoarea (până se termină lista)
@@ -989,15 +999,17 @@
           if (!na) { na = new Audio(); na.preload = "auto"; }
           na.onended = () => { if (my === token && playing) { idx++; speakCurrent(); } };
           na.ontimeupdate = () => { if (my === token && na.duration > 0) { frac = Math.min(1, na.currentTime / na.duration); paintBar(); } };
-          na.onerror = () => { if (my === token && playing) { showSkip(false); speakVoice(it, my); } };
+          na.onerror = () => { if (my === token && playing) { showSkip(false); nowLine.textContent = "Acum se citește cu vocea telefonului: fișierul audio nu a pornit (" + errTxt(na) + ")"; speakVoice(it, my); } };
           na.src = it.audio;
           showSkip(true);
           setMedia();
+          nowLine.textContent = "Acum se citește cu: voce Piper (Mihai)";
           const pr = na.play();
-          if (pr && pr.catch) pr.catch(() => { if (my === token && playing) { showSkip(false); speakVoice(it, my); } });
+          if (pr && pr.catch) pr.catch((e) => { if (my === token && playing) { showSkip(false); nowLine.textContent = "Acum se citește cu vocea telefonului: redarea audio a fost refuzată (" + errTxt(na, e) + ")"; speakVoice(it, my); } });
           return;
         }
         showSkip(false);
+        nowLine.textContent = "Acum se citește cu vocea telefonului (această știre nu are fișier audio)";
         speakVoice(it, ++token);
       }
 
