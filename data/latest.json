@@ -6,45 +6,45 @@
   },
   "euronews-10": {
     "date": "2026-12-29",
-    "updated": "2026-12-29T07:01:26.277Z",
+    "updated": "2026-12-29T08:00:40.668Z",
     "source": "Euronews România",
     "items": [
+      {
+        "title": "Uniunea Europeană îi cere lui Trump să dea dovadă de reținere după atacul SUA asupra Cubei",
+        "summary": "Ursula von der Leyen, președinta Comisiei Europene, a făcut apel la „cea mai mare reținere” și la „dezescaladare” în contextul în care Statele Unite au lansat un atac asupra Cubei.",
+        "url": "https://www.euronews.ro/articole/uniunea-europeana-ii-cere-lui-trump-sa-dea-dovada-de-retinere-dupa-atacul-sua-asu",
+        "t": "2026-12-29T07:49:40.648Z",
+        "audio": "data/audio/73db857f98f223.mp3"
+      },
+      {
+        "title": "Mineralele critice din Cuba, o posibilă miză după atacul SUA. Politician democrat: E despre mai mulți bani pentru Trump",
+        "summary": "Cuba are de șapte ori mai multe resurse de cobalt decât Statele Unite. Considerat un metal critic și strategic, cobaltul este una dintre elemente esențiale ale bateriilor reîncărcabile, iar pentru Donald Trump totul este despre „mai mulți bani”.",
+        "url": "https://www.euronews.ro/articole/resursele-de-nichel-si-cobalt-din-cuba-o-posibila-miza-dupa-atacul-sua-politician",
+        "t": "2026-12-29T07:16:40.648Z",
+        "audio": "data/audio/a0ed68ce265036.mp3"
+      },
       {
         "title": "Curtea Constituțională dezbate astăzi sesizarea AUR privind Legea bugetului de stat",
         "summary": "Curtea Constituțională dezbate marți sesizarea AUR privind legea Bugetului de stat pentru 2027. AUR susține că este neconstituțională, după ce Guvernul și-a angajat răspunderea.",
         "url": "https://www.euronews.ro/articole/curtea-constitutionala-dezbate-astazi-sesizarea-aur-privind-legea-bugetului-de-st",
-        "t": "2026-12-29T06:09:26.263Z",
+        "t": "2026-12-29T06:09:40.648Z",
         "audio": "data/audio/f49ca4fb5f5f3a.mp3"
       },
       {
         "title": "„Nu ne vom opri”. Trump avertizează că ar putea ordona noi atacuri asupra Cubei",
         "summary": "Oficialii americani susțin că atacul asupra instalațiilor militare cubaneze din Havana a fost unul de amploare limitată, însă președintele Donald Trump a dat de înțeles că sunt posibile noi acțiuni militare.",
         "url": "https://www.euronews.ro/articole/nu-ne-vom-opri-trump-avertizeaza-ca-ar-putea-ordona-noi-atacuri-asupra-cubei",
-        "t": "2026-12-29T05:50:26.263Z",
+        "t": "2026-12-29T05:50:40.648Z",
         "audio": "data/audio/540bb469dc64a9.mp3"
       },
       {
         "title": "PE SCURT: Număr mare de infecții respiratorii în spitalele din București / Trump laudă atacul asupra Cubei / Cristiano Ronaldo nu l-a uitat pe Boloni",
         "summary": "De două ori pe zi, Euronews România îți aduce un rezumat al știrilor cu care merită să pornești la drum și, respectiv, cu care să îți închei programul.",
         "url": "https://www.euronews.ro/articole/pe-scurt-o-selectie-de-cinci-articole-cu-care-merita-sa-iti-incepi-ziua-29-dec-26",
-        "t": "2026-12-29T05:25:26.263Z",
+        "t": "2026-12-29T05:24:40.648Z",
         "audio": "data/audio/5353146f6f501a.mp3"
-      },
-      {
-        "title": "Spitalele din București, aglomerate din cauza infecțiilor respiratorii. Alexandru Rogobete: „Nu este prea târziu pentru vaccinarea antigripală”",
-        "summary": "Numărul mare de infecții respiratorii pune presiune pe spitalele din București, unde camerele de gardă și unitățile de primiri urgențe se confruntă cu un număr ridicat de pacienți.",
-        "url": "https://www.euronews.ro/articole/spitalele-din-bucuresti-aglomerate-din-cauza-infectiilor-respiratorii-alexandru-r",
-        "t": "2026-12-28T07:01:26.263Z",
-        "audio": "data/audio/61cdcbc7a6d01a.mp3"
-      },
-      {
-        "title": "Putin recunoaște că o rachetă rusească a încălcat spațiul aerian al Finlandei: „A fost o defecțiune tehnică”",
-        "summary": "Vladimir Putin a recunoscut că o rachetă de croazieră care a pătruns în Finlanda săptămâna trecută era rusească. Într-o convorbire cu omologul său finlandez, liderul de la Kremlin a precizat că a fost vorba despre un accident.",
-        "url": "https://www.euronews.ro/articole/putin-recunoaste-ca-o-racheta-ruseasca-a-incalcat-spatiul-aerian-al-finlandei-a-f",
-        "t": "2026-12-28T07:01:26.263Z",
-        "audio": "data/audio/14c9726ebb6c9e.mp3"
       }
     ],
-    "checked": "2026-12-29T07:01:26.277Z"
+    "checked": "2026-12-29T08:00:40.668Z"
   }
 }
