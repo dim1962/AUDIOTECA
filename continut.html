@@ -188,7 +188,7 @@
     <h2 id="titluContinut">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
-    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: surprinde-mă clarificat (28 dec)</div>
+    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: ora verificării știrilor (28 dec)</div>
   </div>
 
   <div id="errorPopup" class="popup-backdrop">
@@ -790,10 +790,11 @@
 
       let when = "";
       try {
-        if (e.updated) when = " · actualizat " + new Date(e.updated).toLocaleString("ro-RO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+        const tVerif = e.checked || e.updated;   // ultima verificare (chiar dacă nu au apărut știri noi)
+        if (tVerif) when = " · actualizat " + new Date(tVerif).toLocaleString("ro-RO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
       } catch (_) {}
       note.textContent = "Știrile de azi" + (e.source ? " · " + e.source : "") + when;
-      if (e.updated && Date.now() - new Date(e.updated).getTime() > 36 * 36e5) {
+      if ((e.checked || e.updated) && Date.now() - new Date(e.checked || e.updated).getTime() > 36 * 36e5) {
         holder.appendChild(mkMsg("Atenție: știrile nu s-au actualizat de mai mult de o zi.", "#e8c07a"));
       }
       if (!items.length) { holder.appendChild(mkMsg("Nu sunt știri disponibile momentan.")); return; }
