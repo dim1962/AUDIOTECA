@@ -5,46 +5,46 @@
     "title": "Jurnalul de luni, 28 decembrie 2026, 13h00"
   },
   "euronews-10": {
-    "date": "2026-12-28",
-    "updated": "2026-12-28T22:00:43.479Z",
+    "date": "2026-12-29",
+    "updated": "2026-12-29T06:00:38.842Z",
     "source": "Euronews România",
     "items": [
+      {
+        "title": "„Nu ne vom opri”. Trump avertizează că ar putea ordona noi atacuri asupra Cubei",
+        "summary": "Oficialii americani susțin că atacul asupra instalațiilor militare cubaneze din Havana a fost unul de amploare limitată, însă președintele Donald Trump a dat de înțeles că sunt posibile noi acțiuni militare.",
+        "url": "https://www.euronews.ro/articole/nu-ne-vom-opri-trump-avertizeaza-ca-ar-putea-ordona-noi-atacuri-asupra-cubei",
+        "t": "2026-12-29T05:50:38.828Z",
+        "audio": "data/audio/540bb469dc64a9.mp3"
+      },
+      {
+        "title": "PE SCURT: Număr mare de infecții respiratorii în spitalele din București / Trump laudă atacul asupra Cubei / Cristiano Ronaldo nu l-a uitat pe Boloni",
+        "summary": "De două ori pe zi, Euronews România îți aduce un rezumat al știrilor cu care merită să pornești la drum și, respectiv, cu care să îți închei programul.",
+        "url": "https://www.euronews.ro/articole/pe-scurt-o-selectie-de-cinci-articole-cu-care-merita-sa-iti-incepi-ziua-29-dec-26",
+        "t": "2026-12-29T05:24:38.828Z",
+        "audio": "data/audio/5353146f6f501a.mp3"
+      },
       {
         "title": "Spitalele din București, aglomerate din cauza infecțiilor respiratorii. Alexandru Rogobete: „Nu este prea târziu pentru vaccinarea antigripală”",
         "summary": "Numărul mare de infecții respiratorii pune presiune pe spitalele din București, unde camerele de gardă și unitățile de primiri urgențe se confruntă cu un număr ridicat de pacienți.",
         "url": "https://www.euronews.ro/articole/spitalele-din-bucuresti-aglomerate-din-cauza-infectiilor-respiratorii-alexandru-r",
-        "t": "2026-12-27T22:00:43.461Z",
+        "t": "2026-12-28T06:00:38.828Z",
         "audio": "data/audio/61cdcbc7a6d01a.mp3"
       },
       {
         "title": "Putin recunoaște că o rachetă rusească a încălcat spațiul aerian al Finlandei: „A fost o defecțiune tehnică”",
-        "summary": "Vladimir Putin a recunoscut că o rachetă de croazieră care a pătruns în Finlanda săptămâna trecută era rusească. Într-o convorbire cu omologul său finlandez, liderul de la Kiev a precizat că a fost vorba despre un accident.",
+        "summary": "Vladimir Putin a recunoscut că o rachetă de croazieră care a pătruns în Finlanda săptămâna trecută era rusească. Într-o convorbire cu omologul său finlandez, liderul de la Kremlin a precizat că a fost vorba despre un accident.",
         "url": "https://www.euronews.ro/articole/putin-recunoaste-ca-o-racheta-ruseasca-a-incalcat-spatiul-aerian-al-finlandei-a-f",
-        "t": "2026-12-27T22:00:43.461Z",
-        "audio": "data/audio/c62dbfebad518f.mp3"
+        "t": "2026-12-28T06:00:38.828Z",
+        "audio": "data/audio/14c9726ebb6c9e.mp3"
       },
       {
         "title": "Cristiano Ronaldo nu l-a uitat pe Ladislau Boloni. Gestul special făcut de starul portughez pentru antrenorul român, la gala de la Dubai",
         "summary": "Cristiano Ronaldo l-a ales pe Ladislau Boloni să îi înmâneze trofeul pentru întreaga carieră, la gala Globe Soccer Awards din Dubai, în semn de recunoștință pentru șansa primită la Sporting Lisabona, în urmă cu 24 de ani.",
         "url": "https://www.euronews.ro/articole/cristiano-ronaldo-nu-l-a-uitat-pe-ladislau-boloni-gestul-special-facut-de-starul",
-        "t": "2026-12-27T22:00:43.461Z",
+        "t": "2026-12-28T06:00:38.828Z",
         "audio": "data/audio/c5b897c17539c8.mp3"
-      },
-      {
-        "title": "MAE evită să condamne atacul SUA asupra Cubei. Ce mesaj transmite România după intervenția militară americană",
-        "summary": "Ministerul Afacerilor Externe anunță că 18 cetățeni români figurează ca rezidenți în Cuba, în contextul tensiunilor provocate de atacurile Statelor Unite asupra insulei.",
-        "url": "https://www.euronews.ro/articole/mae-anunt-despre-romanii-din-cuba-dupa-atacul-sua-18-sunt-rezidenti-pe-insula-nic",
-        "t": "2026-12-27T22:00:43.461Z",
-        "audio": "data/audio/8694e79a7e928a.mp3"
-      },
-      {
-        "title": "Președintele Cubei acuză SUA că încearcă să distrugă poporul cubanez: „Nu vom renunța să ne apărăm țara”",
-        "summary": "Președintele Cubei, Miguel Díaz-Canel, a lansat acuzații dure la adresa administrației americane, susținând că politica Washingtonului urmărește „exterminarea” poporului cubanez.",
-        "url": "https://www.euronews.ro/articole/presedintele-cubei-acuza-sua-ca-incearca-sa-distruga-poporul-cubanez-nu-vom-renun",
-        "t": "2026-12-27T22:00:43.461Z",
-        "audio": "data/audio/1d42d63e02ac2a.mp3"
       }
     ],
-    "checked": "2026-12-29T05:00:42.632Z"
+    "checked": "2026-12-29T06:00:38.842Z"
   }
 }
