@@ -188,7 +188,7 @@
     <h2 id="titluContinut">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
-    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: ora verificării știrilor (28 dec)</div>
+    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: fără info despre voce (28 dec)</div>
   </div>
 
   <div id="errorPopup" class="popup-backdrop">
@@ -980,6 +980,7 @@
       const voiceLine = document.createElement("div");
       voiceLine.className = "autor";
       voiceLine.style.marginTop = "4px";
+      voiceLine.style.display = "none";   // informații despre voce: ascunse pentru utilizator
       holder.appendChild(voiceLine);
       const paintVoice = () => {
         const v = pickVoice();
@@ -994,6 +995,7 @@
       const nowLine = document.createElement("div");
       nowLine.className = "autor";
       nowLine.style.marginTop = "2px";
+      nowLine.style.display = "none";     // informații despre voce: ascunse pentru utilizator
       holder.appendChild(nowLine);
       const hasAudio = items.some((x) => x.audio);
       nowLine.textContent = hasAudio ? "Citire principală: voce Piper (fișiere audio)" : "Citire: vocea telefonului (nu sunt încă fișiere audio)";
