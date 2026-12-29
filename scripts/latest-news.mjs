@@ -262,6 +262,7 @@ async function main() {
       const core = (l) => JSON.stringify((l || []).map(({ title, summary, url }) => ({ title, summary, url })));
       const same = prev && core(prev.items) === core(items);
       const nou = same ? { ...prev } : { date: new Date().toISOString().slice(0, 10), updated: new Date().toISOString(), source: NEWS.nume, items };
+      nou.checked = new Date().toISOString(); // ora ultimei verificări (se schimbă la fiecare rulare, chiar fără știri noi)
       if (slot) nou.slot = slot; // intervalul de 3 ore pentru care s-a făcut verificarea
       out[NEWS.id] = nou;
       console.log(NEWS.id, "->", items.length, "știri;", same ? "neschimbate" : "actualizate");
