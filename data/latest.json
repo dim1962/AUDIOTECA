@@ -6,80 +6,87 @@
   },
   "euronews-10": {
     "date": "2026-12-29",
-    "updated": "2026-12-29T09:00:39.392Z",
+    "updated": "2026-12-29T10:00:44.358Z",
     "source": "Euronews România",
     "items": [
+      {
+        "title": "Mongolia are un nou lider spiritual: un copil de 11 ani, considerat reîncarnarea unei figuri sacre",
+        "summary": "Mongolia are un nou lider spiritual: un băiat în vârstă de 11 ani, recunoscut drept a zecea reîncarnare a lui Jebtsundamba Khutuktu, cunoscut și sub numele de Bogd Gegeen.",
+        "url": "https://www.euronews.ro/articole/mongolia-are-un-nou-lider-spiritual-un-copil-de-11-ani-considerat-reincarnarea-un",
+        "t": "2026-12-29T09:46:44.344Z",
+        "audio": "data/audio/f559f6a2acf8fb.mp3"
+      },
       {
         "title": "Alerte aeriene repetate în Tulcea și Galați. Avioane F-16, ridicate de la sol de trei ori",
         "summary": "Mai multe mesaje RO-Alert au fost transmise, în noaptea de luni spre marți și cursul dimineții, populației din județele Tulcea și Galați, după ce mai multe obiecte aeriene au fost detectate în apropierea granției României cu Ucraina.",
         "url": "https://www.euronews.ro/articole/alerte-aeriene-repetate-in-tulcea-si-galati-avioane-f-16-ridicate-de-la-sol-de-trei-ori",
-        "t": "2026-12-29T08:51:39.381Z",
+        "t": "2026-12-29T08:51:44.344Z",
         "audio": "data/audio/54f60ef43e79da.mp3"
       },
       {
         "title": "VIDEO Regimul cubanez și-a mobilizat susținătorii într-un marș, la Havana. Președintele Cubei, în haine militare la Ambasada SUA",
         "summary": "Într-un gest de sfidare a președintelui american și un exercițiu de imagine în fața poporului, liderul cubanez a ieșit aseară la un marș prin Havana alături de susținătorii regimului.",
         "url": "https://www.euronews.ro/articole/regimul-cubanez-si-a-mobilizat-sustinatorii-intr-un-mars-la-havana-presedintele-c",
-        "t": "2026-12-29T08:32:39.381Z",
+        "t": "2026-12-29T08:31:44.344Z",
         "audio": "data/audio/1bdb082682fd17.mp3"
       },
       {
         "title": "Surse: Șoferul acuzat că a lovit cu mașina două femei în București ar fi vrut să facă mai multe victime. Expertiză psihiatrică, cerută de anchetatori",
         "summary": "Bărbatul de 25 de ani ar fi vrut să facă mai multe victime în blocul în care a intrat după producerea accidentului, au precizat surse din rândul anchetatorilor pentru Euronews România",
         "url": "https://www.euronews.ro/articole/doua-tinere-grav-ranite-pe-o-trecere-de-pietoni-din-bucuresti-soferul-a-fugit-de-la-locul-accidentului",
-        "t": "2026-12-29T08:18:39.381Z",
+        "t": "2026-12-29T08:18:44.344Z",
         "audio": "data/audio/5c929a63414ade.mp3"
       },
       {
         "title": "Grecia: Măștile de protecție redevin obligatorii în spitalele publice, pe fondul valului de gripă și COVID-19",
         "summary": "Purtarea măștilor de protecție în spațiile interioare ale spitalelor din cadrul Sistemului Național de Sănătate (ESY) din Grecia a devenit obligatorie, pe fondul intensificării circulației virusurilor gripale și a coronavirusului.",
         "url": "https://www.euronews.ro/articole/grecia-reintroduce-obligativitatea-purtarii-mastilor-in-spitale-pe-fondul-cresterii-cazurilor-de-gripa-si-covid-19",
-        "t": "2026-12-29T08:13:39.381Z",
+        "t": "2026-12-29T08:13:44.344Z",
         "audio": "data/audio/4cd688f0f2e8cd.mp3"
       },
       {
         "title": "Voucherele de vacanță cresc la 1.000 de lei din 2027. În ce condiții sunt acordate salariaților",
         "summary": "Valoarea voucherelor de vacanță va crește în 2027 cu 25%, de la 800 la 1000 de lei. Acestea se acordă salariaților din instituțiile publice care au un salariu net lunar de sub 6000 de lei, plafon care se menține neschimbat și anul viitor.",
         "url": "https://www.euronews.ro/articole/voucherele-de-vacanta-cresc-la-1000-de-lei-din-2027-in-ce-conditii-sunt-acordate",
-        "t": "2026-12-29T08:03:39.381Z",
+        "t": "2026-12-29T08:02:44.344Z",
         "audio": "data/audio/91fd3268e216eb.mp3"
       },
       {
         "title": "Uniunea Europeană îi cere lui Trump să dea dovadă de reținere după atacul SUA asupra Cubei",
         "summary": "Ursula von der Leyen, președinta Comisiei Europene, a făcut apel la „cea mai mare reținere” și la „dezescaladare” în contextul în care Statele Unite au lansat un atac asupra Cubei.",
         "url": "https://www.euronews.ro/articole/uniunea-europeana-ii-cere-lui-trump-sa-dea-dovada-de-retinere-dupa-atacul-sua-asu",
-        "t": "2026-12-29T07:49:39.381Z",
+        "t": "2026-12-29T07:49:44.344Z",
         "audio": "data/audio/73db857f98f223.mp3"
       },
       {
         "title": "Mineralele critice din Cuba, o posibilă miză după atacul SUA. Politician democrat: E despre mai mulți bani pentru Trump",
         "summary": "Cuba are de șapte ori mai multe resurse de cobalt decât Statele Unite. Considerat un metal critic și strategic, cobaltul este una dintre elemente esențiale ale bateriilor reîncărcabile, iar pentru Donald Trump totul este despre „mai mulți bani”.",
         "url": "https://www.euronews.ro/articole/resursele-de-nichel-si-cobalt-din-cuba-o-posibila-miza-dupa-atacul-sua-politician",
-        "t": "2026-12-29T07:16:39.381Z",
+        "t": "2026-12-29T07:15:44.344Z",
         "audio": "data/audio/a0ed68ce265036.mp3"
       },
       {
         "title": "Curtea Constituțională dezbate astăzi sesizarea AUR privind Legea bugetului de stat",
         "summary": "Curtea Constituțională dezbate marți sesizarea AUR privind legea Bugetului de stat pentru 2027. AUR susține că este neconstituțională, după ce Guvernul și-a angajat răspunderea.",
         "url": "https://www.euronews.ro/articole/curtea-constitutionala-dezbate-astazi-sesizarea-aur-privind-legea-bugetului-de-st",
-        "t": "2026-12-29T06:09:39.381Z",
+        "t": "2026-12-29T06:09:44.344Z",
         "audio": "data/audio/f49ca4fb5f5f3a.mp3"
       },
       {
         "title": "„Nu ne vom opri”. Trump avertizează că ar putea ordona noi atacuri asupra Cubei",
         "summary": "Oficialii americani susțin că atacul asupra instalațiilor militare cubaneze din Havana a fost unul de amploare limitată, însă președintele Donald Trump a dat de înțeles că sunt posibile noi acțiuni militare.",
         "url": "https://www.euronews.ro/articole/nu-ne-vom-opri-trump-avertizeaza-ca-ar-putea-ordona-noi-atacuri-asupra-cubei",
-        "t": "2026-12-29T05:50:39.381Z",
+        "t": "2026-12-29T05:49:44.344Z",
         "audio": "data/audio/540bb469dc64a9.mp3"
       },
       {
         "title": "PE SCURT: Număr mare de infecții respiratorii în spitalele din București / Trump laudă atacul asupra Cubei / Cristiano Ronaldo nu l-a uitat pe Boloni",
         "summary": "De două ori pe zi, Euronews România îți aduce un rezumat al știrilor cu care merită să pornești la drum și, respectiv, cu care să îți închei programul.",
         "url": "https://www.euronews.ro/articole/pe-scurt-o-selectie-de-cinci-articole-cu-care-merita-sa-iti-incepi-ziua-29-dec-26",
-        "t": "2026-12-29T05:24:39.381Z",
+        "t": "2026-12-29T05:24:44.344Z",
         "audio": "data/audio/5353146f6f501a.mp3"
       }
     ],
-    "checked": "2026-12-29T09:00:39.392Z"
+    "checked": "2026-12-29T10:00:44.358Z"
   }
 }
