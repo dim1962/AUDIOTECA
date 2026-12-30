@@ -6,150 +6,164 @@
   },
   "euronews-10": {
     "date": "2026-12-30",
-    "updated": "2026-12-30T17:00:40.761Z",
+    "updated": "2026-12-30T18:00:45.373Z",
     "source": "Euronews România",
     "items": [
+      {
+        "title": "Ursula von der Leyen, mesaj la 20 de ani de la aderarea României la UE: „Europa s-a îndrăgostit de frumoasa voastră țară”",
+        "summary": "„Europa s-a îndrăgostit de frumoasa voastră țară. Iar ce este mai bun abia urmează.” Este mesajul transmis de președinta Comisiei Europene, Ursula von der Leyen, cu prilejul împlinirii a 20 de ani de la aderarea României la Uniunea Europeană.",
+        "url": "https://www.euronews.ro/articole/ursula-von-der-leyen-mesaj-la-20-de-ani-de-la-aderarea-romaniei-la-ue-europa-s-a",
+        "t": "2026-12-30T17:43:45.352Z",
+        "audio": "data/audio/38f22c905c3c32.mp3"
+      },
+      {
+        "title": "Cristian Tudor Popescu, în această seară la „Vocile care contează”. Reacția jurnalistului la plângerile penale ale AUR",
+        "summary": "Cristian Tudor Popescu reacționează în această seară, de la ora 21:00, în emisiunea „Vocile care contează”, moderată de jurnalista Paula Rusu.",
+        "url": "https://www.euronews.ro/articole/cristian-tudor-popescu-in-aceasta-seara-la-vocile-care-conteaza-reactia-jurnalist",
+        "t": "2026-12-30T17:05:45.352Z",
+        "audio": "data/audio/fa4d03feb7832f.mp3"
+      },
       {
         "title": "Petardele și artificiile de Revelion, un pericol pentru oameni și animale. Confiscări masive și restricții în Europa",
         "summary": "Înaintea petrecerilor de Anul Nou, autoritățile europene trag un semnal de alarmă cu privire la riscurile utilizării petardelor și artificiilor.",
         "url": "https://www.euronews.ro/articole/petardele-si-artificiile-de-revelion-un-pericol-pentru-oameni-si-animale-confisca",
-        "t": "2026-12-30T16:50:40.741Z",
+        "t": "2026-12-30T16:50:45.352Z",
         "audio": "data/audio/a85edfe34e5f6d.mp3"
       },
       {
         "title": "Aglomerație în piețe înainte de Revelion. Ce preparate preferă românii pentru masa dintre ani",
         "summary": "Românii sunt pe ultima sută de metri cu pregătirile pentru Revelion. Piețele din Capitală s-au aglomerat, iar cumpărătorii își fac ultimele provizii pentru masa festivă.",
         "url": "https://www.euronews.ro/articole/aglomeratie-in-piete-inainte-de-revelion-ce-preparate-prefera-romanii-pentru-masa",
-        "t": "2026-12-30T16:20:40.741Z",
+        "t": "2026-12-30T16:20:45.352Z",
         "audio": "data/audio/1e0cd5e7ec36b9.mp3"
       },
       {
         "title": "AUR a depus plângeri penale împotriva unor intelectuali, jurnaliști și demnitari. Printre cei vizați, Gabriel Liiceanu și Cristian Tudor Popescu",
         "summary": "Intelectuali, jurnaliști și demnitari au ajuns pe lista neagră a AUR. Partidul a depus trei plângeri penale pentru trădare, înaltă trădare și incitare la ură, care îi vizează pe 15 oameni din spațiul public.",
         "url": "https://www.euronews.ro/articole/aur-a-depus-plangeri-penale-impotriva-unor-intelectuali-jurnalisti-si-demnitari-p",
-        "t": "2026-12-30T15:50:40.741Z",
+        "t": "2026-12-30T15:50:45.352Z",
         "audio": "data/audio/866b14ac8e3aa3.mp3"
       },
       {
         "title": "UPDATE Surse: Cine este șoferul de 25 de ani suspectat de atacurile din București. Noi detalii despre viața sa",
         "summary": "Șoferul de 25 de ani suspectat că a comis atacurile din București și-a recunoscut faptele și a cooperat cu procurorii în timpul audierilor, potrivit surselor Euronews România.",
         "url": "https://www.euronews.ro/articole/noi-detalii-despre-atacurile-din-bucuresti-soferul-de-25-de-ani-ar-fi-virat-spre",
-        "t": "2026-12-30T15:39:40.741Z",
+        "t": "2026-12-30T15:39:45.352Z",
         "audio": "data/audio/45fc69f8be1f41.mp3"
       },
       {
         "title": "Planeta ajunge la 8,34 miliarde de locuitori. Cum arată populația lumii la finalul lui 2026",
         "summary": "Populația mondială va ajunge la 8,34 miliarde de locuitori la sfârșitul anului 2026, cu aproximativ 110 milioane mai mult decât în urmă cu un an, potrivit unei estimări publicate miercuri de Fundația Germană pentru Populația Mondială (DSW).",
         "url": "https://www.euronews.ro/articole/planeta-ajunge-la-834-miliarde-de-locuitori-cum-arata-populatia-lumii-la-finalul",
-        "t": "2026-12-30T15:10:40.741Z",
+        "t": "2026-12-30T15:10:45.352Z",
         "audio": "data/audio/8861a99416fa1e.mp3"
       },
       {
         "title": "Peste 320 de tone de petarde și artificii, confiscate înainte de Revelion. Ce materiale pirotehnice pot folosi legal românii",
         "summary": "Polițiștii au confiscat peste 320 de tone de articole pirotehnice în urma unor operațiuni de amploare desfășurate la nivel național înainte de Revelion.",
         "url": "https://www.euronews.ro/articole/peste-320-de-tone-de-petarde-si-artificii-confiscate-inainte-de-revelion-ce-mater",
-        "t": "2026-12-30T14:40:40.741Z",
+        "t": "2026-12-30T14:40:45.352Z",
         "audio": "data/audio/76481e107f8dc0.mp3"
       },
       {
         "title": "Două aeronave F-16, ridicate de la sol după detectarea unor contacte radar în Marea Neagră. Mesaj RO-Alert în Tulcea",
         "summary": "Două aeronave F-16 ale Forțelor Aeriene Române au fost ridicate de la sol, miercuri, după ce sistemul de supraveghere radar al Ministerului Apărării Naționale (MApN) a detectat două contacte radar la est de Insula Șerpilor.",
         "url": "https://www.euronews.ro/articole/doua-aeronave-f-16-ridicate-de-la-sol-dupa-detectarea-unor-contacte-radar-in-mare",
-        "t": "2026-12-30T14:05:40.741Z",
+        "t": "2026-12-30T14:05:45.352Z",
         "audio": "data/audio/6434c5907a3dbf.mp3"
       },
       {
         "title": "Cum se explică faptul că pensiile cresc, dar pensionarii rămân cu pierderea din anii trecuți. Salariile „nemișcate” și inflația",
         "summary": "Anton Hadău, președintele Federației Sindicale Alma Mater, critică înghețarea salariilor, tăierile din educație și aplicarea incompletă a legilor pensiilor, în ciuda creșterii din ianuarie.",
         "url": "https://www.euronews.ro/articole/cum-se-explica-faptul-ca-pensiile-cresc-dar-pensionarii-raman-cu-pierderea-din-an",
-        "t": "2026-12-30T13:07:40.741Z",
+        "t": "2026-12-30T13:07:45.352Z",
         "audio": "data/audio/2a931eca7b5595.mp3"
       },
       {
         "title": "Cum funcționează secțiunea e-SAR privind sesizările comportamentului agresiv în trafic. În București au fost sancționați 900 de șoferi în 9 luni",
         "summary": "Este important ca persoana care face sesizarea să aibă permis de conducere, iar filmarea să nu fie mai veche de 30 de zile.",
         "url": "https://www.euronews.ro/articole/cum-functioneaza-sectiunea-e-sar-privind-sesizarile-comportamentului-agresiv-in-t",
-        "t": "2026-12-30T11:56:40.741Z",
+        "t": "2026-12-30T11:56:45.352Z",
         "audio": "data/audio/728b0cdfa9a0a0.mp3"
       },
       {
         "title": "Șeful Agenției pentru Pescuit, Costel Marius Petre, reținut într-un dosar privind falsificarea actelor de studii",
         "summary": "Reținerea lui Costel Marius Petre vine după zece percheziții făcute marți în Constanța și București.",
         "url": "https://www.euronews.ro/articole/seful-agentiei-pentru-pescuit-costel-marius-petre-retinut-intr-un-dosar-privind-f",
-        "t": "2026-12-30T10:38:40.741Z",
+        "t": "2026-12-30T10:39:45.352Z",
         "audio": "data/audio/462e7bd69baef6.mp3"
       },
       {
         "title": "Vreme neobișnuit de caldă de Revelion. Vor fi temperaturi de primăvară în mare parte din țară",
         "summary": "În ultima zi din 2026, maximele vor ajunge la 15 grade. Și în noaptea dintre ani, temperaturile vor rămâne pozitive în cea mai mare parte a țării.",
         "url": "https://www.euronews.ro/articole/vreme-neobisnuit-de-calda-de-revelion-vor-fi-temperaturi-de-primavara-in-mare-par",
-        "t": "2026-12-30T10:22:40.741Z",
+        "t": "2026-12-30T10:22:45.352Z",
         "audio": "data/audio/9fd08ac1d4b498.mp3"
       },
       {
         "title": "Pană de curent majoră în Ucraina, după un nou atac al Rusiei. 223 de mineri sunt blocați în subteran",
         "summary": "Autoritățile ucrainene transmit că pana de curent afectează mai multe localități, iar populația este sfătuită să-și limiteze deplasările.",
         "url": "https://www.euronews.ro/articole/pana-de-curent-majora-in-ucraina-dupa-un-nou-atac-al-rusiei-223-de-mineri-sunt-bl",
-        "t": "2026-12-30T10:07:40.741Z",
+        "t": "2026-12-30T10:07:45.352Z",
         "audio": "data/audio/793d56242055bf.mp3"
       },
       {
         "title": "Petrece sărbătorile alături de Euronews România. De Revelion, show de umor cu Divertis și concert Voltaj",
         "summary": "Descoperă programul special de Revelion 2027 la Euronews România, cu ediții speciale, reportaje, concerte și perspective pentru noul an.",
         "url": "https://www.euronews.ro/articole/program-special-craciun-2026-revelion-2027-euronews-romania",
-        "t": "2026-12-30T09:39:40.741Z",
+        "t": "2026-12-30T09:39:45.352Z",
         "audio": "data/audio/ee9be3754bc670.mp3"
       },
       {
         "title": "De la Blondie la Björk și Frank Ocean: discurile mari pe care le așteptăm în 2027",
         "summary": "La final de decembrie fac ce face orice om cu o slăbiciune pentru muzică și un calendar nou în față: caut discurile după care o să-mi aranjez anul.",
         "url": "https://www.euronews.ro/articole/de-la-blondie-la-bjork-si-frank-ocean-discurile-mari-pe-care-le-asteptam-in-2027",
-        "t": "2026-12-30T08:53:40.741Z",
+        "t": "2026-12-30T08:53:45.352Z",
         "audio": "data/audio/bc674a0ff57b36.mp3"
       },
       {
         "title": "SUA. Două avioane F-16 s-au ciocnit pe pista unui aeroport din Tucson",
         "summary": "Din primele informații, reiese că ar fi fost vorba despre o problemă de coordonare la aterizare.",
         "url": "https://www.euronews.ro/articole/sua-doua-avioane-f-16-s-au-ciocnit-pe-pista-unui-aeroport-din-tucson",
-        "t": "2026-12-30T08:51:40.741Z",
+        "t": "2026-12-30T08:51:45.352Z",
         "audio": "data/audio/b5bab69bcaf902.mp3"
       },
       {
         "title": "UPDATE. Persoana suspectată că a incendiat șase mașini în Ploiești este o fată de 16 ani. Ea a fost reținută",
         "summary": "Cele trei incendii au avut loc în interval de o oră și jumătate. Nicio persoană nu a fost rănită.",
         "url": "https://www.euronews.ro/articole/trei-incendii-in-ploiesti-in-care-sase-masini-au-fost-incendiate-autoritatile-ban",
-        "t": "2026-12-30T08:09:40.741Z",
+        "t": "2026-12-30T08:09:45.352Z",
         "audio": "data/audio/dcefd976ba177b.mp3"
       },
       {
         "title": "Donald Trump își justifică atacul asupra Cubei în fața „Scutului Americilor”",
         "summary": "La nici două zile după ce a bombardat Cuba, Donald Trump i-a primit, la reședința sa privată din Florida, pe reprezentanții a 14 state din America Latină.",
         "url": "https://www.euronews.ro/articole/donald-trump-isi-justifica-atacul-asupra-cubei-in-fata-scutului-americilor",
-        "t": "2026-12-30T07:46:40.741Z",
+        "t": "2026-12-30T07:46:45.352Z",
         "audio": "data/audio/d3499224603881.mp3"
       },
       {
         "title": "ANAF descinde în lumea divertismentului. Maneliștii nu ar fi declarat la Fisc sume de bani și alte bunuri",
         "summary": "Printre numele sonore aflate în atenția inspectorilor se numără Florin Salam, Tzancă Uraganu și Vali Vijelie.",
         "url": "https://www.euronews.ro/articole/anaf-descinde-in-lumea-divertismentului-manelistii-nu-ar-fi-declarat-la-fisc-sume",
-        "t": "2026-12-30T07:28:40.741Z",
+        "t": "2026-12-30T07:28:45.352Z",
         "audio": "data/audio/db01fca4503964.mp3"
       },
       {
         "title": "Un director al Meta, Alexandr Wang, a numit oamenii „retardați” și „proști” și a spus că AI îi va înlocui",
         "summary": "El a declarat că tehnologiile de inteligență artificială dezvoltate de Meta și de alte companii tech vor face ca antreprenorii să devină „depășiți” în următorii ani.",
         "url": "https://www.euronews.ro/articole/un-director-al-meta-alexandr-wang-a-numit-oamenii-retardati-si-prosti-si-a-spus-c",
-        "t": "2026-12-30T06:02:40.741Z",
+        "t": "2026-12-30T06:02:45.352Z",
         "audio": "data/audio/7142e98d1f9e46.mp3"
       },
       {
         "title": "PE SCURT: Nu toți cei care iau Ozempic au nevoie de un control oftalmologic / Tusk îl acuză pe Putin că minte / ONU condamnă atacurile SUA asupra Cubei / Accident grav în Bacău",
         "summary": "De două ori pe zi, Euronews România îți aduce un rezumat al știrilor cu care merită să pornești la drum și, respectiv, cu care să îți închei programul.",
         "url": "https://www.euronews.ro/articole/pe-scurt-nu-toti-cei-care-iau-ozempic-au-nevoie-de-un-control-oftalmologic-tusk-i-30-decembrie-2026",
-        "t": "2026-12-30T05:32:40.741Z",
+        "t": "2026-12-30T05:32:45.352Z",
         "audio": "data/audio/5353146f6f501a.mp3"
       }
     ],
-    "checked": "2026-12-30T17:00:40.761Z"
+    "checked": "2026-12-30T18:00:45.373Z"
   }
 }
