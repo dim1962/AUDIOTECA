@@ -6,45 +6,59 @@
   },
   "euronews-10": {
     "date": "2026-12-30",
-    "updated": "2026-12-30T08:00:43.263Z",
+    "updated": "2026-12-30T09:00:36.315Z",
     "source": "Euronews România",
     "items": [
+      {
+        "title": "De la Blondie la Björk și Frank Ocean: discurile mari pe care le așteptăm în 2027",
+        "summary": "La final de decembrie fac ce face orice om cu o slăbiciune pentru muzică și un calendar nou în față: caut discurile după care o să-mi aranjez anul.",
+        "url": "https://www.euronews.ro/articole/de-la-blondie-la-bjork-si-frank-ocean-discurile-mari-pe-care-le-asteptam-in-2027",
+        "t": "2026-12-30T08:53:36.300Z",
+        "audio": "data/audio/bc674a0ff57b36.mp3"
+      },
+      {
+        "title": "SUA. Două avioane F-16 s-au ciocnit pe pista unui aeroport din Tucson",
+        "summary": "Din primele informații, reiese că ar fi fost vorba despre o problemă de coordonare la aterizare.",
+        "url": "https://www.euronews.ro/articole/sua-doua-avioane-f-16-s-au-ciocnit-pe-pista-unui-aeroport-din-tucson",
+        "t": "2026-12-30T08:52:36.300Z",
+        "audio": "data/audio/b5bab69bcaf902.mp3"
+      },
+      {
+        "title": "Trei incendii în Ploiești, în care șase mașini au fost incendiate. Autoritățile bănuiesc că focul a fost pus intenționat",
+        "summary": "Cele trei incendii au avut loc în interval de o oră și jumătate. Nicio persoană nu a fost rănită.",
+        "url": "https://www.euronews.ro/articole/trei-incendii-in-ploiesti-in-care-sase-masini-au-fost-incendiate-autoritatile-ban",
+        "t": "2026-12-30T08:10:36.300Z",
+        "audio": "data/audio/dcefd976ba177b.mp3"
+      },
       {
         "title": "Donald Trump își justifică atacul asupra Cubei în fața „Scutului Americilor”",
         "summary": "La nici două zile după ce a bombardat Cuba, Donald Trump i-a primit, la reședința sa privată din Florida, pe reprezentanții a 14 state din America Latină.",
         "url": "https://www.euronews.ro/articole/donald-trump-isi-justifica-atacul-asupra-cubei-in-fata-scutului-americilor",
-        "t": "2026-12-30T07:46:43.249Z",
+        "t": "2026-12-30T07:46:36.300Z",
         "audio": "data/audio/d3499224603881.mp3"
       },
       {
         "title": "ANAF descinde în lumea divertismentului. Maneliștii nu ar fi declarat la Fisc sume de bani și alte bunuri",
         "summary": "Printre numele sonore aflate în atenția inspectorilor se numără Florin Salam, Tzancă Uraganu și Vali Vijelie.",
         "url": "https://www.euronews.ro/articole/anaf-descinde-in-lumea-divertismentului-manelistii-nu-ar-fi-declarat-la-fisc-sume",
-        "t": "2026-12-30T07:29:43.249Z",
+        "t": "2026-12-30T07:28:36.300Z",
         "audio": "data/audio/db01fca4503964.mp3"
       },
       {
         "title": "Un director al Meta, Alexandr Wang, a numit oamenii „retardați” și „proști” și a spus că AI îi va înlocui",
         "summary": "El a declarat că tehnologiile de inteligență artificială dezvoltate de Meta și de alte companii tech vor face ca antreprenorii să devină „depășiți” în următorii ani.",
         "url": "https://www.euronews.ro/articole/un-director-al-meta-alexandr-wang-a-numit-oamenii-retardati-si-prosti-si-a-spus-c",
-        "t": "2026-12-30T06:02:43.249Z",
+        "t": "2026-12-30T06:02:36.300Z",
         "audio": "data/audio/7142e98d1f9e46.mp3"
       },
       {
         "title": "PE SCURT: Nu toți cei care iau Ozempic au nevoie de un control oftalmologic / Tusk îl acuză pe Putin că minte / ONU condamnă atacurile SUA asupra Cubei / Accident grav în Bacău",
         "summary": "De două ori pe zi, Euronews România îți aduce un rezumat al știrilor cu care merită să pornești la drum și, respectiv, cu care să îți închei programul.",
         "url": "https://www.euronews.ro/articole/pe-scurt-nu-toti-cei-care-iau-ozempic-au-nevoie-de-un-control-oftalmologic-tusk-i-30-decembrie-2026",
-        "t": "2026-12-30T05:33:43.249Z",
+        "t": "2026-12-30T05:32:36.300Z",
         "audio": "data/audio/5353146f6f501a.mp3"
-      },
-      {
-        "title": "Nu toți pacienții care iau Ozempic au nevoie de un control oftalmologic suplimentar. Ce recomandă medicii",
-        "summary": "Avertismentele privind riscul unor afecțiuni oculare asociate medicamentelor Ozempic, Wegovy și Mounjaro nu înseamnă că toți pacienții care urmează astfel de tratamente trebuie să facă investigații oftalmologice suplimentare înainte de administrare.",
-        "url": "https://www.euronews.ro/articole/nu-toti-pacientii-care-iau-ozempic-au-nevoie-de-un-control-oftalmologic-supliment",
-        "t": "2026-12-29T08:00:43.249Z",
-        "audio": "data/audio/408be7b3cb20d7.mp3"
       }
     ],
-    "checked": "2026-12-30T08:00:43.263Z"
+    "checked": "2026-12-30T09:00:36.315Z"
   }
 }
