@@ -189,7 +189,7 @@
     <h2 id="titluContinut">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
-    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: fără info despre voce (28 dec)</div>
+    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: ultimele 10 la Ce e nou (31 dec)</div>
   </div>
 
   <div id="errorPopup" class="popup-backdrop">
@@ -1450,7 +1450,7 @@
       contEl.innerHTML = "";
       try {
         const rows = await fetchTable("CONTINUT", "&order=id.desc&limit=60");
-        const list = (Array.isArray(rows) ? rows : []).filter(arePlayer).slice(0, 30);
+        const list = (Array.isArray(rows) ? rows : []).filter(arePlayer).slice(0, 10);
         if (!list.length) { statusEl.textContent = "Nu există încă nimic adăugat."; return; }
         statusEl.style.display = "none";
         list.forEach((item, idx) => addItemBox(contEl, item, idx));
