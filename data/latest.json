@@ -6,45 +6,58 @@
   },
   "euronews-10": {
     "date": "2026-12-31",
-    "updated": "2026-12-31T09:00:38.264Z",
+    "updated": "2026-12-31T10:00:37.171Z",
     "source": "Euronews România",
     "items": [
+      {
+        "title": "Personalități care au murit în 2026. Marile nume care au marcat generații și de la care ne-am luat rămas-bun",
+        "summary": "Anul 2026 a fost marcat de dispariția unor personalități care au scris istorie în cinematografie, muzică, sport, modă sau în lumea afacerilor.",
+        "url": "https://www.euronews.ro/articole/personalitati-care-au-murit-in-2026",
+        "audio": "data/audio/b38dba74023f04.mp3"
+      },
+      {
+        "title": "SUA interzic mașinile chinezești până cel puțin în 2042 și impun tarife pentru cupru. Beijingul reacționează dur",
+        "summary": "Deși reglementările anterioare și taxele vamale ridicate (peste 100% la unele mașini electrice) limitau deja accesul la mașinile chinezești, transformarea interdicției în lege reduce riscul ca o viitoare administrație americană să o anuleze prin negociere.",
+        "url": "https://www.euronews.ro/articole/sua-interzic-masinile-chinezesti-pana-cel-putin-in-2042-si-impun-tarife-pentru-cu",
+        "t": "2026-12-31T09:55:37.159Z",
+        "audio": "data/audio/9db49a74c1a2ca.mp3"
+      },
+      {
+        "title": "Chinezii se pregătesc pentru Anul Caprei de Foc. Ce semnifică și cum va fi în comparație cu cel trecut",
+        "summary": "Potrivit calendarului chinezesc, acesta începe pe 6 februarie. Însă deja sunt căutate toate obiectele care au ca tematică acest semn zodiacal. Pentru noroc, roșul și auriul sunt culorile favorite, fie că e vorba de jucării de pluș, genți, sau tablouri.",
+        "url": "https://www.euronews.ro/articole/chinezii-se-pregatesc-pentru-anul-caprei-de-foc-ce-semnifica-si-cum-va-fi-in-comp",
+        "t": "2026-12-31T09:24:37.159Z",
+        "audio": "data/audio/b1d88942e5c17c.mp3"
+      },
+      {
+        "title": "Phil Collins, Daft Punk, Frank Ocean și încă trei: piese pe care le pornești în 2026 pentru un moment perfect în 2027",
+        "summary": "Multă, multă lume caută să facă trecerea în anul următor cu muzică. Tot ce conține în titlu „happy” se califică din start, iar dacă mai are și „new year” este perfecțiunea întruchipată.",
+        "url": "https://www.euronews.ro/articole/phil-collins-daft-punk-frank-ocean-si-inca-trei-piese-pe-care-le-pornesti-in-2026",
+        "t": "2026-12-31T09:12:37.159Z",
+        "audio": "data/audio/3f8c22a895f459.mp3"
+      },
       {
         "title": "De la 1 ianuarie, biletele de trimitere și alte acte de la medici sunt înlocuite de coduri QR. Cardul de sănătate, inclus în cardul electronic de identitate",
         "summary": "Oamenii se bucură că sistemul medical începe în sfârșit să se digitalizeze și speră că, data viitoare când vor merge la medic, vor avea mai puține hârtii de plimbat.",
         "url": "https://www.euronews.ro/articole/de-la-1-ianuarie-biletele-de-trimitere-si-alte-acte-de-la-medici-sunt-inlocuite-d",
-        "t": "2026-12-31T08:41:38.251Z",
+        "t": "2026-12-31T08:41:37.159Z",
         "audio": "data/audio/f79c4561b1a701.mp3"
       },
       {
         "title": "Măsurile adoptate în ultima ședință de guvern. Din 1 ianuarie, se scumpesc carburanții, dar cresc ușor pensiile",
         "summary": "Motorina ne va costa cu 17 bani pe litru în plus, după ce reducerea accizei va fi diminuată de la 10% la 5%.",
         "url": "https://www.euronews.ro/articole/masurile-adoptate-in-ultima-sedinta-de-guvern-din-1-ianuarie-se-scumpesc-carburan",
-        "t": "2026-12-31T07:54:38.251Z",
+        "t": "2026-12-31T07:54:37.159Z",
         "audio": "data/audio/1e5e59f5dfcd2e.mp3"
       },
       {
         "title": "Bătaia tradițională de la Ruginoasa, „arbitrată” de jandarmi cu gaze lacrimogene",
         "summary": "Jandarmii au utilizat gaze lacrimogene în comuna Ruginoasa, județul Iași, pentru a opri grupurile de săteni să participe la tradiţionala bătaie cu ciomegele din ultima zi a anului.",
         "url": "https://www.euronews.ro/articole/bataia-traditionala-de-la-ruginoasa-arbitrata-de-jandarmi-cu-gaze-lacrimogene",
-        "t": "2026-12-31T07:20:38.251Z",
+        "t": "2026-12-31T07:20:37.159Z",
         "audio": "data/audio/0bbb3964a16eb5.mp3"
-      },
-      {
-        "title": "Sondaj INSCOP Românii întâmpină anul 2027 între speranță și nesiguranță. De cine cred că depinde viitorul lor",
-        "summary": "Aproape o treime dintre români privesc anul 2027 cu speranță, în timp ce un sfert resimt nesiguranță în legătură cu ceea ce urmează.",
-        "url": "https://www.euronews.ro/articole/sondaj-inscop-romanii-intampina-anul-2027-intre-speranta-si-nesiguranta-de-cine-c",
-        "t": "2026-12-30T09:00:38.251Z",
-        "audio": "data/audio/3b3dc29eb1a2d8.mp3"
-      },
-      {
-        "title": "Rusia și Ucraina au făcut schimb de 700 de prizonieri de război, cu câteva ore înaintea armistițiului de Anul Nou",
-        "summary": "Rusia și Ucraina au făcut schimb de câte 350 de prizonieri de război, miercuri, în cadrul unei operațiuni de amploare negociate cu sprijinul Statelor Unite.",
-        "url": "https://www.euronews.ro/articole/rusia-si-ucraina-au-facut-schimb-de-700-de-prizonieri-de-razboi-cu-cateva-ore-ina",
-        "t": "2026-12-30T09:00:38.251Z",
-        "audio": "data/audio/edff059d108d09.mp3"
       }
     ],
-    "checked": "2026-12-31T09:00:38.264Z"
+    "checked": "2026-12-31T10:00:37.171Z"
   }
 }
