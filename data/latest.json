@@ -6,44 +6,45 @@
   },
   "euronews-10": {
     "date": "2026-12-31",
-    "updated": "2026-12-31T22:00:38.145Z",
+    "updated": "2026-12-31T23:00:40.584Z",
     "source": "Euronews România",
     "items": [
       {
         "title": "La mulți ani, 2027! Euronews România, alături de dumneavoastră într-un nou an",
         "summary": "Euronews România vă urează La mulți ani! Un mesaj pentru cei care ne-au fost alături în 2026 și un nou an care începe cu o aniversare: 20 de ani în UE.",
         "url": "https://www.euronews.ro/articole/la-multi-ani-2027-euronews-romania-alaturi-de-dumneavoastra-intr-un-nou-an",
+        "t": "2026-12-31T22:00:40.571Z",
         "audio": "data/audio/2940ee581cda99.mp3"
       },
       {
         "title": "Unde au ales românii să își petreacă sărbătorile. Turismul intern rămâne în topul preferințelor, iar Egiptul domină destinațiile externe",
         "summary": "Românii au călătorit de sărbători la fel de mult ca anul trecut, iar turismul intern a rămas în topul preferințelor, spune Cristian Bărhălescu, președintele Asociației Patronale a Agențiilor din Turism, la Euronews România.",
         "url": "https://www.euronews.ro/articole/unde-au-ales-romanii-sa-isi-petreaca-sarbatorile-turismul-intern-ramane-in-topul",
-        "t": "2026-12-30T22:00:38.130Z",
+        "t": "2026-12-30T23:00:40.571Z",
         "audio": "data/audio/70c35982bf2e65.mp3"
+      },
+      {
+        "title": "Retrospectivă 2026. De la nunta lui Taylor Swift la scandalurile lui Kanye West. Evenimentele care au marcat lumea muzicii",
+        "summary": "Retrospectivă 2026 în muzică. Nunta lui Taylor Swift, controversele lui Ed Sheeran și Kanye West, recordurile Oliviei Dean și revenirea trupei Oasis.",
+        "url": "https://www.euronews.ro/articole/retrospectiva-2026-de-la-nunta-lui-taylor-swift-la-scandalurile-lui-kanye-west-ev",
+        "t": "2026-12-30T23:00:40.571Z",
+        "audio": "data/audio/f2363449b5f5fd.mp3"
       },
       {
         "title": "De ce ne facem promisiuni de Anul Nou și cum să ne ținem de ele. Cinci trucuri susținute de știință",
         "summary": "De ce ne facem promisiuni de Revelion și cum le putem respecta? Cinci metode susținute de cercetări și exemple de rezoluții realiste pentru Anul Nou.",
         "url": "https://www.euronews.ro/articole/de-ce-ne-facem-promisiuni-de-anul-nou-si-cum-sa-ne-tinem-de-ele-cinci-trucuri-sus",
-        "t": "2026-12-30T22:00:38.130Z",
+        "t": "2026-12-30T23:00:40.571Z",
         "audio": "data/audio/79c9528d17438b.mp3"
       },
       {
         "title": "România marchează 20 de ani de la aderarea la UE. Clădiri și monumente emblematice, iluminate în culorile Uniunii Europene",
         "summary": "Palatul Cotroceni, Arcul de Triumf și Palatul Parlamentului au fost iluminate în culorile Uniunii Europene în noaptea de Revelion.",
         "url": "https://www.euronews.ro/articole/romania-marcheaza-20-de-ani-de-la-aderarea-la-ue-cladiri-si-monumente-emblematice",
-        "t": "2026-12-30T22:00:38.130Z",
+        "t": "2026-12-30T23:00:40.571Z",
         "audio": "data/audio/f276d9556d767d.mp3"
-      },
-      {
-        "title": "FOTO Un an cu Papa Leon al XIV-lea: momentele care au marcat pontificatul în 2026",
-        "summary": "Primul an calendaristic complet de pontificat al Papei Leon al XIV-lea a fost marcat de călătorii pe trei continente, apeluri repetate la pace, tensiuni cu președintele american Donald Trump și o intervenție chirurgicală pentru tratarea cancerului pulmonar.",
-        "url": "https://www.euronews.ro/articole/foto-un-an-cu-papa-leon-al-xiv-lea-momentele-care-au-marcat-pontificatul-in-2026",
-        "t": "2026-12-30T22:00:38.130Z",
-        "audio": "data/audio/b8b2da02a1df0c.mp3"
       }
     ],
-    "checked": "2026-12-31T22:00:38.145Z"
+    "checked": "2026-12-31T23:00:40.584Z"
   }
 }
