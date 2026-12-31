@@ -189,7 +189,7 @@
     <h2 id="titluContinut">Conținut</h2>
     <div id="status" class="box">Se încarcă conținutul...</div>
     <div id="continut"></div>
-    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: ultimele 10 la Ce e nou (31 dec)</div>
+    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: ultimele adăugate (31 dec)</div>
   </div>
 
   <div id="errorPopup" class="popup-backdrop">
@@ -1445,8 +1445,8 @@
     const arePlayer = (r) => { const l = getLink(r) || ""; return l && !/^latest:/i.test(l); };
     async function loadNoi(statusEl, contEl) {
       document.getElementById("backToSub").style.display = "none";
-      document.title = "Ce e nou — Audioteca";
-      document.getElementById("titluContinut").textContent = "🆕 Adăugate recent";
+      document.title = "Ultimele adăugate — Audioteca";
+      document.getElementById("titluContinut").textContent = "🆕 Ultimele adăugate";
       contEl.innerHTML = "";
       try {
         const rows = await fetchTable("CONTINUT", "&order=id.desc&limit=60");
