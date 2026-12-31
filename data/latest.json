@@ -5,46 +5,46 @@
     "title": "Jurnalul de miercuri, 30 decembrie 2026, 13h00"
   },
   "euronews-10": {
-    "date": "2026-12-30",
-    "updated": "2026-12-30T22:00:40.811Z",
+    "date": "2026-12-31",
+    "updated": "2026-12-31T08:00:35.839Z",
     "source": "Euronews România",
     "items": [
+      {
+        "title": "Măsurile adoptate în ultima ședință de guvern. Din 1 ianuarie, se scumpesc carburanții, dar cresc ușor pensiile",
+        "summary": "Motorina ne va costa cu 17 bani pe litru în plus, după ce reducerea accizei va fi diminuată de la 10% la 5%.",
+        "url": "https://www.euronews.ro/articole/masurile-adoptate-in-ultima-sedinta-de-guvern-din-1-ianuarie-se-scumpesc-carburan",
+        "t": "2026-12-31T07:54:35.826Z",
+        "audio": "data/audio/1e5e59f5dfcd2e.mp3"
+      },
+      {
+        "title": "Bătaia tradițională de la Ruginoasă, „arbitrată” de jandarmi cu gaze lacrimogene",
+        "summary": "Jandarmii au utilizat gaze lacrimogene în comuna Ruginoasa, județul Iași, pentru a opri grupurile de săteni să participe la tradiţionala bătaie cu ciomegele din ultima zi a anului.",
+        "url": "https://www.euronews.ro/articole/bataia-traditionala-de-la-ruginoasa-arbitrata-de-jandarmi-cu-gaze-lacrimogene",
+        "t": "2026-12-31T07:20:35.826Z",
+        "audio": "data/audio/0bbb3964a16eb5.mp3"
+      },
       {
         "title": "Sondaj INSCOP Românii întâmpină anul 2027 între speranță și nesiguranță. De cine cred că depinde viitorul lor",
         "summary": "Aproape o treime dintre români privesc anul 2027 cu speranță, în timp ce un sfert resimt nesiguranță în legătură cu ceea ce urmează.",
         "url": "https://www.euronews.ro/articole/sondaj-inscop-romanii-intampina-anul-2027-intre-speranta-si-nesiguranta-de-cine-c",
-        "t": "2026-12-29T22:00:40.793Z",
+        "t": "2026-12-30T08:00:35.826Z",
         "audio": "data/audio/3b3dc29eb1a2d8.mp3"
       },
       {
         "title": "Rusia și Ucraina au făcut schimb de 700 de prizonieri de război, cu câteva ore înaintea armistițiului de Anul Nou",
         "summary": "Rusia și Ucraina au făcut schimb de câte 350 de prizonieri de război, miercuri, în cadrul unei operațiuni de amploare negociate cu sprijinul Statelor Unite.",
         "url": "https://www.euronews.ro/articole/rusia-si-ucraina-au-facut-schimb-de-700-de-prizonieri-de-razboi-cu-cateva-ore-ina",
-        "t": "2026-12-29T22:00:40.793Z",
+        "t": "2026-12-30T08:00:35.826Z",
         "audio": "data/audio/edff059d108d09.mp3"
       },
       {
         "title": "Președintele Cubei, după atacurile americane asupra insulei: „Nu suntem dispuși să îngenunchem în fața imperiului”",
         "summary": "Președintele cubanez Miguel Díaz-Canel a declarat miercuri că țara sa nu va capitula în fața Statelor Unite, la două zile după atacurile americane asupra unor obiective militaro-industriale din zona portuară a Havanei.",
         "url": "https://www.euronews.ro/articole/presedintele-cubei-dupa-atacurile-americane-asupra-insulei-nu-suntem-dispusi-sa-i",
-        "t": "2026-12-29T22:00:40.793Z",
+        "t": "2026-12-30T08:00:35.826Z",
         "audio": "data/audio/06d59fe23ea221.mp3"
-      },
-      {
-        "title": "CTP, despre plângerea penală depusă de AUR: „În condițiile în care AUR ar fi la guvernare, n-ar mai fi deloc o glumă”",
-        "summary": "Cristian Tudor Popescu reacționează în această seară, de la ora 21:00, în emisiunea „Vocile care contează”, moderată de jurnalista Paula Rusu.",
-        "url": "https://www.euronews.ro/articole/cristian-tudor-popescu-in-aceasta-seara-la-vocile-care-conteaza-reactia-jurnalist",
-        "t": "2026-12-29T22:00:40.793Z",
-        "audio": "data/audio/fa4d03feb7832f.mp3"
-      },
-      {
-        "title": "Colacul, simbolul belșugului, oferit colindătorilor și urătorilor. Tradiția de Anul Nou care încă unește generațiile",
-        "summary": "Mirosul colacilor proaspăt scoși din cuptor, glasurile copiilor veniți cu uratul și bucuria gazdelor care îi primesc în pragul casei fac parte din farmecul sărbătorilor de iarnă la sat.",
-        "url": "https://www.euronews.ro/articole/colacul-simbolul-belsugului-oferit-colindatorilor-si-uratorilor-traditia-de-anul",
-        "t": "2026-12-29T22:00:40.793Z",
-        "audio": "data/audio/6d529cca60a689.mp3"
       }
     ],
-    "checked": "2026-12-31T07:00:46.776Z"
+    "checked": "2026-12-31T08:00:35.839Z"
   }
 }
