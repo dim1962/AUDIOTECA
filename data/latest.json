@@ -1,63 +1,85 @@
 {
   "rfi-jurnale": {
-    "url": "https://aod-rfi.akamaized.net/rfi/sounds/ro/2026/12/31/9bfe9364-04f2-11f2-b979-d9da87d67b4b.mp3",
+    "url": "https://aod-rfi.akamaized.net/rfi/sounds/ro/2026/12/31/a47feaa6-050b-11f2-a17d-a1438bdfdb2a.mp3",
     "date": "2026-12-31",
-    "title": "Jurnalul de joi, 31 decembrie 2026, 10h00"
+    "title": "Jurnalul de joi, 31 decembroie 2026, 13h00"
   },
   "euronews-10": {
     "date": "2026-12-31",
-    "updated": "2026-12-31T10:00:37.171Z",
+    "updated": "2026-12-31T12:00:37.930Z",
     "source": "Euronews România",
     "items": [
+      {
+        "title": "Turcia. 23 de persoane au murit după ce un autocat cu turiști a căzut într-o prăpastie. Se duceau să petreacă Revelionul în Georgia",
+        "summary": "250 de salvatori au fost trimiși la locul tragediei pentru a veni în sprijinul victimelor, conorm guvernului turc.",
+        "url": "https://www.euronews.ro/articole/turcia-23-de-persoane-au-murit-dupa-ce-un-autocat-cu-turisti-a-cazut-intr-o-prapa",
+        "t": "2026-12-31T11:59:37.909Z",
+        "audio": "data/audio/c94b129e984132.mp3"
+      },
+      {
+        "title": "Donald Trump ia în calcul noi atacuri de amploare asupra Iranului. Abbas Araghchi: „Suntem pregătiți de război”",
+        "summary": "Discuțiile au avut loc la reședința lui trump, din Mar-a-Lago, în prezența vicepreședintelui JD Vance, a secretarului de stat Marco Rubio și a secretarului de război Pete Hegseth.",
+        "url": "https://www.euronews.ro/articole/donald-trump-ia-in-calcul-noi-atacuri-de-amploare-asupra-iranului-abbas-araqchi-s",
+        "t": "2026-12-31T11:38:37.909Z",
+        "audio": "data/audio/3553fe94c58040.mp3"
+      },
+      {
+        "title": "O avalanșă uriașă în India a îngropat sub zăpadă un sat din Kashmir. Sunt zeci de morți",
+        "summary": "Satul Gund Gul Sheikh se află în Valea Gurez, în apropiere de linia de control care separă zonele din Kashmir administrate de India și Pakistan.",
+        "url": "https://www.euronews.ro/articole/o-avalansa-uriasa-in-india-a-ingropat-sub-zapada-un-sat-din-kashmir-sunt-zeci-de",
+        "t": "2026-12-31T11:08:37.909Z",
+        "audio": "data/audio/fd4a75a561b573.mp3"
+      },
       {
         "title": "Personalități care au murit în 2026. Marile nume care au marcat generații și de la care ne-am luat rămas-bun",
         "summary": "Anul 2026 a fost marcat de dispariția unor personalități care au scris istorie în cinematografie, muzică, sport, modă sau în lumea afacerilor.",
         "url": "https://www.euronews.ro/articole/personalitati-care-au-murit-in-2026",
+        "t": "2026-12-31T10:00:37.909Z",
         "audio": "data/audio/b38dba74023f04.mp3"
       },
       {
         "title": "SUA interzic mașinile chinezești până cel puțin în 2042 și impun tarife pentru cupru. Beijingul reacționează dur",
         "summary": "Deși reglementările anterioare și taxele vamale ridicate (peste 100% la unele mașini electrice) limitau deja accesul la mașinile chinezești, transformarea interdicției în lege reduce riscul ca o viitoare administrație americană să o anuleze prin negociere.",
         "url": "https://www.euronews.ro/articole/sua-interzic-masinile-chinezesti-pana-cel-putin-in-2042-si-impun-tarife-pentru-cu",
-        "t": "2026-12-31T09:55:37.159Z",
+        "t": "2026-12-31T09:55:37.909Z",
         "audio": "data/audio/9db49a74c1a2ca.mp3"
       },
       {
         "title": "Chinezii se pregătesc pentru Anul Caprei de Foc. Ce semnifică și cum va fi în comparație cu cel trecut",
         "summary": "Potrivit calendarului chinezesc, acesta începe pe 6 februarie. Însă deja sunt căutate toate obiectele care au ca tematică acest semn zodiacal. Pentru noroc, roșul și auriul sunt culorile favorite, fie că e vorba de jucării de pluș, genți, sau tablouri.",
         "url": "https://www.euronews.ro/articole/chinezii-se-pregatesc-pentru-anul-caprei-de-foc-ce-semnifica-si-cum-va-fi-in-comp",
-        "t": "2026-12-31T09:24:37.159Z",
+        "t": "2026-12-31T09:24:37.909Z",
         "audio": "data/audio/b1d88942e5c17c.mp3"
       },
       {
         "title": "Phil Collins, Daft Punk, Frank Ocean și încă trei: piese pe care le pornești în 2026 pentru un moment perfect în 2027",
         "summary": "Multă, multă lume caută să facă trecerea în anul următor cu muzică. Tot ce conține în titlu „happy” se califică din start, iar dacă mai are și „new year” este perfecțiunea întruchipată.",
         "url": "https://www.euronews.ro/articole/phil-collins-daft-punk-frank-ocean-si-inca-trei-piese-pe-care-le-pornesti-in-2026",
-        "t": "2026-12-31T09:12:37.159Z",
+        "t": "2026-12-31T09:12:37.909Z",
         "audio": "data/audio/3f8c22a895f459.mp3"
       },
       {
         "title": "De la 1 ianuarie, biletele de trimitere și alte acte de la medici sunt înlocuite de coduri QR. Cardul de sănătate, inclus în cardul electronic de identitate",
         "summary": "Oamenii se bucură că sistemul medical începe în sfârșit să se digitalizeze și speră că, data viitoare când vor merge la medic, vor avea mai puține hârtii de plimbat.",
         "url": "https://www.euronews.ro/articole/de-la-1-ianuarie-biletele-de-trimitere-si-alte-acte-de-la-medici-sunt-inlocuite-d",
-        "t": "2026-12-31T08:41:37.159Z",
+        "t": "2026-12-31T08:41:37.909Z",
         "audio": "data/audio/f79c4561b1a701.mp3"
       },
       {
         "title": "Măsurile adoptate în ultima ședință de guvern. Din 1 ianuarie, se scumpesc carburanții, dar cresc ușor pensiile",
         "summary": "Motorina ne va costa cu 17 bani pe litru în plus, după ce reducerea accizei va fi diminuată de la 10% la 5%.",
         "url": "https://www.euronews.ro/articole/masurile-adoptate-in-ultima-sedinta-de-guvern-din-1-ianuarie-se-scumpesc-carburan",
-        "t": "2026-12-31T07:54:37.159Z",
+        "t": "2026-12-31T07:54:37.909Z",
         "audio": "data/audio/1e5e59f5dfcd2e.mp3"
       },
       {
         "title": "Bătaia tradițională de la Ruginoasa, „arbitrată” de jandarmi cu gaze lacrimogene",
         "summary": "Jandarmii au utilizat gaze lacrimogene în comuna Ruginoasa, județul Iași, pentru a opri grupurile de săteni să participe la tradiţionala bătaie cu ciomegele din ultima zi a anului.",
         "url": "https://www.euronews.ro/articole/bataia-traditionala-de-la-ruginoasa-arbitrata-de-jandarmi-cu-gaze-lacrimogene",
-        "t": "2026-12-31T07:20:37.159Z",
+        "t": "2026-12-31T07:19:37.909Z",
         "audio": "data/audio/0bbb3964a16eb5.mp3"
       }
     ],
-    "checked": "2026-12-31T11:00:41.785Z"
+    "checked": "2026-12-31T12:00:37.930Z"
   }
 }
