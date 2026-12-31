@@ -1,1022 +1,118 @@
 <!DOCTYPE html>
-<html lang="ro">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Conținut — Audioteca</title>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-  <script src="https://www.youtube.com/iframe_api"></script>
-  <style>
-    * { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      padding: 14px;
-      background: #111;
-      color: #f5f5f5;
-      overflow-x: hidden;
-    }
-    .app-wrap { width: 100%; max-width: 720px; margin: 0 auto; }
-    h2 { margin: 14px 0 10px; line-height: 1.3; text-align: center; }
-    .box {
-      background: #1e1e1e;
-      padding: 12px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-      width: 100%;
-    }
-    .back-btn {
-      display: inline-block;
-      padding: 10px 14px;
-      margin: 0 6px 10px 0;
-      border-radius: 8px;
-      border: 1px solid #555;
-      background: #2b2b2b;
-      color: #fff;
-      font-weight: bold;
-      font-size: 14px;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .row-header {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 8px;
-    }
-    .yt-actions {
-      display: flex;
-      gap: 8px;
-      width: 100%;
-    }
-    button {
-      padding: 10px 14px;
-      margin: 0;
-      cursor: pointer;
-      border-radius: 8px;
-      border: 1px solid #444;
-      background: #262626;
-      color: #fff;
-      font-weight: bold;
-      font-size: 14px;
-      min-height: 44px;
-      touch-action: manipulation;
-    }
-    .play-btn { background: #2b593f; border-color: #3d7a57; flex: 1; }
-    .pause-btn { background: #7a5a18; border-color: #a67c22; flex: 1; }
-    .stop-btn { background: #6b2727; border-color: #963636; min-width: 84px; }
-    /* Playerul rămâne în ecran (nu în afara lui), aproape invizibil: iOS nu pornește bine playerele aflate la -9999px */
-    .yt-slot {
-      position: fixed;
-      right: 0;
-      bottom: 0;
-      width: 160px;
-      height: 90px;
-      opacity: 0.01;
-      pointer-events: none;
-      z-index: -1;
-    }
-    .progress-wrap {
-      display: none;
-      margin-top: 10px;
-    }
-    .progress-wrap.visible {
-      display: block;
-    }
-    .progress-bar-bg {
-      width: 100%;
-      height: 14px;
-      background: #333;
-      border-radius: 999px;
-      overflow: hidden;
-      cursor: pointer;
-      touch-action: none;
-    }
-    .progress-bar-fill {
-      height: 100%;
-      width: 0%;
-      background: #3ea66b;
-      border-radius: 999px;
-      pointer-events: none;
-    }
-    .progress-time {
-      margin-top: 5px;
-      font-size: 12px;
-      color: #ccc;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-    audio { display: block; width: 100%; margin-top: 10px; }
-    #continut { display: flex; flex-direction: column; gap: 10px; width: 100%; }
-
-    .popup-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      z-index: 9999;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .popup-backdrop.open {
-      display: flex;
-    }
-    .popup-card {
-      width: 100%;
-      max-width: 380px;
-      background: #1e1e1e;
-      border: 1px solid #555;
-      border-radius: 10px;
-      padding: 18px;
-      text-align: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
-    }
-    .popup-title {
-      margin: 0 0 8px;
-      font-size: 17px;
-      font-weight: bold;
-      color: #fff;
-    }
-    .popup-text {
-      margin: 0 0 16px;
-      font-size: 14px;
-      line-height: 1.45;
-      color: #e0e0e0;
-    }
-    .popup-ok-btn {
-      min-width: 110px;
-      background: #2b593f;
-      border-color: #3d7a57;
-    }
-
-    /* player mai scund, la toate elementele */
-    #continut { gap: 8px; }
-    #continut .box { padding: 8px 12px; margin-bottom: 0; }
-    #continut .row-header { gap: 6px; }
-    #continut button { min-height: 34px; padding: 5px 12px; font-size: 13px; }
-    #continut .progress-wrap { margin-top: 6px; }
-    #continut .progress-bar-bg { height: 12px; }
-    #continut audio { margin-top: 6px; }
-
-    @media (min-width: 600px) {
-      body { padding: 20px; }
-      .row-header { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
-      .yt-actions { width: auto; }
-      .play-btn, .pause-btn { flex: 0 0 auto; min-width: 104px; }
-    }
-  </style>
-</head>
-<body>
-  <div class="app-wrap">
-    <a class="back-btn" href="index.html">CATEGORII</a>
-    <a id="backToSub" class="back-btn" href="subcategorii.html">SUBCATEGORII</a>
-    <h2 id="titluContinut">Conținut</h2>
-    <div id="status" class="box">Se încarcă conținutul...</div>
-    <div id="continut"></div>
-    <div style="margin-top:14px;font-size:11px;color:#666;text-align:center">versiune pagină: player unic verde/roșu (26 dec)</div>
-  </div>
-
-  <div id="errorPopup" class="popup-backdrop">
-    <div class="popup-card">
-      <div id="errorPopupTitle" class="popup-title">Link indisponibil</div>
-      <p id="errorPopupMessage" class="popup-text">Acest link nu este disponibil momentan. Încercați mai târziu.</p>
-      <button id="errorPopupOk" type="button" class="popup-ok-btn">OK</button>
-    </div>
-  </div>
-
-  <script>
-    const SUPABASE_URL = "https://pwjbxowexjaxmnddraos.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_s6F5SVxvEJ-wkUATyd4t2w_6G2aP--Q";
-
-    const hlsInstances = [];
-    const ytPlayers = {};
-    const ytStates = {};
-    const ytTimers = {};
-    const ytReady = {};      // true după onReady
-    const ytWantPlay = {};   // utilizatorul a apăsat Play înainte ca playerul să fie gata
-    const ytQueue = {};      // acțiuni de rulat după onReady
-    let activeScrubId = null;
-
-    function showYtErrorPopup() {
-      const backdrop = document.getElementById("errorPopup");
-      const msgEl = document.getElementById("errorPopupMessage");
-      if (msgEl) msgEl.textContent = "Acest link nu este disponibil momentan. Încercați mai târziu.";
-      if (backdrop) backdrop.classList.add("open");
-    }
-
-    function hideYtErrorPopup() {
-      const backdrop = document.getElementById("errorPopup");
-      if (backdrop) backdrop.classList.remove("open");
-    }
-
-    document.getElementById("errorPopupOk").addEventListener("click", hideYtErrorPopup);
-    document.getElementById("errorPopup").addEventListener("click", (e) => {
-      if (e.target === e.currentTarget) hideYtErrorPopup();
-    });
-
-    function fmtTime(sec) {
-      if (!isFinite(sec) || sec < 0) return "00:00";
-      const t = Math.floor(sec);
-      const h = Math.floor(t / 3600);
-      const m = Math.floor((t % 3600) / 60);
-      const s = t % 60;
-      const mm = String(m).padStart(2, "0");
-      const ss = String(s).padStart(2, "0");
-      return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
-    }
-
-    function setProgressVisible(idUnic, visible) {
-      const wrap = document.querySelector(`[data-yt-progress="${idUnic}"]`);
-      if (!wrap) return;
-      wrap.classList.toggle("visible", Boolean(visible));
-    }
-
-    function hideAllProgressBars(exceptId = null) {
-      document.querySelectorAll("[data-yt-progress]").forEach(wrap => {
-        const id = wrap.getAttribute("data-yt-progress");
-        wrap.classList.toggle("visible", id === exceptId);
-      });
-    }
-
-    function setProgress(idUnic, cur, dur) {
-      const wrap = document.querySelector(`[data-yt-progress="${idUnic}"]`);
-      if (!wrap) return;
-      const d = isFinite(dur) && dur > 0 ? dur : 0;
-      const c = isFinite(cur) && cur > 0 ? Math.min(cur, d || cur) : 0;
-      const pct = d > 0 ? Math.max(0, Math.min(100, (c / d) * 100)) : 0;
-      const fill = wrap.querySelector(".progress-bar-fill");
-      const txt = wrap.querySelector(".progress-time");
-      if (fill) fill.style.width = `${pct.toFixed(1)}%`;
-      if (txt) txt.textContent = d > 0 ? `${fmtTime(c)} / ${fmtTime(d)}` : `${fmtTime(c)} / --:--`;
-    }
-
-    function stopProgressTimer(idUnic) {
-      if (ytTimers[idUnic]) {
-        clearInterval(ytTimers[idUnic]);
-        delete ytTimers[idUnic];
-      }
-    }
-
-    function startProgressTimer(idUnic) {
-      stopProgressTimer(idUnic);
-      ytTimers[idUnic] = setInterval(() => {
-        if (activeScrubId === idUnic) return;
-        const p = ytPlayers[idUnic];
-        if (!p || typeof p.getCurrentTime !== "function") return;
-        try {
-          setProgress(idUnic, Number(p.getCurrentTime() || 0), Number(p.getDuration() || 0));
-        } catch (_) {}
-      }, 300);
-    }
-
-    function pauseAllAudio(exceptAudio = null) {
-      document.querySelectorAll("audio").forEach(a => { if (a !== exceptAudio) a.pause(); });
-      (window.__newsStops || []).forEach(f => { try { f(); } catch (_) {} });
-    }
-
-    function pauseOtherYtPlayers(exceptId = null) {
-      Object.keys(ytPlayers).forEach(id => {
-        if (id === exceptId) return;
-        stopProgressTimer(id);
-        ytStates[id] = "paused";
-        ytWantPlay[id] = false;
-        setToggleState(id, false);
-        try {
-          if (ytReady[id] && ytPlayers[id] && typeof ytPlayers[id].pauseVideo === "function") {
-            ytPlayers[id].pauseVideo();
-          }
-        } catch (_) {}
-      });
-      hideAllProgressBars(exceptId);
-    }
-
-    function setToggleState(idUnic, playing) {
-      const btn = document.querySelector(`[data-yt-toggle="${idUnic}"]`);
-      if (!btn) return;
-      btn.textContent = playing ? "❚❚ Pauză" : "▶ Play";
-      btn.classList.toggle("pause-btn", playing);
-      btn.classList.toggle("play-btn", !playing);
-    }
-
-    function stopYtPlayer(idUnic) {
-      if (activeScrubId === idUnic) activeScrubId = null;
-      stopProgressTimer(idUnic);
-      ytStates[idUnic] = "paused";
-      ytWantPlay[idUnic] = false;
-      try {
-        if (ytReady[idUnic] && ytPlayers[idUnic] && typeof ytPlayers[idUnic].stopVideo === "function") {
-          ytPlayers[idUnic].stopVideo();
-        }
-      } catch (_) {}
-      setProgress(idUnic, 0, 0);
-      setProgressVisible(idUnic, false);
-      setToggleState(idUnic, false);
-    }
-
-    function closeYtPlayer(idUnic) {
-      if (activeScrubId === idUnic) activeScrubId = null;
-      stopProgressTimer(idUnic);
-      if (ytPlayers[idUnic]) {
-        try { ytPlayers[idUnic].destroy(); } catch (_) {}
-        delete ytPlayers[idUnic];
-      }
-      delete ytStates[idUnic];
-      delete ytReady[idUnic];
-      delete ytWantPlay[idUnic];
-      delete ytQueue[idUnic];
-      const slot = document.querySelector(`[data-yt-slot="${idUnic}"]`);
-      if (slot) slot.innerHTML = "";
-      setProgress(idUnic, 0, 0);
-      setProgressVisible(idUnic, false);
-      setToggleState(idUnic, false);
-    }
-
-    function closeAllYt(exceptId = null) {
-      Object.keys(ytPlayers).forEach(id => { if (id !== exceptId) closeYtPlayer(id); });
-      hideAllProgressBars(exceptId);
-    }
-
-    function destroyHls() {
-      while (hlsInstances.length) {
-        try { hlsInstances.pop().destroy(); } catch (_) {}
-      }
-    }
-
-    function getTitle(item) {
-      return item.Titlu || item.titlu || item.title || item.Name || item.nume || "Element audio";
-    }
-
-    function getLink(item) {
-      return String(
-        item.url || item.URL || item.Url || item.stream_url || item.audio_url ||
-        item.file_url || item.link || item.Link || item.link_audio || item.audio || item.src || ""
-      ).trim();
-    }
-
-    function getAuthor(item) {
-      return String(item.autor || item.Autor || item.AUTOR || "").trim();
-    }
-
-    function getYtId(url) {
-      const m = url && url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-      return m ? m[1] : null;
-    }
-
-    function isHls(url) {
-      return /\.m3u8(\?.*)?$/i.test(url);
-    }
-
-    function sortAlpha(list) {
-      return [...list].sort((a, b) => getTitle(a).localeCompare(getTitle(b), "ro", { sensitivity: "base" }));
-    }
-
-    async function fetchTable(table) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=*`, {
-        headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
-    }
-
-    function mountYtPlayer(idUnic, ytId) {
-      const slot = document.querySelector(`[data-yt-slot="${idUnic}"]`);
-      if (!slot || ytPlayers[idUnic]) return;
-
-      const frameId = `yt_frame_${idUnic}`;
-      slot.innerHTML = `<div id="${frameId}"></div>`;
-      ytStates[idUnic] = "paused";
-      ytReady[idUnic] = false;
-      ytQueue[idUnic] = [];
-
-      const create = () => {
-        if (ytPlayers[idUnic]) return;
-        ytPlayers[idUnic] = new YT.Player(frameId, {
-          height: "90",
-          width: "160",
-          videoId: ytId,
-          playerVars: { autoplay: 0, playsinline: 1, rel: 0 },
-          events: {
-            onReady: (ev) => {
-              ytReady[idUnic] = true;
-              try {
-                setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0));
-              } catch (_) {}
-              // dacă utilizatorul a apăsat Play înainte să fie gata playerul
-              if (ytWantPlay[idUnic]) {
-                try { ev.target.playVideo(); } catch (_) {}
-              }
-              const q = ytQueue[idUnic] || [];
-              ytQueue[idUnic] = [];
-              q.forEach(fn => { try { fn(ev.target); } catch (_) {} });
-            },
-            onStateChange: (ev) => {
-              if (ev.data === YT.PlayerState.PLAYING) {
-                pauseAllAudio(null);
-                pauseOtherYtPlayers(idUnic);
-                ytStates[idUnic] = "playing";
-                ytWantPlay[idUnic] = false;
-                setToggleState(idUnic, true);
-                setProgressVisible(idUnic, true);
-                startProgressTimer(idUnic);
-              } else if (ev.data === YT.PlayerState.PAUSED || ev.data === YT.PlayerState.ENDED) {
-                ytStates[idUnic] = "paused";
-                setToggleState(idUnic, false);
-                stopProgressTimer(idUnic);
-                try {
-                  setProgress(idUnic, Number(ev.target.getCurrentTime() || 0), Number(ev.target.getDuration() || 0));
-                } catch (_) {}
-              }
-            },
-            onError: () => {
-              closeYtPlayer(idUnic);
-              showYtErrorPopup();
-            }
-          }
-        });
-      };
-
-      if (window.YT && window.YT.Player) create();
-      else {
-        const iv = setInterval(() => {
-          if (window.YT && window.YT.Player) {
-            clearInterval(iv);
-            create();
-          }
-        }, 100);
-      }
-    }
-
-    // Folosit la derulare (seek). Dacă playerul e gata, rulează imediat; altfel așteaptă onReady.
-    function ensureYtPlayer(idUnic, ytId, onReadyCb = null) {
-      pauseAllAudio(null);
-      pauseOtherYtPlayers(idUnic);
-      setProgressVisible(idUnic, true);
-
-      if (!ytPlayers[idUnic]) mountYtPlayer(idUnic, ytId);
-
-      if (ytReady[idUnic] && ytPlayers[idUnic] && typeof ytPlayers[idUnic].playVideo === "function") {
-        try { ytPlayers[idUnic].playVideo(); } catch (_) {}
-        if (onReadyCb) onReadyCb(ytPlayers[idUnic]);
-        return;
-      }
-
-      ytWantPlay[idUnic] = true;
-      setToggleState(idUnic, true);
-      if (onReadyCb) {
-        (ytQueue[idUnic] = ytQueue[idUnic] || []).push(onReadyCb);
-      }
-    }
-
-    function getClientX(e) {
-      if (e.touches && e.touches.length) return e.touches[0].clientX;
-      if (e.changedTouches && e.changedTouches.length) return e.changedTouches[0].clientX;
-      return e.clientX;
-    }
-
-    function seekFromBarPosition(barEl, clientX, idUnic, ytId) {
-      const rect = barEl.getBoundingClientRect();
-      if (!rect.width) return;
-      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-
-      ensureYtPlayer(idUnic, ytId, (p) => {
-        try {
-          if (!p || typeof p.getDuration !== "function") return;
-          const dur = Number(p.getDuration() || 0);
-          if (dur <= 0) return;
-          const target = Math.max(0, Math.min(dur - 1, ratio * dur));
-          p.seekTo(target, true);
-          setProgress(idUnic, target, dur);
-        } catch (_) {}
-      });
-
-      const existing = ytPlayers[idUnic];
-      if (existing && typeof existing.getDuration === "function") {
-        try {
-          const dur = Number(existing.getDuration() || 0);
-          if (dur > 0) setProgress(idUnic, ratio * dur, dur);
-        } catch (_) {}
-      }
-    }
-
-    function createProgressBar(idUnic, ytId) {
-      const wrap = document.createElement("div");
-      wrap.className = "progress-wrap";
-      wrap.dataset.ytProgress = idUnic;
-
-      const bg = document.createElement("div");
-      bg.className = "progress-bar-bg";
-
-      const fill = document.createElement("div");
-      fill.className = "progress-bar-fill";
-
-      const timeLabel = document.createElement("div");
-      timeLabel.className = "progress-time";
-      timeLabel.textContent = "00:00 / --:--";
-
-      bg.appendChild(fill);
-      wrap.append(bg, timeLabel);
-
-      const onDown = (e) => {
-        e.preventDefault();
-        activeScrubId = idUnic;
-        seekFromBarPosition(bg, getClientX(e), idUnic, ytId);
-      };
-
-      const onMove = (e) => {
-        if (activeScrubId !== idUnic) return;
-        e.preventDefault();
-        seekFromBarPosition(bg, getClientX(e), idUnic, ytId);
-      };
-
-      const onUp = (e) => {
-        if (activeScrubId !== idUnic) return;
-        seekFromBarPosition(bg, getClientX(e), idUnic, ytId);
-        activeScrubId = null;
-      };
-
-      bg.addEventListener("mousedown", onDown);
-      bg.addEventListener("touchstart", onDown, { passive: false });
-      window.addEventListener("mousemove", onMove);
-      window.addEventListener("touchmove", onMove, { passive: false });
-      window.addEventListener("mouseup", onUp);
-      window.addEventListener("touchend", onUp);
-      window.addEventListener("touchcancel", () => { if (activeScrubId === idUnic) activeScrubId = null; });
-
-      return wrap;
-    }
-
-    // ---- "Ultimul buletin" (RFI, audio) și "ultimele știri" (Euronews, text citit cu voce).
-    //      În baza de date, URL = latest:<id>  (ex. latest:rfi-jurnale  sau  latest:euronews-10) ----
-    window.__newsStops = window.__newsStops || [];
-
-    function mkMsg(t, color) {
-      const d = document.createElement("div");
-      d.textContent = t;
-      d.style.cssText = "font-size:13px;margin-top:6px;color:" + (color || "#e8a0a0");
-      return d;
-    }
-
-    function setTogglePlaying(btn, playing, labelPlay, labelPause) {
-      btn.textContent = playing ? (labelPause || "❚❚ Pauză") : (labelPlay || "▶ Play");
-      btn.classList.toggle("pause-btn", playing);
-      btn.classList.toggle("play-btn", !playing);
-    }
-
-    // Player pentru orice audio (MP3, radio live, HLS): butoane verde/roșu + bară de progres, la fel ca la YouTube.
-    // La radio live (fără durată) bara arată "LIVE", iar Pauză/Stop închid fluxul, ca la reluare să fie în direct.
-    function attachAudioPlayer(a, url, headerEl, holder, hls) {
-      a.controls = false;
-      a.preload = "none";
-      a.style.display = "none";
-
-      const actions = document.createElement("div");
-      actions.className = "yt-actions";
-      const btnToggle = document.createElement("button");
-      btnToggle.type = "button";
-      btnToggle.className = "play-btn";
-      btnToggle.textContent = "▶ Play";
-      const btnStop = document.createElement("button");
-      btnStop.type = "button";
-      btnStop.className = "stop-btn";
-      btnStop.textContent = "■ Stop";
-      actions.append(btnToggle, btnStop);
-      headerEl.appendChild(actions);
-
-      const wrap = document.createElement("div");
-      wrap.className = "progress-wrap";
-      const bg = document.createElement("div");
-      bg.className = "progress-bar-bg";
-      const fill = document.createElement("div");
-      fill.className = "progress-bar-fill";
-      const timeLabel = document.createElement("div");
-      timeLabel.className = "progress-time";
-      timeLabel.textContent = "00:00 / --:--";
-      bg.appendChild(fill);
-      wrap.append(bg, timeLabel);
-
-      const isLive = () => a.readyState >= 1 && !isFinite(a.duration);
-      const paint = () => {
-        const cur = a.currentTime || 0;
-        if (isLive()) {
-          fill.style.width = "100%";
-          fill.style.opacity = "0.35";
-          timeLabel.textContent = "● LIVE" + (cur > 0 ? " · " + fmtTime(cur) : "");
-          return;
-        }
-        fill.style.opacity = "";
-        const dur = isFinite(a.duration) && a.duration > 0 ? a.duration : 0;
-        fill.style.width = (dur ? Math.min(100, (cur / dur) * 100) : 0).toFixed(1) + "%";
-        timeLabel.textContent = fmtTime(cur) + " / " + (dur ? fmtTime(dur) : "--:--");
-      };
-
-      let scrub = false;
-      const seekAt = (x) => {
-        const r = bg.getBoundingClientRect();
-        if (!r.width || !isFinite(a.duration) || a.duration <= 0) return;
-        a.currentTime = Math.max(0, Math.min(a.duration - 0.5, ((x - r.left) / r.width) * a.duration));
-        paint();
-      };
-      bg.addEventListener("pointerdown", (ev) => {
-        ev.preventDefault();
-        scrub = true;
-        try { bg.setPointerCapture(ev.pointerId); } catch (_) {}
-        seekAt(ev.clientX);
-      });
-      bg.addEventListener("pointermove", (ev) => { if (scrub) seekAt(ev.clientX); });
-      const endScrub = () => { scrub = false; };
-      bg.addEventListener("pointerup", endScrub);
-      bg.addEventListener("pointercancel", endScrub);
-
-      let unloaded = false, ignoreErr = false;
-      // oprește complet (la radio live: închide fluxul, ca la reluare să fie în direct)
-      const unload = () => {
-        ignoreErr = true;
-        setTimeout(() => { ignoreErr = false; }, 600);
-        a.pause();
-        if (hls) { try { hls.stopLoad(); } catch (_) {} }
-        else if (a.getAttribute("src")) { a.removeAttribute("src"); try { a.load(); } catch (_) {} }
-        unloaded = true;
-        paint();
-        wrap.classList.remove("visible");
-        setTogglePlaying(btnToggle, false);
-      };
-      const reload = () => {
-        if (!unloaded) return;
-        unloaded = false;
-        if (hls) { try { hls.startLoad(-1); } catch (_) {} }
-        else if (!a.getAttribute("src")) a.src = url;
-      };
-
-      ["timeupdate", "loadedmetadata", "durationchange"].forEach((n) => a.addEventListener(n, paint));
-      a.addEventListener("play", () => {
-        pauseOtherYtPlayers(null);
-        pauseAllAudio(a);
-        setTogglePlaying(btnToggle, true);
-        wrap.classList.add("visible");
-      });
-      a.addEventListener("pause", () => setTogglePlaying(btnToggle, false));
-      a.addEventListener("ended", () => setTogglePlaying(btnToggle, false));
-      a.addEventListener("error", () => {
-        if (ignoreErr) return;
-        setTogglePlaying(btnToggle, false);
-        wrap.classList.remove("visible");
-        showYtErrorPopup();
-      });
-
-      // IMPORTANT pentru iPhone: play() se apelează direct în atingere, fără await/setTimeout înainte
-      btnToggle.onclick = () => {
-        if (a.paused) {
-          pauseOtherYtPlayers(null);
-          pauseAllAudio(a);
-          reload();
-          wrap.classList.add("visible");
-          setTogglePlaying(btnToggle, true);
-          const p = a.play();
-          if (p && p.catch) p.catch(() => {});
-        } else if (isLive()) {
-          unload();
-        } else {
-          a.pause();
-        }
-      };
-      btnStop.onclick = () => {
-        if (isLive()) { unload(); return; }
-        a.pause();
-        try { a.currentTime = 0; } catch (_) {}
-        paint();
-        wrap.classList.remove("visible");
-        setTogglePlaying(btnToggle, false);
-      };
-
-      holder.append(a, wrap);
-    }
-
-    // Jurnal audio (RFI)
-    function buildLatestAudio(e, note, holder, headerEl) {
-      const d = new Date(e.date + "T00:00:00"), t0 = new Date();
-      t0.setHours(0, 0, 0, 0);
-      const age = Math.round((t0 - d) / 864e5);
-      note.textContent = (e.title || "Ultimul buletin") + " — " + d.toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long" });
-      if (age > 1) holder.appendChild(mkMsg("Atenție: nu există un buletin proaspăt (ultimul e de acum " + age + " zile).", "#e8c07a"));
-      const a = document.createElement("audio");
-      a.src = e.url;
-      attachAudioPlayer(a, e.url, headerEl, holder, null);
-    }
-
-    // împarte textul în bucăți scurte (browserele citesc mai stabil fraze scurte)
-    function chunkText(t, max = 180) {
-      const clean = String(t).replace(/\s+/g, " ").trim();
-      const parts = clean.match(/[^.!?;:]+[.!?;:]*\s*/g) || [clean];
-      const out = [];
-      let cur = "";
-      parts.forEach((p) => {
-        if (cur && (cur + p).length > max) { out.push(cur.trim()); cur = p; } else cur += p;
-      });
-      if (cur.trim()) out.push(cur.trim());
-      const hard = new RegExp(".{1," + max + "}(\\s|$)", "g");
-      return out.flatMap((s) => (s.length <= max * 1.6 ? [s] : s.match(hard) || [s]));
-    }
-
-    // Știrile de azi: se citesc cu vocea dispozitivului, de la cea mai recentă la cea mai veche,
-    // cu un semnal sonor (beep) după fiecare știre. Textul știrilor nu se afișează.
-    function buildNewsList(e, note, holder, headerEl) {
-      const items = (e.items || []).filter((x) => x && x.title);
-      const synth = window.speechSynthesis;
-      const canSpeak = Boolean(synth && window.SpeechSynthesisUtterance);
-      const box = holder.closest ? holder.closest(".box") : null;
-      if (box) box.classList.add("compact");
-
-      let when = "";
-      try {
-        if (e.updated) when = " · actualizat " + new Date(e.updated).toLocaleString("ro-RO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-      } catch (_) {}
-      note.textContent = items.length + " știri de azi" + (e.source ? " · " + e.source : "") + when;
-      if (e.updated && Date.now() - new Date(e.updated).getTime() > 36 * 36e5) {
-        holder.appendChild(mkMsg("Atenție: știrile nu s-au actualizat de mai mult de o zi.", "#e8c07a"));
-      }
-      if (!items.length) { holder.appendChild(mkMsg("Nu sunt știri disponibile momentan.")); return; }
-      if (!canSpeak) { holder.appendChild(mkMsg("Acest browser nu poate citi textul cu voce tare.", "#e8c07a")); return; }
-
-      const actions = document.createElement("div");
-      actions.className = "yt-actions";
-      const btnToggle = document.createElement("button");
-      btnToggle.type = "button";
-      btnToggle.className = "play-btn";
-      btnToggle.textContent = "▶ Play";
-      const btnStop = document.createElement("button");
-      btnStop.type = "button";
-      btnStop.className = "stop-btn";
-      btnStop.textContent = "■ Stop";
-      actions.append(btnToggle, btnStop);
-      headerEl.appendChild(actions);
-
-      const RATE = 0.85; // puțin mai rar decât vocea standard
-      let idx = 0, playing = false, token = 0, warned = false, ctx = null;
-      const setBtn = () => setTogglePlaying(btnToggle, playing);
-      const stopSpeech = () => { token++; try { synth.cancel(); } catch (_) {} };
-
-      // sunetul de delimitare: generat în browser (două tonuri scurte)
-      const AC = window.AudioContext || window.webkitAudioContext;
-      const unlockAudio = () => {
-        try {
-          if (AC && !ctx) ctx = new AC();
-          if (ctx && ctx.state === "suspended") ctx.resume();
-        } catch (_) {}
-      };
-      const beep = () => {
-        if (!ctx) return 0;
-        try {
-          const t0 = ctx.currentTime + 0.02;
-          [[660, 0], [880, 0.17]].forEach(([f, off]) => {
-            const o = ctx.createOscillator(), g = ctx.createGain();
-            o.type = "sine";
-            o.frequency.value = f;
-            g.gain.setValueAtTime(0.0001, t0 + off);
-            g.gain.exponentialRampToValueAtTime(0.3, t0 + off + 0.02);
-            g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 0.15);
-            o.connect(g);
-            g.connect(ctx.destination);
-            o.start(t0 + off);
-            o.stop(t0 + off + 0.16);
-          });
-          return 520;
-        } catch (_) { return 0; }
-      };
-
-      const pickVoice = () => {
-        try {
-          const ro = synth.getVoices().filter((v) => /^ro([-_]|$)/i.test(v.lang));
-          const score = (v) => (/natural|neural|enhanced|premium|online|google/i.test(v.name || "") ? 2 : 0) - (/compact/i.test(v.name || "") ? 1 : 0);
-          return ro.sort((a, b) => score(b) - score(a))[0] || null;
-        } catch (_) { return null; }
-      };
-      const finish = () => { playing = false; idx = 0; setBtn(); };
-
-      // după fiecare știre: beep, apoi următoarea (până se termină lista)
-      function afterItem(my) {
-        const wait = beep();
-        setTimeout(() => {
-          if (my !== token || !playing) return;
-          idx++;
-          speakCurrent();
-        }, wait || 200);
-      }
-
-      function speakCurrent() {
-        if (!playing) return;
-        if (idx >= items.length) { finish(); return; }
-        const it = items[idx];
-        const chunks = chunkText(it.title.replace(/[.!?]+$/, "") + ". " + (it.summary || ""));
-        const my = ++token;
-        const voice = pickVoice();
-        chunks.forEach((c, k) => {
-          const u = new SpeechSynthesisUtterance(c);
-          u.lang = "ro-RO";
-          u.rate = RATE;
-          if (voice) u.voice = voice;
-          const last = k === chunks.length - 1;
-          if (last) u.onend = () => { if (my === token && playing) afterItem(my); };
-          u.onerror = (ev) => {
-            if (my !== token) return;
-            if (ev && (ev.error === "interrupted" || ev.error === "canceled")) return;
-            if (last && playing) afterItem(my);
-          };
-          synth.speak(u);
-        });
-      }
-
-      function play() {
-        pauseOtherYtPlayers(null);
-        document.querySelectorAll("audio").forEach((x) => x.pause());
-        unlockAudio(); // în atingere, necesar pe iPhone pentru semnalul sonor
-        if (idx >= items.length) idx = 0;
-        if (!warned) {
-          try {
-            const vs = synth.getVoices();
-            if (vs.length && !vs.some((v) => /^ro([-_]|$)/i.test(v.lang))) {
-              holder.appendChild(mkMsg("Nu am găsit o voce românească pe acest dispozitiv; citirea poate suna ciudat.", "#e8c07a"));
-            }
-          } catch (_) {}
-          warned = true;
-        }
-        stopSpeech();
-        playing = true;
-        setBtn();
-        speakCurrent(); // chemat direct din atingere (necesar pe iPhone)
-      }
-
-      btnToggle.onclick = () => {
-        if (playing) { playing = false; stopSpeech(); setBtn(); } // la reluare, știrea curentă începe de la capăt
-        else play();
-      };
-      btnStop.onclick = () => { playing = false; stopSpeech(); idx = 0; setBtn(); };
-
-      // alt sunet pornit în pagină => oprim citirea
-      window.__newsStops.push(() => { if (playing) { playing = false; stopSpeech(); setBtn(); } });
-    }
-
-    function buildLatest(link, div, headerEl) {
-      const id = link.replace(/^latest:/i, "").split("|")[0].trim();
-      const info = headerEl.firstElementChild || headerEl;
-      const note = document.createElement("div");
-      note.style.cssText = "font-size:13px;color:#b8b8b8;margin-top:4px";
-      info.appendChild(note);
-      const holder = document.createElement("div");
-      div.appendChild(holder);
-      const btn = (t, f) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.style.marginTop = "8px"; b.onclick = f; return b; };
-      const run = async () => {
-        note.textContent = "Se încarcă…";
-        holder.textContent = "";
-        headerEl.querySelectorAll(".yt-actions").forEach((x) => x.remove());
-        try {
-          const e = (await (await fetch("data/latest.json?t=" + Date.now())).json())[id];
-          if (!e) throw new Error("lipsă");
-          if (Array.isArray(e.items)) buildNewsList(e, note, holder, headerEl);
-          else buildLatestAudio(e, note, holder, headerEl);
-        } catch (_) {
-          note.textContent = "";
-          holder.textContent = "";
-          holder.appendChild(mkMsg("Nu am putut încărca conținutul."));
-          holder.appendChild(btn("Reîncearcă", run));
-        }
-      };
-      run();
-    }
-
-    function buildPlayer(link, div, headerEl, index) {
-      if (/^latest:/i.test(link)) { buildLatest(link, div, headerEl); return; }
-      const ytId = getYtId(link);
-      const idUnic = `yt_${index}`;
-
-      if (ytId) {
-        const actions = document.createElement("div");
-        actions.className = "yt-actions";
-
-        const btnToggle = document.createElement("button");
-        btnToggle.type = "button";
-        btnToggle.className = "play-btn";
-        btnToggle.textContent = "▶ Play";
-        btnToggle.dataset.ytToggle = idUnic;
-
-        const btnStop = document.createElement("button");
-        btnStop.type = "button";
-        btnStop.className = "stop-btn";
-        btnStop.textContent = "■ Stop";
-
-        // IMPORTANT pentru iPhone: playVideo() trebuie apelat SINCRON, direct în atingere,
-        // fără setInterval/setTimeout/await între apăsare și apel.
-        btnToggle.onclick = () => {
-          pauseAllAudio(null);
-          pauseOtherYtPlayers(idUnic);
-
-          if (!ytPlayers[idUnic]) mountYtPlayer(idUnic, ytId);
-          const p = ytPlayers[idUnic];
-
-          // Playerul nu e încă gata: reținem intenția, pornește la onReady
-          if (!ytReady[idUnic] || !p || typeof p.playVideo !== "function") {
-            ytWantPlay[idUnic] = !ytWantPlay[idUnic];
-            setProgressVisible(idUnic, ytWantPlay[idUnic]);
-            setToggleState(idUnic, ytWantPlay[idUnic]);
-            return;
-          }
-
-          let st = -1;
-          try { st = p.getPlayerState(); } catch (_) {}
-          const isPlaying = st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING;
-
-          if (isPlaying) {
-            try { p.pauseVideo(); } catch (_) {}
-            setToggleState(idUnic, false);
-          } else {
-            setProgressVisible(idUnic, true);
-            setToggleState(idUnic, true);
-            try { p.playVideo(); } catch (_) {}
-          }
-        };
-
-        btnStop.onclick = () => stopYtPlayer(idUnic);
-
-        const slot = document.createElement("div");
-        slot.className = "yt-slot";
-        slot.dataset.ytSlot = idUnic;
-
-        actions.append(btnToggle, btnStop);
-        headerEl.appendChild(actions);
-        div.append(slot, createProgressBar(idUnic, ytId));
-        mountYtPlayer(idUnic, ytId); // pregătit din timp, ca să fie gata la prima apăsare
-        return;
-      }
-
-      const audioEl = document.createElement("audio");
-      let hls = null;
-      if (isHls(link) && window.Hls && window.Hls.isSupported()) {
-        hls = new window.Hls();
-        hls.loadSource(link);
-        hls.attachMedia(audioEl);
-        hlsInstances.push(hls);
-        hls.on(window.Hls.Events.ERROR, (_, data) => {
-          if (data && data.fatal) audioEl.dispatchEvent(new Event("error"));
-        });
-      } else {
-        audioEl.src = link;
-      }
-      attachAudioPlayer(audioEl, link, headerEl, div, hls);
-    }
-
-    async function loadContent() {
-      const params = new URLSearchParams(window.location.search);
-      const subId = params.get("subId");
-      const numeSub = params.get("nume") || "Subcategorie";
-      const catId = params.get("catId") || "";
-      const catNume = params.get("catNume") || "";
-
-      document.getElementById("backToSub").href = `subcategorii.html?${new URLSearchParams({ catId, nume: catNume }).toString()}`;
-      document.title = `${numeSub} — Audioteca`;
-      document.getElementById("titluContinut").textContent = catNume ? `${catNume} / ${numeSub}` : numeSub;
-
-      const statusEl = document.getElementById("status");
-      const contEl = document.getElementById("continut");
-      destroyHls();
-      closeAllYt(null);
-
-      try {
-        const rows = await fetchTable("CONTINUT");
-        const filtered = subId
-          ? (Array.isArray(rows) ? rows : []).filter(r => {
-              const v = r.subcategorie_id ?? r.subcategory_id ?? r.id_subcategorie ?? r.Subcategorie_id ?? r.ID_SUBCATEGORIE ?? "";
-              return String(v) === String(subId);
-            })
-          : (Array.isArray(rows) ? rows : []);
-
-        const list = sortAlpha(filtered);
-        if (!list.length) {
-          statusEl.textContent = `Nu există conținut pentru ${numeSub}.`;
-          return;
-        }
-
-        statusEl.style.display = "none";
-        contEl.innerHTML = "";
-
-        list.forEach((item, idx) => {
-          const div = document.createElement("div");
-          div.className = "box";
-          const header = document.createElement("div");
-          header.className = "row-header";
-          header.innerHTML = `<div><b>${getTitle(item)}</b>${getAuthor(item) ? `<div style="font-size:13px;color:#b8b8b8;margin-top:4px;">Autor: ${getAuthor(item)}</div>` : ""}</div>`;
-          div.appendChild(header);
-
-          const link = getLink(item);
-          if (link) buildPlayer(link, div, header, idx);
-          contEl.appendChild(div);
-        });
-      } catch (err) {
-        statusEl.textContent = `Eroare: ${err.message}`;
-      }
-    }
-
-    loadContent();
-  </script>
-</body>
-</html>
+<html lang="ro"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Colector surse — ascultă.ro</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;padding:14px;background:#111;color:#f5f5f5}
+.w{max-width:820px;margin:0 auto}h1{font-size:20px}
+.box{background:#1e1e1e;padding:12px;border-radius:8px;margin-bottom:10px}
+.sub{background:#262626;padding:8px;border-radius:8px;margin-top:8px}
+label{display:block;font-size:13px;color:#bbb;margin:8px 0 4px}
+input,select,button{font-size:16px;padding:10px;border-radius:8px;border:1px solid #444;background:#262626;color:#fff}
+input,select{width:100%}button{cursor:pointer;font-weight:bold;min-height:44px}
+.go{background:#2b593f;border-color:#3d7a57}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.r{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.r b{flex:1;min-width:180px}.m{font-size:12px;color:#aaa}
+audio{width:100%;margin-top:8px}.ok{accent-color:#3ea66b;width:22px;height:22px;flex:none}
+input[type=checkbox]{width:auto}
+</style></head><body><div class="w">
+<h1>Colector de surse — ascultă.ro</h1>
+<div class="box">
+<label>Sursa</label>
+<select id="src"><option value="rb">Radio Browser (fluxuri radio)</option><option value="ia">Internet Archive (audio liber)</option><option value="jm">Jamendo (muzică Creative Commons)</option></select>
+
+<div id="f_rb">
+<label>Gen, în engleză (rock, jazz, news…; gol = orice gen)</label><input id="gen" value="rock">
+<label>Țară (cod de 2 litere, ex. RO; gol = orice țară)</label><input id="tara">
+<label>Limbă (ex. romanian; gol = orice limbă)</label><input id="lang">
+<label>Nume post (opțional, ex. kiss)</label><input id="rnume">
+<label>Filtru</label><select id="filtru"><option value="strict">Strict (non-stop, fără reclame)</option><option value="larg">Larg (mai multe rezultate, mai mult de verificat)</option><option value="nimic">Fără filtru (toate posturile, pentru categoria Radio)</option></select>
+<label><input type="checkbox" id="http"> Arată și posturile cu link doar http (nu merg pe site-ul tău, dar vezi ce există)</label>
+<label><input type="checkbox" id="brk"> Include și posturile marcate ca nefuncționale</label>
+</div>
+
+<div id="f_ia">
+<label>Cuvânt-cheie (ex. teatru radiofonic, poezii, carte audio)</label><input id="iaq" value="teatru radiofonic">
+<label><input type="checkbox" id="iaro" checked> Doar conținut marcat ca limba română</label>
+</div>
+
+<div id="f_jm">
+<label>Cheie Jamendo (client_id) — se păstrează doar în browserul tău</label><input id="jkey" placeholder="lipește cheia aici">
+<label>Gen (ex. rock, jazz, pop, electronic, classical)</label><input id="jgen" value="rock">
+<label><input type="checkbox" id="jins"> Doar instrumental (fără voce)</label>
+</div>
+
+<label>Exclude (cuvinte separate prin virgulă, se aplică la titluri)</label><input id="ex" value="christmas, craciun, news, talk, stiri">
+<div class="row" style="margin-top:10px"><div><label>subcategorie_id din Supabase</label><input id="sid" type="number" placeholder="ex. 17"></div><div><label>Nr. rezultate</label><input id="lim" type="number" value="40"></div></div>
+<div class="row" style="margin-top:10px"><button class="go" id="cauta">Caută</button><button id="csv">Descarcă CSV (bifatele)</button><button id="gol">Golește bifările</button></div>
+<div class="m" id="st" style="margin-top:8px"></div><div class="m" id="nb">Bifate: 0</div>
+</div>
+<div id="rez"></div></div>
+<script>
+const $=s=>document.querySelector(s),picked=new Map();
+const vis=()=>['rb','ia','jm'].forEach(s=>$('#f_'+s).style.display=$('#src').value===s?'block':'none');
+$('#src').onchange=vis;vis();
+try{$('#jkey').value=localStorage.getItem('jkey')||''}catch(_){}
+const cnt=()=>$('#nb').textContent='Bifate: '+picked.size;
+const bad=t=>{t=String(t||'').toLowerCase();return $('#ex').value.toLowerCase().split(',').map(x=>x.trim()).filter(Boolean).some(w=>t.includes(w))};
+function addRow(par,o){const d=document.createElement('div');d.className=par.id==='rez'?'box':'sub';
+ const r=document.createElement('div');r.className='r';
+ const cb=document.createElement('input');cb.type='checkbox';cb.className='ok';cb.checked=picked.has(o.url);
+ cb.onchange=()=>{cb.checked?picked.set(o.url,o):picked.delete(o.url);cnt()};
+ const b=document.createElement('b');b.textContent=o.name;const m=document.createElement('span');m.className='m';m.textContent=o.meta||'';
+ r.append(cb,b,m);if(o.home){const l=document.createElement('a');l.href=o.home;l.target='_blank';l.rel='noopener';l.textContent='site post ↗';l.style.cssText='color:#8ab4f8;font-size:13px';r.append(l)}const a=document.createElement('audio');a.controls=true;a.preload='none';a.src=o.url;
+ a.onplay=()=>document.querySelectorAll('audio').forEach(x=>x!==a&&x.pause());
+ a.onerror=()=>{m.textContent='nu merge';m.style.color='#e8a0a0'};
+ d.append(r,a);par.append(d);return d}
+
+/* ---- Radio Browser ---- */
+const NEG=['news','talk','stiri','știri','sport','podcast','radio dj','morning show'],POZ=['non-stop','nonstop','non stop','no ads','no commercials','commercial free','ad free','ad-free','music only','24/7'];
+const scor=s=>{const t=((s.name||'')+' '+(s.tags||'')).toLowerCase();let p=0;POZ.forEach(c=>{if(t.includes(c))p+=2});NEG.forEach(c=>{if(t.includes(c))p-=5});return p};
+async function baza(){try{const l=await(await fetch('https://all.api.radio-browser.info/json/servers')).json();if(l.length)return 'https://'+l[Math.floor(Math.random()*l.length)].name}catch(_){}return 'https://de1.api.radio-browser.info'}
+async function rb(lim){const gen=$('#gen').value.trim().toLowerCase(),tara=$('#tara').value.trim().toUpperCase(),lang=$('#lang').value.trim().toLowerCase(),nume=$('#rnume').value.trim(),mod=$('#filtru').value,strict=mod==='strict';
+ if(!gen&&!tara&&!lang&&!nume)throw new Error('Completează cel puțin genul, țara, limba sau numele.');
+ const p=new URLSearchParams({order:'clickcount',reverse:'true',limit:'400'});if(!$('#brk').checked)p.set('hidebroken','true');if(!$('#http').checked)p.set('is_https','true');
+ if(gen)p.set('tag',gen);if(tara)p.set('countrycode',tara);if(lang)p.set('language',lang);if(nume)p.set('name',nume);
+ const r=await fetch(await baza()+'/json/stations/search?'+p);if(!r.ok)throw new Error('Radio Browser: eroare '+r.status);
+ let d=(await r.json()).filter(s=>(s.url_resolved||s.url)&&!bad((s.name||'')+' '+(s.tags||''))&&(mod==='nimic'||scor(s)>=(strict?2:0)));
+ if(mod!=='nimic')d.sort((a,c)=>scor(c)-scor(a));d=d.slice(0,lim);
+ d.forEach(s=>addRow($('#rez'),{name:(s.name||'Fără nume').trim(),url:(s.url_resolved||s.url),autor:'Radio Browser',home:/^https?:/i.test(s.homepage||'')?s.homepage:'',meta:[/^http:/i.test(s.url_resolved||s.url)?'⚠ doar http':'',(()=>{try{return new URL(s.url_resolved||s.url).hostname}catch(_){return''}})(),s.countrycode,s.codec,s.bitrate?s.bitrate+' kbps':''].filter(Boolean).join(' · ')}));return d.length}
+
+/* ---- Internet Archive ---- */
+async function iaFiles(id,title,autor,cont,btn){btn.disabled=true;btn.textContent='Se încarcă…';
+ try{const j=await(await fetch('https://archive.org/metadata/'+encodeURIComponent(id))).json();
+  const fs=(j.files||[]).filter(f=>/\.mp3$/i.test(f.name)).slice(0,40);
+  if(!fs.length){btn.textContent='Fără fișiere mp3';return}
+  btn.remove();
+  fs.forEach(f=>addRow(cont,{name:title+(fs.length>1?' — '+(f.title||f.name):''),url:'https://archive.org/download/'+id+'/'+f.name.split('/').map(encodeURIComponent).join('/'),autor:autor||'Internet Archive',meta:f.length?Math.round(f.length/60)+' min':''}))
+ }catch(e){btn.disabled=false;btn.textContent='Eroare — reîncearcă'}}
+async function ia(lim){const term=$('#iaq').value.trim();if(!term)throw new Error('Scrie un cuvânt-cheie.');
+ const p=new URLSearchParams({q:'('+term+') AND mediatype:audio'+($('#iaro').checked?' AND language:(rum OR ron OR romanian OR romana)':''),rows:lim,output:'json'});
+ ['identifier','title','creator'].forEach(f=>p.append('fl[]',f));p.append('sort[]','downloads desc');
+ const r=await fetch('https://archive.org/advancedsearch.php?'+p);if(!r.ok)throw new Error('Internet Archive: eroare '+r.status);
+ const d=((await r.json()).response||{}).docs||[];let n=0;
+ d.filter(x=>!bad(x.title)).forEach(x=>{n++;const t=String(x.title||x.identifier),au=Array.isArray(x.creator)?x.creator.join(', '):(x.creator||'');
+  const box=document.createElement('div');box.className='box';const r1=document.createElement('div');r1.className='r';
+  const b=document.createElement('b');b.textContent=t;const m=document.createElement('span');m.className='m';m.textContent=au;
+  const btn=document.createElement('button');btn.type='button';btn.textContent='Arată fișierele audio';
+  const cont=document.createElement('div');btn.onclick=()=>iaFiles(x.identifier,t,au,cont,btn);
+  r1.append(b,m,btn);box.append(r1,cont);$('#rez').append(box)});return n}
+
+/* ---- Jamendo ---- */
+async function jm(lim){const key=$('#jkey').value.trim(),gen=$('#jgen').value.trim().toLowerCase();
+ if(!key)throw new Error('Lipește cheia Jamendo.');if(!gen)throw new Error('Scrie un gen.');
+ try{localStorage.setItem('jkey',key)}catch(_){}
+ const p=new URLSearchParams({client_id:key,format:'json',limit:lim,tags:gen,order:'popularity_total',audioformat:'mp32'});if($('#jins').checked)p.set('vocalinstrumental','instrumental');
+ const j=await(await fetch('https://api.jamendo.com/v3.0/tracks/?'+p)).json();
+ if(j.headers&&j.headers.status==='failed')throw new Error('Jamendo: '+(j.headers.error_message||'cerere refuzată'));
+ const d=(j.results||[]).filter(t=>t.audio&&!bad(t.name));
+ d.forEach(t=>addRow($('#rez'),{name:t.name,url:t.audio,autor:t.artist_name||'Jamendo',meta:(t.license_ccurl||'').replace(/.*licenses\//,'').replace(/\/.*/,'')}));return d.length}
+
+$('#cauta').onclick=async()=>{const lim=Math.max(5,Math.min(100,+$('#lim').value||40)),s=$('#src').value;
+ $('#st').textContent='Se caută…';$('#rez').innerHTML='';
+ try{const n=await({rb,ia,jm}[s])(lim);$('#st').textContent=n?n+' rezultate. Ascultă și bifează ce îți place.':'Niciun rezultat. Încearcă alt cuvânt sau un filtru mai larg.'}
+ catch(e){$('#st').textContent='Eroare: '+e.message}};
+$('#gol').onclick=()=>{picked.clear();document.querySelectorAll('.ok').forEach(c=>c.checked=false);cnt()};
+$('#csv').onclick=()=>{const sid=$('#sid').value.trim();if(!sid){alert('Completează subcategorie_id.');return}
+ if(!picked.size){alert('Nu ai bifat nimic.');return}
+ const esc=v=>'"'+String(v==null?'':v).trim().replace(/"/g,'""')+'"';
+ const L=['Name,URL,Autor,subcategorie_id',...[...picked.values()].map(o=>[esc(o.name),esc(o.url),esc(o.autor),sid].join(','))];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='surse.csv';a.click()};
+</script></body></html>
