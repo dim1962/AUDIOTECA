@@ -5,46 +5,45 @@
     "title": "Jurnalul de joi, 31 decembroie 2026, 13h00"
   },
   "euronews-10": {
-    "date": "2026-12-31",
-    "updated": "2026-12-31T23:00:40.584Z",
+    "date": "2027-01-01",
+    "updated": "2027-01-01T06:00:32.555Z",
     "source": "Euronews România",
     "items": [
+      {
+        "title": "Filmele anului 2027. Care sunt cele mai așteptate lansări cinematografice",
+        "summary": "Anul cinematografic 2027 va fi bogat în filme, cu continuarea și revenirea unor francize puternice - Avengers, Star Wars, Shrek, Frozen, The Lord of the Rings - dar și adaptări ale unor romane și jocuri video de succes.",
+        "url": "https://www.euronews.ro/articole/filmele-anului-2027-lansari-cinematografe",
+        "audio": "data/audio/e7c8ff84ff5f6f.mp3"
+      },
       {
         "title": "La mulți ani, 2027! Euronews România, alături de dumneavoastră într-un nou an",
         "summary": "Euronews România vă urează La mulți ani! Un mesaj pentru cei care ne-au fost alături în 2026 și un nou an care începe cu o aniversare: 20 de ani în UE.",
         "url": "https://www.euronews.ro/articole/la-multi-ani-2027-euronews-romania-alaturi-de-dumneavoastra-intr-un-nou-an",
-        "t": "2026-12-31T22:00:40.571Z",
+        "t": "2026-12-31T22:00:32.536Z",
         "audio": "data/audio/2940ee581cda99.mp3"
       },
       {
         "title": "Unde au ales românii să își petreacă sărbătorile. Turismul intern rămâne în topul preferințelor, iar Egiptul domină destinațiile externe",
         "summary": "Românii au călătorit de sărbători la fel de mult ca anul trecut, iar turismul intern a rămas în topul preferințelor, spune Cristian Bărhălescu, președintele Asociației Patronale a Agențiilor din Turism, la Euronews România.",
         "url": "https://www.euronews.ro/articole/unde-au-ales-romanii-sa-isi-petreaca-sarbatorile-turismul-intern-ramane-in-topul",
-        "t": "2026-12-30T23:00:40.571Z",
+        "t": "2026-12-31T06:00:32.536Z",
         "audio": "data/audio/70c35982bf2e65.mp3"
       },
       {
         "title": "Retrospectivă 2026. De la nunta lui Taylor Swift la scandalurile lui Kanye West. Evenimentele care au marcat lumea muzicii",
         "summary": "Retrospectivă 2026 în muzică. Nunta lui Taylor Swift, controversele lui Ed Sheeran și Kanye West, recordurile Oliviei Dean și revenirea trupei Oasis.",
         "url": "https://www.euronews.ro/articole/retrospectiva-2026-de-la-nunta-lui-taylor-swift-la-scandalurile-lui-kanye-west-ev",
-        "t": "2026-12-30T23:00:40.571Z",
+        "t": "2026-12-31T06:00:32.536Z",
         "audio": "data/audio/f2363449b5f5fd.mp3"
       },
       {
         "title": "De ce ne facem promisiuni de Anul Nou și cum să ne ținem de ele. Cinci trucuri susținute de știință",
         "summary": "De ce ne facem promisiuni de Revelion și cum le putem respecta? Cinci metode susținute de cercetări și exemple de rezoluții realiste pentru Anul Nou.",
         "url": "https://www.euronews.ro/articole/de-ce-ne-facem-promisiuni-de-anul-nou-si-cum-sa-ne-tinem-de-ele-cinci-trucuri-sus",
-        "t": "2026-12-30T23:00:40.571Z",
+        "t": "2026-12-31T06:00:32.536Z",
         "audio": "data/audio/79c9528d17438b.mp3"
-      },
-      {
-        "title": "România marchează 20 de ani de la aderarea la UE. Clădiri și monumente emblematice, iluminate în culorile Uniunii Europene",
-        "summary": "Palatul Cotroceni, Arcul de Triumf și Palatul Parlamentului au fost iluminate în culorile Uniunii Europene în noaptea de Revelion.",
-        "url": "https://www.euronews.ro/articole/romania-marcheaza-20-de-ani-de-la-aderarea-la-ue-cladiri-si-monumente-emblematice",
-        "t": "2026-12-30T23:00:40.571Z",
-        "audio": "data/audio/f276d9556d767d.mp3"
       }
     ],
-    "checked": "2027-01-01T05:00:34.904Z"
+    "checked": "2027-01-01T06:00:32.555Z"
   }
 }
