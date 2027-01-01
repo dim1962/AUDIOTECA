@@ -6,115 +6,122 @@
   },
   "euronews-10": {
     "date": "2027-01-01",
-    "updated": "2027-01-01T19:00:37.574Z",
+    "updated": "2027-01-01T20:00:37.173Z",
     "source": "Euronews România",
     "items": [
+      {
+        "title": "Importurile de gaze din Rusia, interzise în UE din 1 ianuarie 2027",
+        "summary": "Interdicția marchează o etapă decisivă în procesul de renunţare la dependenţa energetică de Moscova, inițiat în urmă cu aproape cinci ani, după invadarea Ucrainei.",
+        "url": "https://www.euronews.ro/articole/importurile-de-gaze-din-rusia-interzise-in-ue-din-1-ianuarie-2027",
+        "t": "2027-01-01T19:04:37.160Z",
+        "audio": "data/audio/a719d2e34fc837.mp3"
+      },
       {
         "title": "Motorina s-a scumpit de la 1 ianuarie 2027, după înjumătățirea reducerii accizei. Și rovinieta costă mai mult",
         "summary": "După ce reducerea accizei a fost înjumătățită, prețul motorinei standard a crescut cu 17 bani. Dacă pe 31 decembrie, un litru de motorină costa în această stație 10 lei și 5 bani, în prima zi a anului prețul a urcat la 10 lei și 22 de bani.",
         "url": "https://www.euronews.ro/articole/motorina-s-a-scumpit-de-la-1-ianuarie-2027-dupa-injumatatirea-reducerii-accizei-s",
-        "t": "2027-01-01T18:57:37.558Z",
+        "t": "2027-01-01T18:56:37.160Z",
         "audio": "data/audio/3a06383425716b.mp3"
       },
       {
         "title": "Primii copii născuți în prima zi din 2027. În Bucurețti, primul bebeluș a venit la ora 4 dimineața",
         "summary": "Și la Iași, noaptea dintre ani a adus emoții mari: cinci bebeluși s-au născut în primele 12 ore ale Noului An.",
         "url": "https://www.euronews.ro/articole/primii-copii-nascuti-in-prima-zi-din-2027-in-bucuretti-primul-bebelus-a-venit-la",
-        "t": "2027-01-01T18:45:37.558Z",
+        "t": "2027-01-01T18:45:37.160Z",
         "audio": "data/audio/76cea0bc49fd72.mp3"
       },
       {
         "title": "Volodimir Zelenski spune că Ucraina va interveni dacă Lituania și celelalte state baltice vor fi atacate de Rusia",
         "summary": "Zelenski a susținut că, la începutul invaziei, nimeni nu anticipa că Ucraina va ajunge să dezvolte rachete balistice, să producă milioane de drone anual, să înceapă construirea unui sistem de apărare antirachetă pentru europeni și să antreneze armate ale altor state europene.",
         "url": "https://www.euronews.ro/articole/volodimir-zelenski-spune-ca-ucraina-va-interveni-daca-lituania-si-celelalte-state",
-        "t": "2027-01-01T13:36:37.558Z",
+        "t": "2027-01-01T13:36:37.160Z",
         "audio": "data/audio/78a7628aebbffe.mp3"
       },
       {
         "title": "Tesla a postat imagini cu doi roboți Optimus Gen 3 care joacă fotbal „fără teleoperare”",
         "summary": "Compania lui Elon Musk susține că roboții s-au bazat pe camerele și pe sistemul AI din dotare.",
         "url": "https://www.euronews.ro/articole/tesla-a-postat-imagini-cu-doi-roboti-optimus-gen-3-care-joaca-fotbal-fara-teleope",
-        "t": "2027-01-01T12:34:37.558Z",
+        "t": "2027-01-01T12:34:37.160Z",
         "audio": "data/audio/3275276b072e90.mp3"
       },
       {
         "title": "Ce așteptări au liderii lumii de la 2027. De la mesajele metaforice ale lui Zelenski, la cele „unificatoare” ale lui Xi Jinping",
         "summary": "Liderii mondiali au ținut să transmită mesaje puternice la cumpăna dintre ani. Așteptările lor sunt diferite și pun accent, în mare parte, pe interesele propriilor țări.",
         "url": "https://www.euronews.ro/articole/ce-asteptari-au-liderii-lumii-de-la-2027-de-la-mesajele-metaforice-ale-lui-zelens",
-        "t": "2027-01-01T11:51:37.558Z",
+        "t": "2027-01-01T11:51:37.160Z",
         "audio": "data/audio/f07cec57fe6627.mp3"
       },
       {
         "title": "Libera circulație în 20 de ani de apartenență a României la Uniunea Europeană. Mulți români s-au stabilit în diaspora",
         "summary": "Pașaportul românesc a ajuns să fie unul dintre cele mai puternice din lume - se află pe locul 11 la nivel mondial, ceea ce înseamnă că românii au acces la aproape 180 de țări.",
         "url": "https://www.euronews.ro/articole/libera-circulatie-in-20-de-ani-de-apartenenta-a-romaniei-la-uniunea-europeana-mul",
-        "t": "2027-01-01T11:03:37.558Z",
+        "t": "2027-01-01T11:03:37.160Z",
         "audio": "data/audio/790609d5a19f9c.mp3"
       },
       {
         "title": "Grecia interzice accesul la rețelele de socializare pentru minorii sub 15 ani",
         "summary": "Măsura face referire atât la crearea de conturi noi, cât și la accesul la cele existente. Nu permite excepții, nici măcar cu acordul părinților.",
         "url": "https://www.euronews.ro/articole/grecia-interzice-accesul-la-retelele-de-socializare-pentru-minorii-sub-15-ani",
-        "t": "2027-01-01T10:37:37.558Z",
+        "t": "2027-01-01T10:37:37.160Z",
         "audio": "data/audio/ab5a50b868a3e4.mp3"
       },
       {
         "title": "Lege unică în lume adoptată în Marea Britanie pentru a eradica fumatul în rândul unei întregi generații și al celor care vor urma",
         "summary": "O nouă lege în Marea Britanie interzice vânzarea de tutun către orice persoană născută după 31 decembrie 2008.",
         "url": "https://www.euronews.ro/articole/lege-unica-in-lume-adoptata-in-marea-britanie-pentru-a-eradica-fumatul-in-randul",
-        "t": "2027-01-01T10:07:37.558Z",
+        "t": "2027-01-01T10:07:37.160Z",
         "audio": "data/audio/07ce6aafc7b85c.mp3"
       },
       {
         "title": "De ce cresc facturile la energie din 1 ianuarie. Lista prețurilor pentru toate companiile energetice și cât plătesc bucureștenii",
         "summary": "Majorarea tarifelor de distribuție și transport al electricității se reflectă în creșterea facturilor la energie pentru consumatorul final din România.",
         "url": "https://www.euronews.ro/articole/de-ce-cresc-facturile-la-energie-din-1-ianuarie-lista-preturilor-pentru-toate-com",
-        "t": "2027-01-01T09:44:37.558Z",
+        "t": "2027-01-01T09:44:37.160Z",
         "audio": "data/audio/665ae148012938.mp3"
       },
       {
         "title": "Schimbari fiscale pentru firme în anul 2027. Expert: „Nu există vreo variantă în care consumatorul să nu fie neafectat”",
         "summary": "Guvernul elimină impozitul minim pe cifra de afaceri pentru firme, dar păstrează taxele suplimentare pentru bănci și companiile din energie.",
         "url": "https://www.euronews.ro/articole/schimbari-fiscale-pentru-firme-in-anul-2027-expert-nu-exista-vreo-varianta-in-car",
-        "t": "2027-01-01T09:07:37.558Z",
+        "t": "2027-01-01T09:07:37.160Z",
         "audio": "data/audio/ca0e9a51aedd4c.mp3"
       },
       {
         "title": "Revelion 2027. La Iași, peste 15.000 de oameni au ales să petreacă în stradă",
         "summary": "Un concert, un spectacol de lasere și drone și focurile de artificii au făcut ca seara să fie specială.",
         "url": "https://www.euronews.ro/articole/revelion-2027-la-iasi-peste-15000-de-oameni-au-ales-sa-petreaca-in-strada",
-        "t": "2027-01-01T08:53:37.558Z",
+        "t": "2027-01-01T08:53:37.160Z",
         "audio": "data/audio/529fa287202687.mp3"
       },
       {
         "title": "Revelion cu peste 500 de urgențe medicale în zona București-Ilfov. Au existat și două nașteri",
         "summary": "Majoritatea celor care au sunat la 112 de Revelion au fost cazuri grave. Asistăm la o scădere cu un procent de 15% a numărului total de solicitări față de revelionul trecut.",
         "url": "https://www.euronews.ro/articole/revelion-cu-peste-500-de-urgente-medicale-in-zona-bucuresti-ilfov-au-existat-si-d",
-        "t": "2027-01-01T08:40:37.558Z",
+        "t": "2027-01-01T08:40:37.160Z",
         "audio": "data/audio/5544a9a2966ea1.mp3"
       },
       {
         "title": "Concertele anului 2027 în România. Cântăreții și trupele care vor face show anul acesta",
         "summary": "Anul 2027 va fi bogat în concerte. Cântăreți celebri, dar și trupe legendare vor veni în România în 2027, unii dintre ele pentru prima oară în țara noastră. Toate preferințele muzicale vor fi mulțumite, iar fanii vor avea de unde alege.",
         "url": "https://www.euronews.ro/articole/concertele-anului-2027-in-romania",
-        "t": "2027-01-01T08:00:37.558Z",
+        "t": "2027-01-01T08:00:37.160Z",
         "audio": "data/audio/5c42d8a5b93c95.mp3"
       },
       {
         "title": "Filmele anului 2027. Care sunt cele mai așteptate lansări cinematografice",
         "summary": "Anul cinematografic 2027 va fi bogat în filme, cu continuarea și revenirea unor francize puternice - Avengers, Star Wars, Shrek, Frozen, The Lord of the Rings - dar și adaptări ale unor romane și jocuri video de succes.",
         "url": "https://www.euronews.ro/articole/filmele-anului-2027-lansari-cinematografe",
-        "t": "2027-01-01T06:00:37.558Z",
+        "t": "2027-01-01T06:00:37.160Z",
         "audio": "data/audio/e7c8ff84ff5f6f.mp3"
       },
       {
         "title": "La mulți ani, 2027! Euronews România, alături de dumneavoastră într-un nou an",
         "summary": "Euronews România vă urează La mulți ani! Un mesaj pentru cei care ne-au fost alături în 2026 și un nou an care începe cu o aniversare: 20 de ani în UE.",
         "url": "https://www.euronews.ro/articole/la-multi-ani-2027-euronews-romania-alaturi-de-dumneavoastra-intr-un-nou-an",
-        "t": "2026-12-31T22:00:37.558Z",
+        "t": "2026-12-31T22:00:37.160Z",
         "audio": "data/audio/2940ee581cda99.mp3"
       }
     ],
-    "checked": "2027-01-01T19:00:37.574Z"
+    "checked": "2027-01-01T20:00:37.173Z"
   }
 }
