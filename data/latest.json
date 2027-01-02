@@ -6,59 +6,73 @@
   },
   "euronews-10": {
     "date": "2027-01-02",
-    "updated": "2027-01-02T12:00:32.822Z",
+    "updated": "2027-01-02T13:00:34.055Z",
     "source": "Euronews România",
     "items": [
+      {
+        "title": "Cât de mult au slăbit atacurile SUA și Israelului puterea militară a Iranului. Experți: „Programul nuclear nu a fost complet stopat”",
+        "summary": "Experții consultați de Euronews România consideră că Teheranul dispune în continuare de resurse pentru a rezista ofensivei, în ciuda loviturilor asupra conducerii politice și militare, iar riposta iraniană ar putea amplifica tensiunile în întregul Orient Mijlociu.",
+        "url": "https://www.euronews.ro/articole/cat-de-mult-au-slabit-atacurile-sua-si-israelului-puterea-militara-a-iranului-exp",
+        "t": "2027-01-02T12:50:34.039Z",
+        "audio": "data/audio/351543359ea4e5.mp3"
+      },
+      {
+        "title": "UPDATE Zboruri anulate la Otopeni, după atacurile asupra Iranului. Vacanțe date peste cap și români blocați în Dubai. Recomandările MAE",
+        "summary": "Două aeronave care au decolat din București spre Dubai, cu 332 de pasageri în total, s-au întors la Aeroportul Internațional Henri Coandă. Totodată, majoritatea curselor spre Tel Aviv au fost anulate.",
+        "url": "https://www.euronews.ro/articole/zboruri-anulate-pe-aeroportul-otopeni-dupa-atacurile-asupra-iranului-doua-avioane",
+        "t": "2027-01-02T12:25:34.039Z",
+        "audio": "data/audio/64710d01f23701.mp3"
+      },
+      {
+        "title": "„Dacă aș avea de gând să fac ceva, nu v-aș spune vouă”. Ce declara Donald Trump înainte de noul atac asupra Iranului",
+        "summary": "În ultimele două luni, liderul de la Casa Albă a făcut în repetate rânduri declarații în care sugera că Statele Unite dețin controlul asupra situației, că Iranul se confruntă cu probleme economice grave și că negocierile sunt în desfășurare.",
+        "url": "https://www.euronews.ro/articole/trump-declaratii-inainte-de-noile-atacuri-asupra-iranului",
+        "t": "2027-01-02T12:10:34.039Z",
+        "audio": "data/audio/f46a4c96a622ac.mp3"
+      },
       {
         "title": "Ursula von der Leyen cere oprirea „spiralei violenței”. Cum reacționează liderii lumii după atacurile SUA și Israelului asupra Iranului",
         "summary": "Reluarea atacurilor Statelor Unite și Israelului asupra Iranului și riposta Teheranului au provocat numeroase reacții internaționale. Liderii Uniunii Europene fac apel la reținere și la revenirea la negocierile diplomatice, în timp ce China și Malaysia condamnă ofensiva militară.",
         "url": "https://www.euronews.ro/articole/ursula-von-der-leyen-cere-oprirea-spiralei-violentei-cum-reactioneaza-liderii-lum",
-        "t": "2027-01-02T11:35:32.810Z",
+        "t": "2027-01-02T11:35:34.039Z",
         "audio": "data/audio/7a8b55792450ed.mp3"
       },
       {
         "title": "FOTO Un ucrainean a intrat ilegal în România cu un deltaplan motorizat. Bărbatul cere protecție autorităților române",
         "summary": "Un cetățean ucrainean a trecut ilegal frontiera din Republica Moldova în România cu un deltaplan motorizat și solicită acordarea unei forme de protecție.",
         "url": "https://www.euronews.ro/articole/un-ucrainean-a-trecut-ilegal-prutul-cu-un-deltaplan-cu-motor-barbatul-cere-protec",
-        "t": "2027-01-02T10:23:32.810Z",
+        "t": "2027-01-02T10:23:34.039Z",
         "audio": "data/audio/594b5b0d4e99ae.mp3"
-      },
-      {
-        "title": "UPDATE Zboruri anulate la Otopeni, după atacurile asupra Iranului. MAE a convocat celula de criză și a transmis recomandări pentru români",
-        "summary": "Două aeronave care au decolat din București spre Dubai, cu 332 de pasageri în total, s-au întors la Aeroportul Internațional Henri Coandă. Totodată, majoritatea curselor spre Tel Aviv au fost anulate.",
-        "url": "https://www.euronews.ro/articole/zboruri-anulate-pe-aeroportul-otopeni-dupa-atacurile-asupra-iranului-doua-avioane",
-        "t": "2027-01-02T10:02:32.810Z",
-        "audio": "data/audio/64710d01f23701.mp3"
       },
       {
         "title": "Trei rachete iraniene ar fi vizat Ciprul. Locuitorii din Limassol au fost îndemnați să se adăpostească",
         "summary": "Trei rachete iraniene ar fi vizat Ciprul sâmbătă dimineață, potrivit presei cipriote, care citează surse din cadrul Ministerului Apărării de la Nicosia.",
         "url": "https://www.euronews.ro/articole/trei-rachete-iraniene-ar-fi-vizat-ciprul-locuitorii-din-limassol-au-fost-indemnat",
-        "t": "2027-01-02T09:41:32.810Z",
+        "t": "2027-01-02T09:41:34.039Z",
         "audio": "data/audio/0353423af59872.mp3"
       },
       {
         "title": "UPDATE Incendiu puternic la restaurantul Roz Cafe din București. Localul nu avea o asigurare care să acopere pagubele",
         "summary": "Un incendiu puternic a izbucnit sâmbătă dimineață la restaurantul Roz Cafe, din zona Lujerului, în București. Flăcările s-au extins rapid la un alt restaurant din apropiere, iar pompierii au intervenit pentru a proteja și un bloc de locuințe aflat în imediata vecinătate.",
         "url": "https://www.euronews.ro/articole/incendiu-puternic-la-restaurantul-roz-cafe-din-bucuresti-flacarile-au-afectat-400",
-        "t": "2027-01-02T09:04:32.810Z",
+        "t": "2027-01-02T09:04:34.039Z",
         "audio": "data/audio/3e7ed1dc9c156c.mp3"
       },
       {
-        "title": "UPDATE SUA și Israelul au atacat din nou Iranul. Presa israeliană: Mojtaba Khamenei ar fi fost ucis. Teheranul susține că liderul suprem este în viață",
+        "title": "UPDATE SUA și Israelul au atacat din nou Iranul. Presa israeliană anunță moartea lui Mojtaba Khamenei. Teheranul susține că este în viață",
         "summary": "SUA și Israelul au reluat atacurile asupra Iranului în noaptea de 1 spre 2 ianuarie 2027, după mai bine de trei luni fără vreo ofensivă americană importantă.",
         "url": "https://www.euronews.ro/articole/sua-si-israelul-au-atacat-din-nou-iranul-trump-un-atac-cum-rar-s-a-vazut-in-era-m",
-        "t": "2027-01-02T08:44:32.810Z",
+        "t": "2027-01-02T08:43:34.039Z",
         "audio": "data/audio/ea8ccb989a2759.mp3"
       },
       {
         "title": "Calendarul sportiv 2027. Marile competiții ale anului, participarea României și unde le putem urmări",
         "summary": "Anul 2027 va fi plin de evenimente sportive importante, chiar și în absența Jocurilor Olimpice sau a unei Cupe Mondiale de fotbal masculin.",
         "url": "https://www.euronews.ro/articole/calendar-competitii-sportive-2027-romania-sportivi-romani-cine-transmite",
-        "t": "2027-01-02T07:00:32.810Z",
+        "t": "2027-01-02T07:00:34.039Z",
         "audio": "data/audio/4243266b84030a.mp3"
       }
     ],
-    "checked": "2027-01-02T12:00:32.822Z"
+    "checked": "2027-01-02T13:00:34.055Z"
   }
 }
