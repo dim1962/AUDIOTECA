@@ -6,45 +6,45 @@
   },
   "euronews-10": {
     "date": "2027-01-02",
-    "updated": "2027-01-02T09:00:31.351Z",
+    "updated": "2027-01-02T10:00:37.311Z",
     "source": "Euronews România",
     "items": [
       {
-        "title": "SUA și Israelul au atacat din nou Iranul. Trump: „50-50, poate 70-30” șanse ca Mojtaba Khamenei să fi fost ucis. Ambasada SUA din Riad, lovită de drone",
+        "title": "Trei rachete iraniene ar fi vizat Ciprul. Locuitorii din Limassol au fost îndemnați să se adăpostească",
+        "summary": "Trei rachete iraniene ar fi vizat Ciprul sâmbătă dimineață, potrivit presei cipriote, care citează surse din cadrul Ministerului Apărării de la Nicosia.",
+        "url": "https://www.euronews.ro/articole/trei-rachete-iraniene-ar-fi-vizat-ciprul-locuitorii-din-limassol-au-fost-indemnat",
+        "t": "2027-01-02T09:40:37.297Z",
+        "audio": "data/audio/0353423af59872.mp3"
+      },
+      {
+        "title": "Zboruri anulate pe Aeroportul Otopeni, după atacurile asupra Iranului. Două avioane spre Dubai s-au întors la București",
+        "summary": "Două aeronave care au decolat din București spre Dubai, cu 332 de pasageri în total, s-au întors la Aeroportul Internațional Henri Coandă. Totodată, majoritatea curselor spre Tel Aviv au fost anulate.",
+        "url": "https://www.euronews.ro/articole/zboruri-anulate-pe-aeroportul-otopeni-dupa-atacurile-asupra-iranului-doua-avioane",
+        "t": "2027-01-02T09:11:37.297Z",
+        "audio": "data/audio/64710d01f23701.mp3"
+      },
+      {
+        "title": "Incendiu puternic la restaurantul Roz Cafe din București. Flăcările au afectat 400 de metri pătrați. A fost emis un mesaj RO-Alert",
+        "summary": "Un incendiu puternic a izbucnit sâmbătă dimineață la restaurantul Roz Cafe, din zona Lujerului, în București. Flăcările s-au extins rapid la un alt restaurant din apropiere, iar pompierii au intervenit pentru a proteja și un bloc de locuințe aflat în imediata vecinătate.",
+        "url": "https://www.euronews.ro/articole/incendiu-puternic-la-restaurantul-roz-cafe-din-bucuresti-flacarile-au-afectat-400",
+        "t": "2027-01-02T09:04:37.297Z",
+        "audio": "data/audio/3e7ed1dc9c156c.mp3"
+      },
+      {
+        "title": "SUA și Israelul au atacat din nou Iranul. Trump: „50-50, poate 70-30” șanse ca Mojtaba Khamenei să fi fost ucis. Gadi Eisenkot reunește cabinetul de securitate",
         "summary": "Într-un anunț pe propria rețea de socializare, președintele american Donald Trump a avertizat că infrastructura energetică și economia Iranului vor fi „spulberate simultan” dacă Teheranul atacă obiective energetice din regiune.",
         "url": "https://www.euronews.ro/articole/sua-si-israelul-au-atacat-din-nou-iranul-trump-un-atac-cum-rar-s-a-vazut-in-era-m",
-        "t": "2027-01-02T08:43:31.340Z",
+        "t": "2027-01-02T08:43:37.297Z",
         "audio": "data/audio/93a91b25e63f33.mp3"
       },
       {
         "title": "Calendarul sportiv 2027. Marile competiții ale anului, participarea României și unde le putem urmări",
         "summary": "Anul 2027 va fi plin de evenimente sportive importante, chiar și în absența Jocurilor Olimpice sau a unei Cupe Mondiale de fotbal masculin.",
         "url": "https://www.euronews.ro/articole/calendar-competitii-sportive-2027-romania-sportivi-romani-cine-transmite",
-        "t": "2027-01-02T07:00:31.340Z",
+        "t": "2027-01-02T07:00:37.297Z",
         "audio": "data/audio/4243266b84030a.mp3"
-      },
-      {
-        "title": "Importurile de gaze din Rusia, interzise în UE din 1 ianuarie 2027",
-        "summary": "Interdicția marchează o etapă decisivă în procesul de renunţare la dependenţa energetică de Moscova, inițiat în urmă cu aproape cinci ani, după invadarea Ucrainei.",
-        "url": "https://www.euronews.ro/articole/importurile-de-gaze-din-rusia-interzise-in-ue-din-1-ianuarie-2027",
-        "t": "2027-01-01T09:00:31.340Z",
-        "audio": "data/audio/a719d2e34fc837.mp3"
-      },
-      {
-        "title": "Motorina s-a scumpit de la 1 ianuarie 2027, după înjumătățirea reducerii accizei. Și rovinieta costă mai mult",
-        "summary": "După ce reducerea accizei a fost înjumătățită, prețul motorinei standard a crescut cu 17 bani. Dacă pe 31 decembrie, un litru de motorină costa în această stație 10 lei și 5 bani, în prima zi a anului prețul a urcat la 10 lei și 22 de bani.",
-        "url": "https://www.euronews.ro/articole/motorina-s-a-scumpit-de-la-1-ianuarie-2027-dupa-injumatatirea-reducerii-accizei-s",
-        "t": "2027-01-01T09:00:31.340Z",
-        "audio": "data/audio/3a06383425716b.mp3"
-      },
-      {
-        "title": "Primii copii născuți în prima zi din 2027. În Bucurețti, primul bebeluș a venit la ora 4 dimineața",
-        "summary": "Și la Iași, noaptea dintre ani a adus emoții mari: cinci bebeluși s-au născut în primele 12 ore ale Noului An.",
-        "url": "https://www.euronews.ro/articole/primii-copii-nascuti-in-prima-zi-din-2027-in-bucuretti-primul-bebelus-a-venit-la",
-        "t": "2027-01-01T09:00:31.340Z",
-        "audio": "data/audio/76cea0bc49fd72.mp3"
       }
     ],
-    "checked": "2027-01-02T09:00:31.351Z"
+    "checked": "2027-01-02T10:00:37.311Z"
   }
 }
